@@ -8,7 +8,7 @@ import me.whereareiam.conditia.model.NoSettings;
 import me.whereareiam.conditia.result.Outcome;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
-import me.whereareiam.socialismus.service.chat.ChatConditionService;
+import me.whereareiam.socialismus.service.chat.ChatConditions;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class ReachedCondition implements ConditionType.Pair<SocialismusPlayer, ChatMessage, NoSettings> {
-	private final ChatConditionService chatConditions;
+	private final ChatConditions chatConditions;
 
 	@Override
 	public @NotNull String name() {
@@ -44,6 +44,8 @@ public final class ReachedCondition implements ConditionType.Pair<SocialismusPla
 	public @NotNull Outcome holds(@NotNull SocialismusPlayer player, @NotNull ChatMessage message, @NotNull NoSettings settings) {
 		if (message.getChat() == null) return Outcome.fail();
 
-		return Outcome.when(chatConditions.reaches(message.getChat(), player, message).passed());
+		return Outcome.when(chatConditions.of(message.getChat())
+				.map(places -> places.reaches(player, message).passed())
+				.orElse(false));
 	}
 }

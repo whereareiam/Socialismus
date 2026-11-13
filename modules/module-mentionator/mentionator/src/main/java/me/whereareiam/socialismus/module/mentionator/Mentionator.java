@@ -43,7 +43,7 @@ import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.Scheduler;
-import me.whereareiam.socialismus.service.chat.ChatConditionService;
+import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.chat.render.ChatMessageTransformer;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.phrase.PhraseSource;
@@ -88,7 +88,7 @@ public class Mentionator implements SocialisticModule {
 						parentInjector.getInstance(EventManager.class),
 						parentInjector.getInstance(Stores.class),
 						parentInjector.getInstance(Key.get(new TypeLiteral<WorkerProcessor<ChatMessage>>() {})),
-						parentInjector.getInstance(ChatConditionService.class),
+						parentInjector.getInstance(ChatConditions.class),
 						parentInjector.getProvider(Key.get(new TypeLiteral<Set<Integration>>() {}))
 				),
 				new CommonConfiguration(context.dataFolder(), isEnabled(DIALOGUE))
