@@ -40,7 +40,7 @@ import me.whereareiam.socialismus.module.mentionator.common.config.defaults.Tags
 import me.whereareiam.socialismus.module.mentionator.common.config.dynamic.NotificationsConfig;
 import me.whereareiam.socialismus.module.mentionator.common.config.dynamic.TagsConfig;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
-import me.whereareiam.socialismus.service.chat.ChatConditionService;
+import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
@@ -150,7 +150,7 @@ class DefaultFilesTest {
 		conditions.register(new NearbyCondition());
 		ConditionScope mentionator = conditions.scope("mentionator");
 		mentionator.register(new TargetedCondition());
-		mentionator.register(new ReachedCondition(mock(ChatConditionService.class)));
+		mentionator.register(new ReachedCondition(mock(ChatConditions.class)));
 		conditions.scope("dialogue").register(new Ignores());
 
 		return conditions;

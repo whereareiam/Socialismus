@@ -13,7 +13,7 @@ import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.Scheduler;
-import me.whereareiam.socialismus.service.chat.ChatConditionService;
+import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.phrase.Phrasebook;
 import me.whereareiam.socialismus.store.Stores;
@@ -35,7 +35,7 @@ public class MentionatorInjectorConfiguration extends AbstractModule {
 	private final EventManager eventManager;
 	private final Stores stores;
 	private final WorkerProcessor<ChatMessage> workers;
-	private final ChatConditionService chatConditions;
+	private final ChatConditions chatConditions;
 	private final com.google.inject.Provider<Set<Integration>> integrations;
 
 	@Override
@@ -52,6 +52,6 @@ public class MentionatorInjectorConfiguration extends AbstractModule {
 		bind(Phrasebook.class).toInstance(phrases);
 		bind(EventManager.class).toInstance(eventManager);
 		bind(Stores.class).toInstance(stores);
-		bind(ChatConditionService.class).toInstance(chatConditions);
+		bind(ChatConditions.class).toInstance(chatConditions);
 	}
 }
