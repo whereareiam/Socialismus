@@ -5,7 +5,7 @@ import me.whereareiam.conditia.result.Verdict;
 import me.whereareiam.socialismus.model.chat.Chat;
 import me.whereareiam.socialismus.model.phrase.Phrase;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
-import me.whereareiam.socialismus.service.chat.ChatConditionService;
+import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.phrase.PhraseScope;
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,7 @@ import static org.mockito.Mockito.when;
 class NobodyNoticeTest {
 	private final ConditionTexts texts = mock(ConditionTexts.class);
 	private final PhraseScope phrases = mock(PhraseScope.class);
-	private final ChatConditionService conditions = mock(ChatConditionService.class);
+	private final ChatConditions conditions = mock(ChatConditions.class);
 	private final NobodyNotice notice = new NobodyNotice(texts, conditions);
 
 	NobodyNoticeTest() {
