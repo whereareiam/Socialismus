@@ -9,6 +9,8 @@ import me.whereareiam.semantica.Message;
 import me.whereareiam.socialismus.command.text.CommandMessages;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.model.chat.ChatSettings;
+import me.whereareiam.socialismus.model.chat.history.HistorySelection;
+import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.service.chat.ChatHistoryConditions;
@@ -17,6 +19,8 @@ import me.whereareiam.socialismus.service.container.ChatHistoryContainerService;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
 
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -64,7 +68,7 @@ public class ClearCommand {
 			return;
 		}
 
-		int count = chatHistory.removeMessages(number);
+		int count = chatHistory.remove(HistorySelection.oldest(number));
 		tell(actor, count, messages.clear().noHistory());
 	}
 
@@ -74,7 +78,7 @@ public class ClearCommand {
 			return;
 		}
 
-		boolean removed = chatHistory.removeMessage(number);
+		boolean removed = chatHistory.remove(HistorySelection.message(number)) > 0;
 		if (removed) Logger.info("Deleted message from chat history by %s", actor.getUsername());
 		actor.send(removed ? messages.clear().cleared() : messages.clear().noIdHistory(number));
 	}
@@ -85,23 +89,15 @@ public class ClearCommand {
 			return;
 		}
 
-		if (bypasses(context)) {
+		Optional<SocialismusPlayer> player = playerRegistry.getPlayerData(context);
+		if (player.map(historyConditions::keeps).orElse(false)) {
 			actor.send(messages.clear().bypassUser());
 			return;
 		}
 
-		int count = chatHistory.removeMessages(context);
+		HistorySelection selection = player.map(HistorySelection::of).orElseGet(() -> HistorySelection.byName(context));
+		int count = chatHistory.remove(selection);
 		tell(actor, count, messages.clear().noUserHistory(context));
-	}
-
-	/**
-	 * Returns whether the messages of a player are kept from clearing; only an online player can meet the bypass
-	 * conditions.
-	 */
-	private boolean bypasses(String username) {
-		return playerRegistry.getPlayerData(username)
-				.map(historyConditions::keeps)
-				.orElse(false);
 	}
 
 	private boolean hasMinimumMessages() {
