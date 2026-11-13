@@ -8,7 +8,7 @@ import me.whereareiam.socialismus.Serializer;
 import me.whereareiam.socialismus.model.chat.Chat;
 import me.whereareiam.socialismus.model.phrase.Phrase;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
-import me.whereareiam.socialismus.service.chat.ChatConditionService;
+import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.phrase.PhraseScope;
 
@@ -30,7 +30,7 @@ public class NobodyNotice {
 	private static final String NOBODY = "nobody";
 
 	private final ConditionTexts texts;
-	private final ChatConditionService conditions;
+	private final ChatConditions conditions;
 
 	/**
 	 * Tells the sender why the message reached nobody.
