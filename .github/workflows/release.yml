@@ -91,25 +91,19 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: socialismus-plugins-${{ needs.verify.outputs.version }}
-          path: distribution
-
       - name: Format Spigot release notes
         uses: whereareiam/devops/primitive/release/notes/format@v3
         with:
           format: bbcode
           release-body: ${{ needs.resolve.outputs.body }}
-          output-file: distribution/release-notes-bbcode.txt
+          output-file: release-notes-bbcode.txt
 
-      - name: Upload files
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.resolve.outputs.tag }}
-        run: |
-          set -euo pipefail
-          gh release upload "$TAG" distribution/* --clobber --repo "$GITHUB_REPOSITORY"
+      - uses: whereareiam/devops/primitive/release/files/attach@v3
+        with:
+          tag: ${{ needs.resolve.outputs.tag }}
+          artifact: socialismus-plugins-${{ needs.verify.outputs.version }}
+          files: |
+            release-notes-bbcode.txt
 
   plan:
     name: Plan store publications

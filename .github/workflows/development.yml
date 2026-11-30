@@ -32,3 +32,39 @@ jobs:
     with:
       commit: ${{ needs.verify.outputs.commit }}
       version: ${{ needs.verify.outputs.version }}
+
+  # The build as a pre-release named by its version, with the changes since the previous pre-release and the plugin
+  # and module files. The job's own token makes it, so it starts no release workflow.
+  prerelease:
+    name: Publish the pre-release
+    needs: [verify, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - id: notes
+        uses: whereareiam/devops/primitive/release/notes/compose@v3
+        with:
+          commitish: ${{ needs.verify.outputs.commit }}
+          version: ${{ needs.verify.outputs.version }}
+          tag: ${{ needs.verify.outputs.version }}
+          prerelease: true
+          developer-prefixes: API
+          notes-text: |
+            # Development build ${{ needs.verify.outputs.version }}
+
+            A build for testing, not a release: install it fresh, nothing upgrades from it. Its Maven version is `${{ needs.verify.outputs.version }}`.
+
+      - uses: whereareiam/devops/primitive/release/prerelease/create@v3
+        with:
+          tag: ${{ needs.verify.outputs.version }}
+          commitish: ${{ needs.verify.outputs.commit }}
+          title: Development build ${{ needs.verify.outputs.version }}
+          body: ${{ steps.notes.outputs.body }}
+
+      - uses: whereareiam/devops/primitive/release/files/attach@v3
+        with:
+          tag: ${{ needs.verify.outputs.version }}
+          artifact: socialismus-plugins-${{ needs.verify.outputs.version }}
