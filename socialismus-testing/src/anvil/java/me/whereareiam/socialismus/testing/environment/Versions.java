@@ -39,7 +39,7 @@ public final class Versions {
 			"1.21.1", "dc5508243bc6cb3208314ee39057f7c1b18544ed133b2928cc56eff17095cabe",
 			"1.21.11", "6481503fca2838776b3da5a3f1c030e1328abc2fd77d9ea1bb4814889b540dcd",
 			"26.1.2", "95f871fd6d055ba10b5a058768ddad43b0be0286480c8eba435c835c95d5f19c",
-			"26.3", "d64fb48abc0a02c09273487248b641005b363c5070860d97bc13a35c8808a4e4"
+			"26.3", "f3ed3791e11b1a2501249df5dd1bb4563cbaab865d15e96f30dfbc83f387aa66"
 	);
 	// The Velocity build of each version the journeys run.
 	private static final Map<String, String> VELOCITY_BUILDS = Map.of(
