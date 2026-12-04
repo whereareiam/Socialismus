@@ -1,7 +1,10 @@
 name: Pull request · Metadata
 
+# A plain pull_request run can read a pull request's title and labels, a fork's included, with the read-only
+# token. GitHub blocks pull_request_target on public repositories by default, and this job needs none of the
+# rights it grants.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, edited, synchronize, labeled, unlabeled]
 
 concurrency:
