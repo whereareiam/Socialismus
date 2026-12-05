@@ -12,7 +12,7 @@ body:
     id: version
     attributes:
       label: Socialismus version
-      description: The version in the jar name, for example `2.0.0` or `dev-1a2b3c4`.
+      description: The version in the jar name, for example `2.0.0` or `2.0.0-dev.508+3293b6e`.
     validations:
       required: true
 
