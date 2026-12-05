@@ -40,7 +40,7 @@ class BubbleTest {
 		alice.chat("hello");
 
 		SeenEntity bubble = bob.seesAbove(alice, "hello");
-		assertEquals(TEXT_DISPLAY, bubble.getType());
+		assertEquals(TEXT_DISPLAY, bubble.type());
 		bob.seesVanish(bubble);
 	}
 
@@ -55,7 +55,7 @@ class BubbleTest {
 		alice.command("socialismus bubble hello");
 
 		SeenEntity bubble = bob.seesAbove(alice, "hello");
-		assertEquals(TEXT_DISPLAY, bubble.getType());
+		assertEquals(TEXT_DISPLAY, bubble.type());
 		bob.seesVanish(bubble);
 	}
 
@@ -69,7 +69,7 @@ class BubbleTest {
 		alice.chat("hello");
 
 		SeenEntity bubble = bob.seesAbove(alice, "hello");
-		assertEquals(ARMOR_STAND, bubble.getType());
+		assertEquals(ARMOR_STAND, bubble.type());
 		bob.seesVanish(bubble);
 	}
 
@@ -83,7 +83,7 @@ class BubbleTest {
 		alice.command("socialismus bubble hello");
 
 		SeenEntity bubble = bob.seesAbove(alice, "hello");
-		assertEquals(ARMOR_STAND, bubble.getType());
+		assertEquals(ARMOR_STAND, bubble.type());
 		bob.seesVanish(bubble);
 	}
 
@@ -114,7 +114,7 @@ class BubbleTest {
 		alice.chat("hello");
 
 		SeenEntity bubble = bob.seesAbove(alice, "hello");
-		assertEquals(TEXT_DISPLAY, bubble.getType());
+		assertEquals(TEXT_DISPLAY, bubble.type());
 		bob.seesVanish(bubble);
 	}
 
@@ -128,7 +128,7 @@ class BubbleTest {
 		alice.chat("hello");
 
 		SeenEntity bubble = bob.seesAbove(alice, "hello");
-		assertEquals(ARMOR_STAND, bubble.getType());
+		assertEquals(ARMOR_STAND, bubble.type());
 		bob.seesVanish(bubble);
 	}
 

@@ -1,8 +1,8 @@
 package me.whereareiam.socialismus.testing.chat;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.anvil.protocol.api.model.text.Text;
-import me.whereareiam.anvil.protocol.api.model.text.TextSpan;
+import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.model.text.TextSpan;
 import me.whereareiam.conditia.model.Requirements;
 import me.whereareiam.socialismus.model.chat.ChatParameters;
 import me.whereareiam.socialismus.model.style.Style;
@@ -35,7 +35,7 @@ class ChatStyleTest {
 		bob.chat("<bold>loud</bold> <rainbow>calm</rainbow>");
 
 		Text seen = alice.seesFormatted("[G] Bob: loud <rainbow>calm</rainbow>");
-		assertTrue(span(seen, "loud").getStyle().isBold(), "Bob's basic style did not make his text bold: " + seen.spans());
+		assertTrue(span(seen, "loud").style().bold(), "Bob's basic style did not make his text bold: " + seen.spans());
 	}
 
 	@Test
@@ -48,7 +48,7 @@ class ChatStyleTest {
 
 		Text seen = bob.seesFormatted("[G] Alice: free <click:run_command:'/op Alice'>diamonds</click>");
 		assertFalse(
-				seen.spans().stream().anyMatch(part -> part.getStyle().getClick() != null),
+				seen.spans().stream().anyMatch(part -> part.style().click() != null),
 				"Alice's message carries a click: " + seen.spans()
 		);
 	}
@@ -62,7 +62,7 @@ class ChatStyleTest {
 		alice.chat("<bold>plain</bold>");
 
 		Text seen = bob.seesFormatted("[G] Alice: <bold>plain</bold>");
-		assertFalse(span(seen, "plain").getStyle().isBold(), "Alice's text was formatted: " + seen.spans());
+		assertFalse(span(seen, "plain").style().bold(), "Alice's text was formatted: " + seen.spans());
 	}
 
 	private static TextSpan span(Text text, String content) {

@@ -9,7 +9,7 @@
 - `./gradlew test assembleDistribution` (what the CI checks run, with `integrationTest`)
 - `./gradlew integrationTest` (tests tagged `integration`, which start database servers in containers; needs Docker)
 
-`assembleDistribution` collects the shipped files under their final names in `build/distribution/`; the root `toolkitDistribution` block declares them, and workflows upload that directory as it is. `VERSION` sets the version, `dev` by default.
+`assembleDistribution` collects the shipped files under their final names in `build/distribution/`; the root `toolkitDistribution` block declares them, and workflows upload that directory as it is. `VERSION` sets the version; without it, Toolkit names a development build of the next release from git, such as `2.0.0-dev.507+9fb3413`.
 
 ### Live Tests
 

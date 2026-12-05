@@ -1,7 +1,7 @@
 package me.whereareiam.socialismus.testing.chirper;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.anvil.capability.screen.model.Title;
+import me.whereareiam.anvil.capability.overlays.model.Title;
 import me.whereareiam.anvil.capability.sounds.model.HeardSound;
 import me.whereareiam.socialismus.testing.environment.Module;
 import me.whereareiam.socialismus.testing.environment.ServerFiles;
@@ -28,11 +28,11 @@ class ScreenAnnouncementTest {
 		alice.command("socialismus announce event");
 
 		Title title = alice.seesTitle("Event started");
-		assertEquals("Gather at spawn", title.getSubtitle());
+		assertEquals("Gather at spawn", title.subtitle());
 		// Chirper's times are milliseconds; the client counts ticks of 50 milliseconds.
-		assertEquals(4, title.getFadeInTicks());
-		assertEquals(40, title.getStayTicks());
-		assertEquals(10, title.getFadeOutTicks());
+		assertEquals(4, title.fadeInTicks());
+		assertEquals(40, title.stayTicks());
+		assertEquals(10, title.fadeOutTicks());
 
 		alice.seesActionBar("Doors open");
 
@@ -40,7 +40,7 @@ class ScreenAnnouncementTest {
 		alice.seesBossBarRemoved("Event countdown");
 
 		HeardSound sound = alice.hears("entity.player.levelup");
-		assertEquals(0.5F, sound.getPitch(), 0.01F);
+		assertEquals(0.5F, sound.pitch(), 0.01F);
 	}
 
 	/**

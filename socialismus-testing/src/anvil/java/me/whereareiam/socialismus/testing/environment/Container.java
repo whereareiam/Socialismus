@@ -28,7 +28,7 @@ public enum Container {
 	 */
 	@NotNull
 	public String processName() {
-		return process.getName();
+		return process.name();
 	}
 
 	@NotNull

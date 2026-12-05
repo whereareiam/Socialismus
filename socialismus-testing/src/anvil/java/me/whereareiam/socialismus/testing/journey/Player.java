@@ -15,12 +15,12 @@ import me.whereareiam.anvil.capability.messages.Messages;
 import me.whereareiam.anvil.capability.messages.model.ChatLines;
 import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;
-import me.whereareiam.anvil.capability.screen.ActionBarWatch;
-import me.whereareiam.anvil.capability.screen.BossBarWatch;
-import me.whereareiam.anvil.capability.screen.Screen;
-import me.whereareiam.anvil.capability.screen.TitleWatch;
-import me.whereareiam.anvil.capability.screen.model.BossBar;
-import me.whereareiam.anvil.capability.screen.model.Title;
+import me.whereareiam.anvil.capability.overlays.ActionBarWatch;
+import me.whereareiam.anvil.capability.overlays.BossBarWatch;
+import me.whereareiam.anvil.capability.overlays.Overlays;
+import me.whereareiam.anvil.capability.overlays.TitleWatch;
+import me.whereareiam.anvil.capability.overlays.model.BossBar;
+import me.whereareiam.anvil.capability.overlays.model.Title;
 import me.whereareiam.anvil.capability.session.Session;
 import me.whereareiam.anvil.capability.sounds.SoundWatch;
 import me.whereareiam.anvil.capability.sounds.Sounds;
@@ -32,7 +32,7 @@ import java.time.Duration;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Predicate;
-import me.whereareiam.anvil.protocol.api.model.text.Text;
+import me.whereareiam.anvil.player.api.model.text.Text;
 
 /**
  * A player of a journey: joins the network, chats, runs commands and expects what reaches it. What it expects
@@ -80,10 +80,10 @@ public final class Player {
 		this.server = server;
 		this.messages = player.capability(Messages.class);
 		this.inbox = messages.watch();
-		Screen screen = player.capability(Screen.class);
-		this.titles = screen.watchTitles();
-		this.actionBars = screen.watchActionBars();
-		this.bossBars = screen.watchBossBars();
+		Overlays overlays = player.capability(Overlays.class);
+		this.titles = overlays.watchTitles();
+		this.actionBars = overlays.watchActionBars();
+		this.bossBars = overlays.watchBossBars();
 		this.sounds = player.capability(Sounds.class).watch();
 		this.entities = player.capability(Entities.class);
 		this.sights = entities.watch();
@@ -288,8 +288,8 @@ public final class Player {
 	public SeenEntity seesAbove(@NotNull Player speaker, @NotNull String text) {
 		SeenEntity body = sees(speaker);
 		EntityQuery above = EntityQuery.matching("above " + speaker.name(), entity ->
-				Objects.equals(entity.getVehicleId(), body.getId())
-						|| Math.hypot(entity.getX() - body.getX(), entity.getZ() - body.getZ()) <= ABOVE);
+				Objects.equals(entity.vehicleId(), body.id())
+						|| Math.hypot(entity.x() - body.x(), entity.z() - body.z()) <= ABOVE);
 		EntityQuery query = EntityQuery.labelled(text).and(above);
 
 		try {
@@ -319,7 +319,7 @@ public final class Player {
 		try {
 			sights.disappeared(entity, TIMEOUT);
 		} catch (IllegalStateException failure) {
-			throw new AssertionError(name + " still sees " + entity.getType() + " '" + entity.label() + "'", failure);
+			throw new AssertionError(name + " still sees " + entity.type() + " '" + entity.label() + "'", failure);
 		}
 
 		return this;
@@ -367,9 +367,9 @@ public final class Player {
 	 */
 	private SeenEntity sees(Player other) {
 		PlayerProfile profile = Objects.requireNonNull(other.player.grantedProfile(), other.name() + " is not online");
-		UUID uniqueId = profile.getUniqueId();
+		UUID uniqueId = profile.uniqueId();
 
-		return entities.present(EntityQuery.ofType("player").and(entity -> uniqueId.equals(entity.getUniqueId())),
+		return entities.present(EntityQuery.ofType("player").and(entity -> uniqueId.equals(entity.uniqueId())),
 				TIMEOUT);
 	}
 
