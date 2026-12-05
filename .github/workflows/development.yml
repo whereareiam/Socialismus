@@ -17,6 +17,7 @@ jobs:
     permissions:
       contents: read
       checks: write
+      pull-requests: read
     uses: ./.github/workflows/reusable-verify.yml
     with:
       ref: ${{ github.sha }}

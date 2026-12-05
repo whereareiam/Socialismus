@@ -9,10 +9,10 @@ plugins {
     id("packaging-downgraded-jar")
 }
 
-// The Socialismus versions a module of this build accepts: the one it is built with and every later one before the
-// next major version, as Chassis compares the module's `host` range with Socialismus's host version.
-val hostRange = "^" + rootProject.extra["socialismusHostVersion"]
-val moduleVersion = rootProject.extra["socialismusModuleVersion"].toString()
+// A module carries the version of the Socialismus it is built with, in the form Chassis compares. It accepts that
+// Socialismus and every later one before the next major version.
+val moduleVersion = rootProject.extra["socialismusHostVersion"].toString()
+val hostRange = "^$moduleVersion"
 
 val socialismusModule = extensions.create<SocialismusModuleExtension>("socialismusModule")
 
