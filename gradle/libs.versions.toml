@@ -4,7 +4,7 @@
 shadow = "9.6.1"
 buildconfig = "6.1.2"
 spawner = "dev-56440cd"
-toolkit = "0.3.0"
+toolkit = "0.5.0-dev.15+2a72849"
 freefair = "9.8.3"
 
 # compile time processing
@@ -13,22 +13,22 @@ lombok = "1.18.48"
 # general
 guice = "7.0.0"
 annotations = "26.1.0"
-attache = "dev-940ee5b"
-chassis = "dev-379d949"
-conditia = "dev-0b9b4f9"
+attache = "2.0.0-dev.13+89523b1"
+chassis = "0.0.1-dev.27+f9d385e"
+conditia = "0.0.1-dev.19+1857f56"
 jvmdowngrader = "2.0.1"
 configura = "dev-ff0a18a"
 keystone = "1.0.0"
 commandant = "dev-b9903b5"
 strata = "3.2.0"
-dialectica = "dev-76fdcce"
+dialectica = "5.0.0-dev.10+4862bdb"
 jdbi = "3.55.0"
 hikaricp = "7.1.0"
 postgresql = "42.7.15"
 mariadb = "4.0.0"
 sqlite = "3.54.1.0"
 testcontainers = "2.0.5"
-anvil = "dev-c9b6246"
+anvil = "3.0.0-dev.96+baf0923"
 dockerJava = "3.7.1"
 
 # testing
@@ -94,6 +94,7 @@ keystone = { group = "me.whereareiam", name = "keystone", version.ref = "keyston
 commandant = { group = "me.whereareiam", name = "commandant", version.ref = "commandant" }
 commandant-common = { group = "me.whereareiam", name = "commandant-common", version.ref = "commandant" }
 strata = { group = "me.whereareiam", name = "strata", version.ref = "strata" }
+strata-api = { group = "me.whereareiam", name = "strata-api", version.ref = "strata" }
 anvil-protocol-mcprotocol = { group = "me.whereareiam.anvil", name = "protocol-mcprotocol", version.ref = "anvil" }
 docker-java-core = { group = "com.github.docker-java", name = "docker-java-core", version.ref = "dockerJava" }
 docker-java-transport-zerodep = { group = "com.github.docker-java", name = "docker-java-transport-zerodep", version.ref = "dockerJava" }

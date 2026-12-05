@@ -103,7 +103,7 @@ public enum Network {
 	 */
 	@NotNull
 	public static Network of(@NotNull ScenarioContext anvil) {
-		String name = anvil.definition().getName();
+		String name = anvil.definition().name();
 		return valueOf(name.split("-")[1].toUpperCase(Locale.ROOT));
 	}
 

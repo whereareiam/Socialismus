@@ -20,10 +20,15 @@ dependencies {
     attache(libs.commandant)
     attache(libs.keystone)
     attache(libs.strata)
+    attache(libs.strata.api)
     attache(libs.strata.adapter.configura)
 }
 
 extensions.configure<AttacheExtension>("attache") {
+    // Strata and its Configura adapter both load the Strata API. Declared on its own, it keeps its own settings
+    // instead of the adapter's relocations, which only the adapter's classes need.
+    library(libs.strata.api)
+
     library(libs.strata.adapter.configura) {
         // It asks for Configura 2.0.0; Socialismus ships its own, newer Configura.
         excludeTransitive("me.whereareiam", "configura")
