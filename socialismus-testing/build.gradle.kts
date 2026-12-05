@@ -140,6 +140,7 @@ anvil {
     artifact("module-journey-library", pluginJar(projects.fixtureModuleLibrary))
     artifact("module-journey-consumer", pluginJar(projects.fixtureModuleConsumer))
     artifact("packetevents", thirdPartyPlugin(libs.journey.packetevents))
+    artifact("placeholderapi", thirdPartyPlugin(libs.journey.placeholderapi))
 
     // Each suite runs the journeys of its tag in anvil<Suite>Test, such as anvilChatTest.
     suites {

@@ -11,7 +11,7 @@ import static me.whereareiam.socialismus.testing.environment.ServerFiles.sameSer
  * A message starting with {@code !} goes to global chat, which reaches every server of the network; every other one
  * to local chat, whose {@code same: server} keeps it on its server.
  */
-final class GlobalAndLocalChat implements Consumer<ServerFiles> {
+public final class GlobalAndLocalChat implements Consumer<ServerFiles> {
 	@Override
 	public void accept(ServerFiles files) {
 		files.chats(

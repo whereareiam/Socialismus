@@ -40,8 +40,8 @@ public @interface Socialismus {
 	String data() default "";
 
 	/**
-	 * Plugins installed beside Socialismus in the {@code plugins/} of the process that runs it, such as one a module
-	 * requires.
+	 * Server plugins installed beside Socialismus in the {@code plugins/} of each server that runs it, such as one a
+	 * module requires; a proxy gets none of them.
 	 */
 	Plugin[] plugins() default {};
 

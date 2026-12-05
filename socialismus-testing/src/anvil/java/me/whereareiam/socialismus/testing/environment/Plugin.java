@@ -3,12 +3,14 @@ package me.whereareiam.socialismus.testing.environment;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A plugin Socialismus integrates with, which a journey installs in the server's {@code plugins/} beside
+ * A server plugin Socialismus integrates with, which a journey installs in the server's {@code plugins/} beside
  * Socialismus, by the Anvil artifact of its jar.
  */
 public enum Plugin {
 	/** PacketEvents, which Bubbler draws its bubbles with. */
-	PACKETEVENTS("packetevents", "packetevents");
+	PACKETEVENTS("packetevents", "packetevents"),
+	/** PlaceholderAPI, whose placeholders Socialismus fills in its formats. */
+	PLACEHOLDERAPI("placeholderapi", "PlaceholderAPI");
 
 	private final String artifact;
 	private final String fileName;

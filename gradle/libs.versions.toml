@@ -3,7 +3,6 @@
 # plugins
 shadow = "9.6.1"
 buildconfig = "6.1.2"
-spawner = "dev-56440cd"
 toolkit = "0.5.0-dev.15+2a72849"
 freefair = "9.8.3"
 
@@ -37,6 +36,7 @@ mockito = "5.24.0"
 
 # journey plugins, as Modrinth publishes them
 journey-packetevents = "2.14.0+spigot"
+journey-placeholderapi = "2.12.3"
 
 # resouces
 jedis = "8.0.2"
@@ -177,6 +177,7 @@ mockito-junit = { group = "org.mockito", name = "mockito-junit-jupiter", version
 
 # journey plugins
 journey-packetevents = { group = "maven.modrinth", name = "packetevents", version.ref = "journey-packetevents" }
+journey-placeholderapi = { group = "maven.modrinth", name = "placeholderapi", version.ref = "journey-placeholderapi" }
 
 [bundles]
 
@@ -196,7 +197,6 @@ bStats-velocity = ["bStats", "bStats-velocity"]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
 buildconfig = { id = "com.github.gmazzo.buildconfig", version.ref = "buildconfig" }
 attache = { id = "me.whereareiam.attache", version.ref = "attache" }
-spawner = { id = "me.whereareiam.spawner", version.ref = "spawner" }
 toolkit-distribution = { id = "me.whereareiam.toolkit.distribution", version.ref = "toolkit" }
 toolkit-versioning = { id = "me.whereareiam.toolkit.versioning", version.ref = "toolkit" }
 anvil = { id = "me.whereareiam.anvil", version.ref = "anvil" }
