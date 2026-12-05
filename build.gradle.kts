@@ -3,10 +3,8 @@ import me.whereareiam.toolkit.versioning.extension.ToolkitVersioningExtension
 
 plugins {
     alias(libs.plugins.attache)
-    alias(libs.plugins.spawner)
     alias(libs.plugins.toolkit.distribution)
     alias(libs.plugins.toolkit.versioning)
-    id("dev-scenarios")
 }
 
 allprojects {

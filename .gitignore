@@ -1,10 +1,8 @@
 # IDE files
 *.iml
 .idea/
-.run/Spawner_*.run.xml
 
 # Temporary files
-dev/server/
 build/
 bin/
 

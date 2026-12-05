@@ -32,6 +32,16 @@ import java.util.stream.Stream;
 public final class SocialismusScenarios implements AnvilScenarioFactory<Socialismus> {
 	@Override
 	public @NotNull AnvilScenario create(@NotNull Socialismus socialismus, @NotNull ScenarioResources resources) {
+		return scenario(socialismus);
+	}
+
+	/**
+	 * Builds the network a declaration describes, for a journey or a development scenario.
+	 *
+	 * @param socialismus the declaration
+	 */
+	@NotNull
+	public static AnvilScenario scenario(@NotNull Socialismus socialismus) {
 		Network network = socialismus.network();
 		ServerFiles files = new ServerFiles();
 		for (Class<? extends Consumer<ServerFiles>> change : socialismus.configure())
@@ -79,7 +89,8 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 						.identity(CacheIdentity.PROCESS)
 						.build());
 
-		for (Plugin plugin : socialismus.plugins())
+		// The plugins are a server's; a proxy runs none of them.
+		if (!process.equals(Network.PROXY)) for (Plugin plugin : socialismus.plugins())
 			workspace.asset(WorkspaceAsset.builder()
 					.group("plugins")
 					.source(AssetSource.artifact(plugin.artifact()))
