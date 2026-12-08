@@ -20,7 +20,7 @@ public class BubblerCommandsDefaults implements DefaultsProvider<BubblerCommands
                 .description("Bubble message command")
                 .usage("{command} {alias} <message>")
                 .cooldown(CommandDefinition.Cooldown.builder()
-                        .enabled(true)
+                        .enabled(false)
                         .duration(2)
                         .group("global")
                         .build()

@@ -1,19 +1,18 @@
 package me.whereareiam.socialismus.module.mentionator.common.tagging;
 
 import me.whereareiam.conditia.model.Requirements;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
-import me.whereareiam.socialismus.model.phrase.Phrase;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
-import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorMessages;
 import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorSettings;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.Tag;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.TagFormat;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.TagParameters;
 import me.whereareiam.socialismus.module.mentionator.api.model.tagging.TagUse;
 import me.whereareiam.socialismus.module.mentionator.api.model.tagging.Tagging;
+import me.whereareiam.socialismus.module.mentionator.api.text.GeneratedMentionatorMessages;
 import me.whereareiam.socialismus.module.mentionator.common.condition.MentionatorConditions;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
-import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -27,12 +26,13 @@ import java.util.Map;
 import java.util.Optional;
 
 import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.conditions;
+import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.logging;
 import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.message;
 import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.permission;
-import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.phrases;
 import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.player;
+import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.shown;
 import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.targeted;
-import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.useMiniMessage;
+import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.texts;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,24 +47,22 @@ class TaggerTest {
 	private final SocialismusPlayer alex = player("Alex", "staff");
 	private final SocialismusPlayer steve = player("Steve");
 	private final SocialismusPlayer bob = player("Bob");
-	private final ConditionTexts texts = mock(ConditionTexts.class);
+	private final TestTexts texts = texts();
+	private final TagRenderer renderer = new TagRenderer(texts);
 	private final Candidates candidates = mock(Candidates.class);
 	private final MentionatorSettings settings = new MentionatorSettings();
-	private final MentionatorMessages messages = new MentionatorMessages();
 	private final List<Tag> tags = new ArrayList<>();
 	private MentionatorConditions conditions;
 	private Tagger tagger;
 
 	@BeforeEach
 	void setUp() {
-		useMiniMessage();
+		logging();
 		when(candidates.all()).thenReturn(List.of(
 				new Candidate(alex, Map.of()),
 				new Candidate(steve, Map.of()),
 				new Candidate(bob, Map.of())
 		));
-		when(texts.denied(any(), any(), anyMap())).thenReturn(Optional.of(Phrase.of("refused")));
-		messages.getLimits().setPerMessage("only {limit}");
 
 		tags.add(Tag.builder()
 				.id("player")
@@ -84,9 +82,9 @@ class TaggerTest {
 				.requires(permission("staff"))
 				.build());
 
-		conditions = new MentionatorConditions(conditions(), phrases(), () -> tags, List::of, () -> settings);
+		conditions = new MentionatorConditions(conditions(), texts.conditionTexts(), () -> tags, List::of, () -> settings);
 		conditions.bind();
-		tagger = new Tagger(conditions, candidates, () -> settings, () -> messages, texts, mock(WorkerProcessor.class));
+		tagger = new Tagger(conditions, candidates, () -> settings, texts, new GeneratedMentionatorMessages(), renderer, texts.conditionTexts(), mock(WorkerProcessor.class));
 	}
 
 	@Test
@@ -107,8 +105,8 @@ class TaggerTest {
 		ChatMessage message = tagger.tag(message(alex, "hi @Steve"));
 		TagUse use = message.getAttribute(Tagging.ATTRIBUTE).orElseThrow().uses().getFirst();
 
-		Component forSteve = TagRenderer.forViewer(conditions.catalog(), use, steve, message);
-		Component forBob = TagRenderer.forViewer(conditions.catalog(), use, bob, message);
+		Component forSteve = renderer.forViewer(conditions.catalog(), use, steve, message);
+		Component forBob = renderer.forViewer(conditions.catalog(), use, bob, message);
 
 		assertEquals(NamedTextColor.GOLD, colorOf(forSteve));
 		assertTrue(boldIn(forSteve));
@@ -128,7 +126,7 @@ class TaggerTest {
 		ChatMessage message = tagger.tag(message(steve, "@everyone hello"));
 
 		assertTrue(message.getAttribute(Tagging.ATTRIBUTE).isEmpty());
-		verify(steve).sendMessage(any());
+		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | You may not use @everyone."), shown(steve));
 	}
 
 	@Test
@@ -152,7 +150,7 @@ class TaggerTest {
 		List<TagUse> uses = message.getAttribute(Tagging.ATTRIBUTE).orElseThrow().uses();
 		assertEquals(List.of("Steve"), uses.stream().map(TagUse::match).toList());
 		assertEquals("@Steve and @Bob", plain(message.getContent()));
-		verify(alex).sendMessage(any());
+		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | Only the first 1 tags of a message count."), shown(alex));
 	}
 
 	@Test
@@ -161,7 +159,7 @@ class TaggerTest {
 
 		assertTrue(message.getAttribute(Tagging.ATTRIBUTE).isEmpty());
 		assertEquals("type @everyone to tag all", plain(message.getContent()));
-		verify(alex, never()).sendMessage(any());
+		assertEquals(List.of(), shown(alex));
 	}
 
 	@Test

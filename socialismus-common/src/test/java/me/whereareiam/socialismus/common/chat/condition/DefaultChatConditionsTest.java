@@ -11,18 +11,19 @@ import me.whereareiam.conditia.result.Outcome;
 import me.whereareiam.conditia.result.Verdict;
 import me.whereareiam.configura.Config;
 import me.whereareiam.configura.type.Format;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.common.condition.ConditionConfiguration;
+import me.whereareiam.socialismus.common.condition.DefaultConditionTexts;
 import me.whereareiam.socialismus.common.config.SerializationServiceAdapter;
-import me.whereareiam.socialismus.common.phrase.DefaultPhrasebook;
 import me.whereareiam.socialismus.common.store.DefaultStores;
 import me.whereareiam.socialismus.common.style.TestStyles;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.model.chat.Chat;
 import me.whereareiam.socialismus.model.chat.ChatFormat;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.model.condition.ConditionLists;
-import me.whereareiam.socialismus.model.phrase.Phrases;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.service.chat.ChatPlaces;
@@ -33,6 +34,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static me.whereareiam.conditia.testing.TestRequirements.yaml;
@@ -48,7 +50,6 @@ class DefaultChatConditionsTest {
 	private final SocialismusPlayer alice = mock(SocialismusPlayer.class);
 	private final SocialismusPlayer bob = mock(SocialismusPlayer.class);
 
-	private Phrases phrases = Phrases.none();
 	private Conditions conditions;
 	private DefaultChatConditions chatConditions;
 
@@ -61,7 +62,7 @@ class DefaultChatConditionsTest {
 				() -> mock(PlayerRegistry.class),
 				new DefaultStores(new SerializationServiceAdapter())
 		);
-		chatConditions = new DefaultChatConditions(conditions, new DefaultPhrasebook(() -> phrases), new TestStyles());
+		chatConditions = new DefaultChatConditions(conditions, new DefaultConditionTexts(TestTexts.of()), new TestStyles());
 		when(alice.hasPermission("socialismus.chat.local")).thenReturn(true);
 	}
 
@@ -132,8 +133,8 @@ class DefaultChatConditionsTest {
 	@Test
 	void aChatReachesThePlayersOfItsLanguages() {
 		Chat deutsch = chat("deutsch", "[]", "- language: de");
-		when(alice.getLocale()).thenReturn(Locale.GERMANY);
-		when(bob.getLocale()).thenReturn(Locale.US);
+		when(alice.getLanguage()).thenReturn(Optional.of(Locale.GERMANY));
+		when(bob.getLanguage()).thenReturn(Optional.of(Locale.US));
 		chatConditions.bind(deutsch);
 		chatConditions.start();
 
@@ -185,8 +186,8 @@ class DefaultChatConditionsTest {
 
 	@Test
 	void choosesTheLastFormatTheSenderMeets() {
-		ChatFormat plain = new ChatFormat("plain", Requirements.none());
-		ChatFormat local = new ChatFormat("local", ConditionLists.permission("socialismus.chat.local"));
+		ChatFormat plain = new ChatFormat(Content.of("plain"), Requirements.none());
+		ChatFormat local = new ChatFormat(Content.of("local"), ConditionLists.permission("socialismus.chat.local"));
 		Chat chat = Chat.builder().id("local").formats(List.of(plain, local)).build();
 		chatConditions.bind(chat);
 		chatConditions.start();

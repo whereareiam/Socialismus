@@ -15,7 +15,7 @@ import java.util.OptionalInt;
 
 /**
  * The configuration migrations of Essentials, which bring the documents of an older installation in its working
- * directory into the layout this build reads: {@code settings}, {@code messages}, {@code commands} and everything
+ * directory into the layout this build reads: {@code settings}, {@code commands} and everything
  * under {@code features/}. The module runs them when it loads, before any document is
  * read, and the number of the last one is kept as {@code _version} at the top of {@code settings}.
  * <p>
@@ -51,7 +51,7 @@ public final class EssentialsConfigMigrations {
 				.migration(2, DocumentVersionsMigration.NAME, new DocumentVersionsMigration(
 						workingPath,
 						extension,
-						List.of("messages", "commands"),
+						List.of("commands"),
 						List.of("features", "features/dialogue")
 				))
 				.build();

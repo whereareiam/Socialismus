@@ -7,6 +7,8 @@ import me.whereareiam.conditia.model.Requirements;
 import me.whereareiam.configura.Config;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
+import me.whereareiam.keystone.common.configura.KeystoneModule;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.model.chat.Chat;
 import me.whereareiam.socialismus.model.chat.ChatFormat;
 import me.whereareiam.socialismus.model.chat.trigger.RegexChatTrigger;
@@ -40,16 +42,14 @@ public final class ServerFiles {
 	public static final String CHATS = "chat/list/default.yml";
 	/** The chat settings: the fallback chat and which notices a sender gets. */
 	public static final String CHAT_SETTINGS = "chat/settings.yml";
-	/** The messages of chat, such as the notice that no chat matched. */
-	public static final String CHAT_MESSAGES = "chat/messages.yml";
-	/** The messages of Socialismus itself, such as the notices of its commands. */
-	public static final String MESSAGES = "messages.yml";
-	/** The phrases of Socialismus, such as what a player denied by a condition is told. */
-	public static final String PHRASES = "phrases.yml";
+	/** The texts of chats, {@code chat.*}, such as the notice that no chat matched. */
+	public static final String CHAT_TEXTS = "chat";
+	/** Socialismus's texts of why a condition refused a player, {@code conditions.*}. */
+	public static final String CONDITION_TEXTS = "conditions";
 
 	// The documents journeys write hold no Adventure types, so plain YAML writes them as Socialismus does, with the
-	// requires: lists of Conditia.
 	private static final Configura CONFIGURA = Config.builder()
+			.module(new KeystoneModule())
 			.format(Format.YAML)
 			.feature(new ConditiaFeature())
 			.build();
@@ -85,6 +85,29 @@ public final class ServerFiles {
 	public void put(@NotNull String path, @NotNull Object document) {
 		texts.remove(path);
 		documents.put(path, document);
+	}
+
+	/**
+	 * Writes texts into a file of Socialismus's English language folder, {@code languages/en/<file>.yml}, whose keys
+	 * start with the file's name: {@code texts("chat", Map.of("no-chat-match", "No chat"))} is {@code chat.no-chat-match}.
+	 * The texts a file leaves out stay their defaults.
+	 *
+	 * @param file  the file's name, such as {@link #CHAT_TEXTS}
+	 * @param texts the texts by the rest of their key, nested maps for further segments
+	 */
+	public void texts(@NotNull String file, @NotNull Map<String, ?> texts) {
+		put("languages/en/" + file + ".yml", texts);
+	}
+
+	/**
+	 * Writes texts into the English language folder of a module, {@code modules/<module>/languages/en/<module>.yml},
+	 * whose keys start with the module's id.
+	 *
+	 * @param module the module's id, such as {@code dialogue}
+	 * @param texts  the texts by the rest of their key, nested maps for further segments
+	 */
+	public void moduleTexts(@NotNull String module, @NotNull Map<String, ?> texts) {
+		put("modules/" + module + "/languages/en/" + module + ".yml", texts);
 	}
 
 	/**
@@ -130,7 +153,7 @@ public final class ServerFiles {
 						.strip(true)
 						.symbol(symbol)
 						.build()))
-				.formats(List.of(new ChatFormat(format, Requirements.none())))
+				.formats(List.of(new ChatFormat(Content.of(format), Requirements.none())))
 				.build();
 	}
 

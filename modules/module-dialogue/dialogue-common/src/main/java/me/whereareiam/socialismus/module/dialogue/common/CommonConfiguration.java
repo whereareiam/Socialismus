@@ -12,13 +12,12 @@ import me.whereareiam.socialismus.module.dialogue.api.MessageControlService;
 import me.whereareiam.socialismus.module.dialogue.api.MessageModerationService;
 import me.whereareiam.socialismus.module.dialogue.api.PreferencesStore;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueCommands;
-import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueMessages;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.MessagingFormats;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.ModerationFormats;
+import me.whereareiam.socialismus.module.dialogue.api.text.DialogueMessages;
+import me.whereareiam.socialismus.module.dialogue.api.text.GeneratedDialogueMessages;
 import me.whereareiam.socialismus.module.dialogue.common.config.provider.DialogueCommandsProvider;
-import me.whereareiam.socialismus.module.dialogue.common.config.provider.DialogueMessagesProvider;
-import me.whereareiam.socialismus.module.dialogue.common.config.provider.DialoguePhrasesProvider;
 import me.whereareiam.socialismus.module.dialogue.common.config.provider.DialogueSettingsProvider;
 import me.whereareiam.socialismus.module.dialogue.common.config.provider.MessagingFormatsProvider;
 import me.whereareiam.socialismus.module.dialogue.common.config.provider.ModerationFormatsProvider;
@@ -42,10 +41,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(DialogueSettingsProvider.class).asEagerSingleton();
 		bind(DialogueSettings.class).toProvider(DialogueSettingsProvider.class);
 
-		bind(DialoguePhrasesProvider.class).asEagerSingleton();
-
-		bind(DialogueMessagesProvider.class).asEagerSingleton();
-		bind(DialogueMessages.class).toProvider(DialogueMessagesProvider.class);
+		bind(DialogueMessages.class).toInstance(new GeneratedDialogueMessages());
 
 		bind(DialogueCommandsProvider.class).asEagerSingleton();
 		bind(DialogueCommands.class).toProvider(DialogueCommandsProvider.class);

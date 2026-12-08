@@ -1,8 +1,8 @@
 package me.whereareiam.socialismus.module.mentionator.common.config.provider;
 
 import me.whereareiam.conditia.ConditionScope;
-import me.whereareiam.conditia.Conditions;
 import me.whereareiam.conditia.ConditionType;
+import me.whereareiam.conditia.Conditions;
 import me.whereareiam.conditia.adapter.configura.ConditiaFeature;
 import me.whereareiam.conditia.adapter.configura.ConfiguraSettings;
 import me.whereareiam.conditia.common.ConditionsOptions;
@@ -53,7 +53,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 
-import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.phrases;
+import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.conditionTexts;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -106,7 +106,7 @@ class DefaultFilesTest {
 	void everyDefaultListBinds() {
 		MentionatorSettings settings = new MentionatorSettingsDefaults().supply(new MentionatorSettings());
 
-		try (Catalog catalog = Catalog.bind(conditions(), phrases().scope("mentionator"), tags(), notifications(), settings)) {
+		try (Catalog catalog = Catalog.bind(conditions(), conditionTexts(), tags(), notifications(), settings)) {
 			assertEquals(6, catalog.getTags().size());
 			assertEquals("everyone", catalog.getTags().getFirst().getId());
 		}

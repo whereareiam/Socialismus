@@ -16,7 +16,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import static me.whereareiam.socialismus.testing.environment.ServerFiles.CHAT_SETTINGS;
-import static me.whereareiam.socialismus.testing.environment.ServerFiles.PHRASES;
+import static me.whereareiam.socialismus.testing.environment.ServerFiles.CHAT_TEXTS;
+import static me.whereareiam.socialismus.testing.environment.ServerFiles.CONDITION_TEXTS;
 import static me.whereareiam.socialismus.testing.environment.ServerFiles.chat;
 import static me.whereareiam.socialismus.testing.environment.ServerFiles.server;
 
@@ -141,12 +142,10 @@ class ChatOwnershipTest {
 							.requires(server(Network.LOBBY))
 							.build()
 			);
-			// Without a fallback chat, a refused sender is told why, in the denied phrases of everything.
+			// Without a fallback chat, a refused sender is told why, in the denied texts of everything.
 			files.put(CHAT_SETTINGS, Map.of("fallback", Map.of("enabled", false, "chat", "fallback")));
-			files.put(PHRASES, Map.of(
-					"denied", Map.of("server.outside", LOBBY_ONLY),
-					"chat", Map.of("denied", Map.of("server.outside", ""))
-			));
+			files.texts(CONDITION_TEXTS, Map.of("denied", Map.of("server", Map.of("outside", LOBBY_ONLY))));
+			files.texts(CHAT_TEXTS, Map.of("denied", Map.of("server", Map.of("outside", ""))));
 		}
 	}
 }

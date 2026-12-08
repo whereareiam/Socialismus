@@ -19,10 +19,10 @@ public class SettingsDefaults implements DefaultsProvider<Settings> {
 	public Settings supply(Settings settings) {
 		settings.setLevel(2);
 
-		Settings.Serialization serialization = new Settings.Serialization();
-		serialization.setType("MINIMESSAGE");
-		serialization.setEnableLegacyColors(false);
-		settings.setSerialization(serialization);
+		Settings.Language language = new Settings.Language();
+		language.setFallback("en");
+		language.setPlayers(Settings.Language.Players.CLIENT);
+		settings.setLanguage(language);
 
 		Settings.Vanilla vanilla = new Settings.Vanilla();
 		vanilla.setJoinMessage(false);

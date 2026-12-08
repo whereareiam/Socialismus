@@ -4,29 +4,30 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.keystone.model.Display;
 import me.whereareiam.socialismus.model.chat.message.FormattedChatMessage;
 import me.whereareiam.socialismus.model.chat.render.ChatRenderContext;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.service.chat.render.ChatMessageTransformer;
 import me.whereareiam.socialismus.service.chat.render.ChatPlaceholderResolver;
 import me.whereareiam.socialismus.service.chat.render.ChatRenderService;
+import me.whereareiam.socialismus.service.text.TextService;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextReplacementConfig;
 
 import java.util.*;
 
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class DefaultChatRenderService implements ChatRenderService {
+	private static final String MESSAGE = "message";
+
 	private final Provider<Set<ChatMessageTransformer>> transformersProvider;
 	private final Provider<Set<ChatPlaceholderResolver>> resolversProvider;
+	private final TextService texts;
 
 	@Override
 	public Component render(FormattedChatMessage message, SocialismusPlayer recipient) {
-		Component format = renderFormat(message, recipient);
-		Component messageComponent = renderMessage(message, recipient);
-		return replacePlaceholder(format, "message", messageComponent);
+		return renderFormat(message, recipient, renderMessage(message, recipient));
 	}
 
 	@Override
@@ -55,30 +56,22 @@ public class DefaultChatRenderService implements ChatRenderService {
 	}
 
 	@Override
-	public Component renderFormat(FormattedChatMessage message, SocialismusPlayer recipient) {
-		Component format = message != null && message.getFormat() != null
-				? message.getFormat()
-				: Component.empty();
-		if (message == null) {
-			return format;
-		}
+	public Component renderFormat(FormattedChatMessage message, SocialismusPlayer recipient, Component content) {
+		if (message == null || message.getFormat() == null) return content;
+
+		Display line = Display.chat(message.getFormat())
+				.about(texts.recipient(message.getSender()))
+				.with("playerName", message.getSender().getUsername());
 
 		ChatRenderContext context = new ChatRenderContext(message, recipient);
-		Map<String, ChatPlaceholderResolver> resolvers = selectResolvers(resolversProvider.get());
+		for (Map.Entry<String, ChatPlaceholderResolver> resolver : selectResolvers(resolversProvider.get()).entrySet()) {
+			if (MESSAGE.equals(resolver.getKey())) continue;
 
-		List<String> keys = new ArrayList<>(resolvers.keySet());
-		keys.sort(String::compareTo);
-
-		for (String key : keys) {
-			if ("message".equals(key)) continue;
-			ChatPlaceholderResolver resolver = resolvers.get(key);
-			if (resolver == null) continue;
-			Component replacement = resolver.resolve(context);
-			if (replacement == null) continue;
-			format = replacePlaceholder(format, key, replacement);
+			Component replacement = resolver.getValue().resolve(context);
+			if (replacement != null) line = line.with(resolver.getKey(), texts.value(replacement));
 		}
 
-		return format;
+		return texts.word(recipient, line.with(MESSAGE, texts.value(content)));
 	}
 
 	private Map<String, ChatPlaceholderResolver> selectResolvers(Set<ChatPlaceholderResolver> resolvers) {
@@ -107,16 +100,5 @@ public class DefaultChatRenderService implements ChatRenderService {
 		}
 
 		return selected;
-	}
-
-	private Component replacePlaceholder(Component base, String key, Component replacement) {
-		if (base == null) return Component.empty();
-		if (key == null || key.isBlank()) return base;
-		if (replacement == null) return base;
-
-		return base.replaceText(TextReplacementConfig.builder()
-				.matchLiteral(Serializer.placeholder(key))
-				.replacement(replacement)
-				.build());
 	}
 }

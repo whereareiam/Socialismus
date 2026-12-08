@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,7 +21,7 @@ class LanguageConditionTest {
 
 	@Test
 	void language_TakesEveryCountryOfALanguage_OrOnlyTheCountryNamed() {
-		when(player.getLocale()).thenReturn(Locale.of("pt", "BR"));
+		when(player.getLanguage()).thenReturn(Optional.of(Locale.of("pt", "BR")));
 
 		assertTrue(language.holds(player, new LanguageCondition.Settings(List.of("pt"))).passed());
 		assertTrue(language.holds(player, new LanguageCondition.Settings(List.of("PT-br"))).passed());
@@ -29,7 +30,7 @@ class LanguageConditionTest {
 
 	@Test
 	void language_TellsTheLanguagesListedAndThePlayers() {
-		when(player.getLocale()).thenReturn(Locale.US);
+		when(player.getLanguage()).thenReturn(Optional.of(Locale.US));
 
 		Outcome outside = language.holds(player, new LanguageCondition.Settings(List.of("de", "fr")));
 

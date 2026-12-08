@@ -15,9 +15,9 @@ import java.util.OptionalInt;
 
 /**
  * The configuration migrations of Chirper, which bring the documents of an older installation in its working
- * directory into the layout this build reads: {@code messages}, {@code commands} and everything under
- * {@code announcements/} and {@code announcers/}. The module runs them when it loads, before any document is read,
- * and the number of the last one is kept as {@code _version} at the top of {@code messages}.
+ * directory into the layout this build reads: {@code commands} and everything under {@code announcements/} and
+ * {@code announcers/}. The module runs them when it loads, before any document is read, and the number of the last
+ * one is kept as {@code _version} at the top of {@code commands}.
  * <p>
  * To add a migration, append it with the next number and never change or renumber one that was released.
  */
@@ -26,7 +26,7 @@ public final class ChirperConfigMigrations {
 	/** Name under which Strata tracks these migrations; it never changes. */
 	public static final String ID = "socialismus/module/chirper/config";
 
-	private static final String VERSION_DOCUMENT = "messages";
+	private static final String VERSION_DOCUMENT = "commands";
 
 	/**
 	 * Declares the migrations for the module's working directory.
@@ -43,7 +43,7 @@ public final class ChirperConfigMigrations {
 		return MigrationStream.<ConfigContext>builder()
 				.id(ID)
 				.target(new ConfiguraTarget(configura, workingPath, versionFile))
-				// A directory without {@code messages} is a new installation, whose documents are about to be written in
+				// A directory without {@code commands} is a new installation, whose documents are about to be written in
 				// their current layout, so nothing has to run.
 				.baseline((files, latest) -> files.exists(versionFile) ? OptionalInt.of(0) : OptionalInt.empty())
 				// Changes nothing: the builds before migrations wrote version 1 into every document themselves.
@@ -51,10 +51,9 @@ public final class ChirperConfigMigrations {
 				.migration(2, DocumentVersionsMigration.NAME, new DocumentVersionsMigration(
 						workingPath,
 						extension,
-						List.of("commands"),
+						List.of(),
 						List.of("announcements", "announcers")
 				))
-				.migration(SoundKeyMigration.VERSION, SoundKeyMigration.NAME, new SoundKeyMigration(workingPath, extension))
 				.build();
 	}
 }

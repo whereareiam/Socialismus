@@ -5,23 +5,23 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.AllArgsConstructor;
 import me.whereareiam.conditia.result.Verdict;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.socialismus.common.text.ChatMessages;
 import me.whereareiam.socialismus.event.chat.ChatResolvedEvent;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.model.Worker;
-import me.whereareiam.socialismus.model.chat.ChatMessages;
 import me.whereareiam.socialismus.model.chat.ChatSettings;
 import me.whereareiam.socialismus.model.chat.ChatTrigger;
 import me.whereareiam.socialismus.model.chat.InternalChat;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
-import me.whereareiam.socialismus.model.condition.Recordings;
 import me.whereareiam.socialismus.model.chat.trigger.RegexChatTrigger;
 import me.whereareiam.socialismus.model.chat.trigger.SymbolChatTrigger;
-import me.whereareiam.socialismus.model.phrase.Phrase;
+import me.whereareiam.socialismus.model.condition.Recordings;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.container.ChatContainerService;
+import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.util.ComponentUtil;
 import me.whereareiam.socialismus.util.EventUtil;
 import net.kyori.adventure.text.TextReplacementConfig;
@@ -38,7 +38,8 @@ public class ChatSelector {
 	private final ChatContainerService containerService;
 	private final ChatConditions chatConditions;
 	private final ConditionTexts conditionTexts;
-	private final Provider<ChatMessages> chatMessagesProvider;
+	private final TextService textService;
+	private final ChatMessages chatMessages;
 	private final Provider<ChatSettings> chatSettingsProvider;
 
 	private static final Comparator<InternalChat> BY_PRIORITY_DESC =
@@ -49,14 +50,16 @@ public class ChatSelector {
 			ChatContainerService containerService,
 			ChatConditions chatConditions,
 			ConditionTexts conditionTexts,
-			Provider<ChatMessages> chatMessages,
+			TextService textService,
+			ChatMessages chatMessages,
 			Provider<ChatSettings> chatSettings,
 			WorkerProcessor<ChatMessage> workerProcessor
 	) {
 		this.containerService = containerService;
 		this.chatConditions = chatConditions;
 		this.conditionTexts = conditionTexts;
-		this.chatMessagesProvider = chatMessages;
+		this.textService = textService;
+		this.chatMessages = chatMessages;
 		this.chatSettingsProvider = chatSettings;
 
 		workerProcessor.addWorker(new Worker<>(this::selectChat, 50, true, false));
@@ -284,12 +287,12 @@ public class ChatSelector {
 			Optional<Verdict> refusal,
 			boolean fallbackMissing
 	) {
-		Optional<Phrase> reason = chat == null ? Optional.empty() : refusal
+		Optional<Display> reason = chat == null ? Optional.empty() : refusal
 				.filter(Verdict.Failed.class::isInstance)
 				.map(Verdict.Failed.class::cast)
-				.flatMap(failed -> conditionTexts.denied(failed, chatConditions.phrases(), Map.of("chat", chat.getId())));
+				.flatMap(failed -> conditionTexts.denied(failed, "chat", Map.of("chat", chat.getId())));
 		if (reason.isPresent()) {
-			message.getSender().sendMessage(Serializer.serialize(reason.get().toContent(message.getSender())));
+			textService.messenger().send(message.getSender(), reason.get());
 			return;
 		}
 
@@ -299,22 +302,13 @@ public class ChatSelector {
 	private void notifyNoMatchOrFallback(ChatMessage message, ChatSettings settings, boolean fallbackMissing) {
 		if (!settings.getNotifications().isNoChat()) return;
 
-		ChatMessages msgs = chatMessagesProvider.get();
-
-		if (fallbackMissing) {
-			message.getSender().sendMessage(Serializer.serialize(message.getSender(), msgs.getNoFallbackChat()));
-		} else {
-			message.getSender().sendMessage(Serializer.serialize(message.getSender(), msgs.getNoChatMatch()));
-		}
+		textService.messenger().send(message.getSender(), fallbackMissing ? chatMessages.noFallbackChat() : chatMessages.noChatMatch());
 	}
 
 	private void notifyEmptyMessage(ChatMessage message, ChatSettings settings) {
 		if (!settings.getNotifications().isEmptyMessage()) return;
 
-		String emptyMessage = chatMessagesProvider.get().getEmptyMessage();
-		if (emptyMessage == null || emptyMessage.isBlank()) return;
-
-		message.getSender().sendMessage(Serializer.serialize(message.getSender(), emptyMessage));
+		textService.messenger().send(message.getSender(), chatMessages.emptyMessage());
 	}
 
 	private void applyStripping(ChatMessage message, ChatMatch match, String originalPlain) {

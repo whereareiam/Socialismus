@@ -2,7 +2,8 @@ package me.whereareiam.socialismus.common.chat.condition;
 
 import com.google.inject.Inject;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.socialismus.common.phrase.PhraseCheck;
+import me.whereareiam.conditia.Conditions;
+import me.whereareiam.socialismus.common.condition.DefaultConditionTexts;
 import me.whereareiam.socialismus.lifecycle.RuntimeLifecycle;
 import me.whereareiam.socialismus.lifecycle.StartupPhase;
 import org.jetbrains.annotations.NotNull;
@@ -16,7 +17,8 @@ import org.jetbrains.annotations.NotNull;
 public final class ConditionLifecycle implements RuntimeLifecycle {
 	private final DefaultChatConditions chats;
 	private final ChatSettingsConditions settings;
-	private final PhraseCheck phrases;
+	private final DefaultConditionTexts texts;
+	private final Conditions conditions;
 
 	@Override
 	public @NotNull StartupPhase phase() {
@@ -25,7 +27,7 @@ public final class ConditionLifecycle implements RuntimeLifecycle {
 
 	@Override
 	public void initialize() {
-		phrases.run();
+		texts.checkReasons(conditions);
 		settings.start();
 		chats.start();
 	}

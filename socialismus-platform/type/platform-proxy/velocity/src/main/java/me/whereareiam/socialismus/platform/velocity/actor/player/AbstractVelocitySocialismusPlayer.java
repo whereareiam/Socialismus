@@ -1,15 +1,16 @@
 package me.whereareiam.socialismus.platform.velocity.actor.player;
 
+import com.velocitypowered.api.proxy.Player;
 import lombok.Getter;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.model.position.Position;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
-import com.velocitypowered.api.proxy.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Abstract base class for all Velocity SocialismusPlayer implementations.
@@ -64,13 +65,11 @@ public abstract class AbstractVelocitySocialismusPlayer extends SocialismusPlaye
 	}
 
 	/**
-	 * The language of the player's game client, English until the client has sent its settings.
+	 * The language of the player's game client, none until the client has sent its settings.
 	 */
 	@Override
-	public @NotNull Locale getLocale() {
-		Locale locale = velocityPlayer.getEffectiveLocale();
-
-		return locale == null ? Locale.ENGLISH : locale;
+	public @NotNull Optional<Locale> getLanguage() {
+		return Optional.ofNullable(velocityPlayer.getEffectiveLocale());
 	}
 
 	@Override

@@ -98,15 +98,15 @@ class MessagingConditionsTest {
 	}
 
 	/**
-	 * Only players in the nether write private messages, and Dialogue's phrases word that in their own way.
+	 * Only players in the nether write private messages, and Dialogue's texts word that in their own way.
 	 */
 	static final class NetherSenders implements Consumer<ServerFiles> {
 		@Override
 		public void accept(ServerFiles files) {
 			files.put(DialogueFiles.SETTINGS, Map.of("messaging", Map.of(
 					"requires", world("world_nether"))));
-			files.put(DialogueFiles.PHRASES, Map.of("dialogue", Map.of("denied", Map.of(
-					"sender", Map.of("world.outside", "Private messages stay in {worlds}")))));
+			files.moduleTexts(DialogueFiles.MODULE, Map.of("denied", Map.of(
+					"sender", Map.of("world", Map.of("outside", "Private messages stay in {worlds}")))));
 		}
 	}
 
@@ -117,10 +117,10 @@ class MessagingConditionsTest {
 		@Override
 		public void accept(ServerFiles files) {
 			new StaffOnlyRecipients().accept(files);
-			files.put(DialogueFiles.MESSAGES, Map.of("messaging", Map.of("notAllowed", "You may not write to {recipientName}")));
-			files.put(DialogueFiles.PHRASES, Map.of("dialogue", Map.of("denied", Map.of(
-					"recipient", Map.of("permission.missing", "")))));
-			files.put(ServerFiles.PHRASES, Map.of("denied", Map.of("permission.missing", "")));
+			files.moduleTexts(DialogueFiles.MODULE, Map.of(
+					"messaging", Map.of("not-allowed", "You may not write to {recipientName}"),
+					"denied", Map.of("recipient", Map.of("permission", Map.of("missing", "")))));
+			files.texts(ServerFiles.CONDITION_TEXTS, Map.of("denied", Map.of("permission", Map.of("missing", ""))));
 		}
 	}
 }

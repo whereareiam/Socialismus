@@ -1,10 +1,7 @@
 package me.whereareiam.socialismus.module.dialogue.common.delivery;
 
 import me.whereareiam.conditia.model.Requirements;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.model.SerializerOptions;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.event.DialogueDeliveredEvent;
@@ -30,7 +27,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -51,25 +47,13 @@ class LocalDeliveryTest {
 
 	@BeforeEach
 	void setUp() {
-		SerializerEngine engine = mock(SerializerEngine.class);
-		when(engine.serialize(any(SerializerContent.class))).thenAnswer(call -> {
-			SerializerContent content = call.getArgument(0, SerializerContent.class);
-			String rendered = content.getMessage();
-			for (Map.Entry<String, String> placeholder : content.getPlaceholders().entrySet())
-				rendered = rendered.replace("{" + placeholder.getKey() + "}", placeholder.getValue());
-
-			return Component.text(rendered);
-		});
-		when(engine.getPlaceholderFormat()).thenReturn(SerializerOptions.PlaceholderFormat.CURLY_BRACES);
-		Serializer.initialize(() -> engine);
-
 		MessagingFormats formats = new MessagingFormats();
 		formats.setSent(List.of(new DialogueFormat("To {recipientName}: {message}", Requirements.none(), Requirements.none())));
 		formats.setReceived(List.of(new DialogueFormat("{senderName} -> {recipientName}: {message}", Requirements.none(), Requirements.none())));
 
 		DialogueConditions conditions = TestDialogueConditions.bound(TestDataBuilder::defaultSettings, () -> formats, ModerationFormats::new);
 		RecipientControl control = new RecipientControl(TestDataBuilder::defaultSettings, toggles, ignores);
-		delivery = new LocalDelivery(playerRegistry, new MessageRenderer(() -> formats, ModerationFormats::new, conditions, new TestStyles()), eventManager, control);
+		delivery = new LocalDelivery(playerRegistry, new MessageRenderer(() -> formats, ModerationFormats::new, conditions, new TestStyles(), TestTexts.of()), eventManager, control);
 	}
 
 	@DisplayName("Fills the names and the message into both formats")

@@ -1,7 +1,6 @@
 package me.whereareiam.socialismus.integration.placeholder;
 
 import me.whereareiam.socialismus.integration.Integration;
-import me.whereareiam.socialismus.integration.SerializerIntegration;
 import me.whereareiam.socialismus.type.PlaceholderResolutionMode;
 
 import java.util.UUID;

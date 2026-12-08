@@ -17,8 +17,6 @@ import java.util.function.Consumer;
  */
 @Tag("essentials")
 class FeaturesCommandTest {
-	private static final String MESSAGES = "modules/essentials/messages.yml";
-
 	@Test
 	@Socialismus(modules = Module.ESSENTIALS, configure = KnownTexts.class)
 	void featuresSaysThatNoFeatureRuns(ScenarioContext anvil) {
@@ -32,10 +30,10 @@ class FeaturesCommandTest {
 	static final class KnownTexts implements Consumer<ServerFiles> {
 		@Override
 		public void accept(ServerFiles files) {
-			files.put(MESSAGES, Map.of("commands", Map.of("featuresCommand", Map.of(
-					"format", List.of("Features:", "{features}"),
-					"featureFormat", "running: {feature}",
-					"noFeatures", "no features running"))));
+			files.moduleTexts("essentials", Map.of("features", Map.of(
+					"list", List.of("Features:", "{features}"),
+					"feature", "running: {feature}",
+					"none", "no features running")));
 		}
 	}
 }

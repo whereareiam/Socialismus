@@ -1,42 +1,43 @@
 package me.whereareiam.socialismus.common.chat.worker.base;
 
 import me.whereareiam.conditia.model.Part;
+import me.whereareiam.conditia.result.Reason;
 import me.whereareiam.conditia.result.Verdict;
+import me.whereareiam.socialismus.common.condition.DefaultConditionTexts;
+import me.whereareiam.socialismus.common.text.GeneratedChatMessages;
+import me.whereareiam.socialismus.common.text.RecordingAudience;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.model.chat.Chat;
-import me.whereareiam.socialismus.model.phrase.Phrase;
+import me.whereareiam.socialismus.model.condition.ConditionParts;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
-import me.whereareiam.socialismus.service.chat.ChatConditions;
-import me.whereareiam.socialismus.service.condition.ConditionTexts;
-import me.whereareiam.socialismus.service.phrase.PhraseScope;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class NobodyNoticeTest {
-	private final ConditionTexts texts = mock(ConditionTexts.class);
-	private final PhraseScope phrases = mock(PhraseScope.class);
-	private final ChatConditions conditions = mock(ChatConditions.class);
-	private final NobodyNotice notice = new NobodyNotice(texts, conditions);
+	private final TestTexts texts = TestTexts.of();
+	private final NobodyNotice notice = new NobodyNotice(new DefaultConditionTexts(texts), texts, new GeneratedChatMessages());
+	private final RecordingAudience audience = new RecordingAudience();
+	private final SocialismusPlayer sender = mock(SocialismusPlayer.class);
+	private final Chat chat = Chat.builder().id("local").build();
 
 	NobodyNoticeTest() {
-		when(conditions.phrases()).thenReturn(phrases);
+		when(sender.getAudience()).thenReturn(audience);
+		when(sender.getUniqueId()).thenReturn(UUID.randomUUID());
 	}
 
 	@Test
 	void mostCommon_TakesTheLineThatRefusedMost_AndTheEarlierOfTwoThatRefusedAsMany() {
-		Verdict.Failed permission = refused("chats.local.reaches[0].permission");
-		Verdict.Failed nearby = refused("chats.local.reaches[1].nearby");
+		Verdict.Failed permission = refused("chats.local.reaches[0].permission", Optional.empty());
+		Verdict.Failed nearby = refused("chats.local.reaches[1].nearby", Optional.empty());
 
 		assertEquals(Optional.of(nearby), NobodyNotice.mostCommon(List.of(permission, nearby, nearby)));
 		assertEquals(Optional.of(permission), NobodyNotice.mostCommon(List.of(nearby, permission)));
@@ -45,28 +46,26 @@ class NobodyNoticeTest {
 
 	@Test
 	void tell_FallsBackToChatNobody_WhenNothingWordsTheReason() {
-		SocialismusPlayer sender = mock(SocialismusPlayer.class);
-		Chat chat = Chat.builder().id("local").build();
-		when(texts.denied(any(), eq(phrases), anyMap())).thenReturn(Optional.empty());
-		when(phrases.phrase("nobody", Map.of("chat", "local"))).thenReturn(Optional.empty());
+		notice.tell(sender, chat, List.of(refused("chats.local.reaches[0].nearby", Optional.empty())));
 
-		notice.tell(sender, chat, List.of(refused("chats.local.reaches[0].nearby")));
-
-		verify(phrases).phrase("nobody", Map.of("chat", "local"));
-		verify(sender, never()).sendMessage(any());
+		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | Nobody received your message."), audience.shown());
 	}
 
 	@Test
 	void tell_WordsTheReasonOfTheLine() {
-		Verdict.Failed nearby = refused("chats.local.reaches[0].nearby");
-		when(texts.denied(eq(nearby), eq(phrases), anyMap())).thenReturn(Optional.of(Phrase.of("No one heard you.")));
+		notice.tell(sender, chat, List.of(refused("chats.local.reaches[0].nearby", Optional.of(new Outside("500")))));
 
-		notice.tell(mock(SocialismusPlayer.class), Chat.builder().id("local").build(), List.of(nearby));
-
-		verify(phrases, never()).phrase(any(), anyMap());
+		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | No one within 500 blocks heard you."), audience.shown());
 	}
 
-	private static Verdict.Failed refused(String path) {
-		return new Verdict.Failed(path, "nearby", List.<Part<?>>of(), Optional.empty());
+	private static Verdict.Failed refused(String path, Optional<Reason> reason) {
+		return new Verdict.Failed(path, "nearby", List.<Part<?>>of(ConditionParts.RECIPIENT), reason, Map.of());
+	}
+
+	private record Outside(String blocks) implements Reason {
+		@Override
+		public @NotNull Map<String, String> values() {
+			return Map.of("blocks", blocks);
+		}
 	}
 }

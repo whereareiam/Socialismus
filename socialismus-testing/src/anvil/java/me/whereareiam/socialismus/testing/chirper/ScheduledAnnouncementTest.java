@@ -47,8 +47,8 @@ class ScheduledAnnouncementTest {
 		public void accept(ServerFiles files) {
 			announcers(files, announcer(2, "a-first", "b-second"));
 			announcements(files,
-					announcement("a-first", everyone(), message("<gold>first news")),
-					announcement("b-second", everyone(), message("<gold>second news")));
+					announcement("a-first", everyone(), chat("<gold>first news")),
+					announcement("b-second", everyone(), chat("<gold>second news")));
 		}
 	}
 
@@ -61,8 +61,8 @@ class ScheduledAnnouncementTest {
 		public void accept(ServerFiles files) {
 			announcers(files, announcer(1, "a-staff", "b-public"));
 			announcements(files,
-					announcement("a-staff", ServerFiles.permission("journey.staff"), message("staff news")),
-					announcement("b-public", everyone(), message("public news")));
+					announcement("a-staff", ServerFiles.permission("journey.staff"), chat("staff news")),
+					announcement("b-public", everyone(), chat("public news")));
 		}
 	}
 }

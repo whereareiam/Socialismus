@@ -76,13 +76,13 @@ One Paper server unless stated otherwise.
 - [x] A symbol trigger picks its chat and is stripped from the message, such as `!` for global chat **first**
 - [x] Local chat reaches only the players `nearby` in its `reaches` **first**
 - [x] `same: world` keeps a chat to the players of the sender's world, however far
-- [x] A message that reaches nobody is kept back and tells its sender why, in the `chat.denied.recipient` phrase of the reason
+- [x] A message that reaches nobody is kept back and tells its sender why, in the `chat.denied.recipient` text of the reason
 - [x] A `cooldown` in a chat's `requires` keeps a sender from writing again until it ends; another sender writes on
 - [x] A `permission` condition decides who may send in a chat and who receives it
 - [x] A `world` condition keeps a chat to the players of its worlds
-- [x] A sender a chat's conditions refuse is told why in the `chat.denied` phrases, or in the `denied` phrases of
+- [x] A sender a chat's conditions refuse is told why in the `chat.denied` texts, or in the `conditions.denied` texts of
   everything where chat words nothing, such as the permission or the worlds the chat needs
-- [x] A line's own `denied` text, referring to a phrase as `<ref:...>`, and its `hint` are told instead
+- [x] A line's own `denied` text, pulling in a text as `{@key}`, and its `hint` are told instead
 - [x] A sender a negated condition refuses is told why the condition inside it held, such as the world they are in
 - [x] A `content` condition selects the chat by the message being sent
 - [ ] A `placeholder` condition, such as a balance `above` a number, selects the chat when PlaceholderAPI is installed
@@ -96,7 +96,6 @@ One Paper server unless stated otherwise.
 - [x] A disabled chat is skipped
 - [x] A message that matches no chat gets the no-chat message
 - [x] Chats from several files in `chat/list/` are all loaded
-- [x] Legacy serialization renders a format as MiniMessage does
 - [x] Only the players who meet chat history's conditions see the clear button
 - [ ] PlaceholderAPI placeholders are filled in formats when PlaceholderAPI is installed
 - [x] `/socialismus toggle <chat>` keeps a chat from the player, except from senders who meet `toggle.bypass`; a chat with `parameters.toggleable: false` refuses
@@ -107,6 +106,7 @@ One Paper server unless stated otherwise.
 ## commands
 
 - [x] `/socialismus help` lists the commands the player may use **first**
+- [x] A command run again within its `cooldown` of `commands.yml` tells the player to wait
 - [x] `/socialismus reload` applies a changed format without a restart **first**
 - [x] `/socialismus clear` clears the chat of the players
 - [x] `/socialismus clear` keeps the messages of a player who meets chat history's bypass conditions
@@ -177,6 +177,7 @@ SocialismusRedis and SocialismusChannelizer, which carry chat between servers, a
 - [x] `/socialismus announce` sends an announcement right away
 - [x] An announcer's conditions limit who receives its announcements
 - [x] Chirper's title, action-bar, boss-bar and sound announcements arrive
+- [x] A part of an announcement with its own `requires` reaches only the players who meet it
 
 ## dialogue
 
@@ -186,8 +187,8 @@ SocialismusRedis and SocialismusChannelizer, which carry chat between servers, a
 - [x] `/reply` without a conversation fails with a reason
 - [x] A private message takes the last format whose conditions its participants meet
 - [x] `messaging.requires` and `messaging.reaches` refuse a message to a player they exclude
-- [x] A refused sender is told why in Dialogue's phrases for the participant that failed, such as the
-  recipient's missing permission, and gets `notAllowed` only when nothing words it
+- [x] A refused sender is told why in Dialogue's texts for the participant that failed, such as the
+  recipient's missing permission, and gets `dialogue.messaging.not-allowed` only when nothing words it
 - [x] A private message is shown as its sender wrote it, never read as formatting such as a click
 - [x] The recipient gets the alert of their format: a sound, an action bar and a title
 - [x] `/message <player>` without a message sends chat to that player until the same command ends it

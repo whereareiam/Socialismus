@@ -34,7 +34,7 @@ final class ConditionLines {
 	}
 
 	/**
-	 * The line with the text a refused player is told, such as {@code denied: "<ref:shout-unheard>"}.
+	 * The line with the text a refused player is told, such as {@code denied: "{@chat.shout-unheard}"}.
 	 */
 	static Node.Mapping denied(Node.Mapping line, String text) {
 		SequencedMap<String, Node> entries = new LinkedHashMap<>(line.entries());

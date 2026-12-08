@@ -5,6 +5,7 @@
     "settings",
     "commands",
     "updater",
+    "texts",
     "conditions",
     "styles"
   ]

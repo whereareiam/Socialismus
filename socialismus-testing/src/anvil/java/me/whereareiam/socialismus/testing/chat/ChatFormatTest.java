@@ -2,6 +2,7 @@ package me.whereareiam.socialismus.testing.chat;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.conditia.model.Requirements;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.model.chat.ChatFormat;
 import me.whereareiam.socialismus.testing.environment.ServerFiles;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
@@ -14,7 +15,6 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import static me.whereareiam.socialismus.testing.environment.ServerFiles.*;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * How a chat message looks: the format a chat picks for its sender, and how the format is serialized.
@@ -48,18 +48,6 @@ class ChatFormatTest {
 		bob.neverSees("without a format");
 	}
 
-	@Test
-	@Socialismus(configure = LegacyFormat.class)
-	void legacySerializationRendersTheFormatLikeMiniMessage(ScenarioContext anvil) {
-		Player alice = Player.joins(anvil, "Alice");
-		Player bob = Player.joins(anvil, "Bob");
-
-		alice.chat("in colour");
-
-		String message = bob.sees("[G] Alice: in colour");
-		assertFalse(message.contains("&"), "The legacy codes were not rendered: " + message);
-	}
-
 	/**
 	 * Global chat formats the messages of its staff, who hold the permission, differently.
 	 */
@@ -68,8 +56,8 @@ class ChatFormatTest {
 		public void accept(ServerFiles files) {
 			files.chats(chat("global", 0, "", "[G] {playerName}: {message}").toBuilder()
 					.formats(List.of(
-							new ChatFormat("[G] {playerName}: {message}", Requirements.none()),
-							new ChatFormat("[Staff] {playerName}: {message}", permission("socialismus.chat.staff"))
+							new ChatFormat(Content.of("[G] {playerName}: {message}"), Requirements.none()),
+							new ChatFormat(Content.of("[Staff] {playerName}: {message}"), permission("socialismus.chat.staff"))
 					))
 					.build());
 		}
@@ -82,20 +70,9 @@ class ChatFormatTest {
 		@Override
 		public void accept(ServerFiles files) {
 			files.chats(chat("global", 0, "", "[Staff] {playerName}: {message}").toBuilder()
-					.formats(List.of(new ChatFormat("[Staff] {playerName}: {message}", permission("socialismus.chat.staff"))))
+					.formats(List.of(new ChatFormat(Content.of("[Staff] {playerName}: {message}"), permission("socialismus.chat.staff"))))
 					.build());
-			files.put(CHAT_MESSAGES, Map.of("noFormatMatch", NO_FORMAT));
-		}
-	}
-
-	/**
-	 * Socialismus reads formats with legacy ampersand codes.
-	 */
-	static final class LegacyFormat implements Consumer<ServerFiles> {
-		@Override
-		public void accept(ServerFiles files) {
-			files.chats(chat("global", 0, "", "&7[G] {playerName}: &f{message}"));
-			files.put("settings.yml", Map.of("serialization", Map.of("type", "LEGACY_AMPERSAND")));
+			files.texts(CHAT_TEXTS, Map.of("no-format-match", NO_FORMAT));
 		}
 	}
 }

@@ -9,6 +9,7 @@ import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.PlatformInteractor;
 import me.whereareiam.socialismus.service.SerializationService;
+import me.whereareiam.socialismus.service.text.TextService;
 
 @RequiredArgsConstructor
 public class EssentialsInjectorConfiguration extends AbstractModule {
@@ -17,6 +18,7 @@ public class EssentialsInjectorConfiguration extends AbstractModule {
 	private final PlayerRegistry playerRegistry;
 	private final PlatformInteractor platformInteractor;
 	private final SerializationService serializationService;
+	private final TextService textService;
 
 	@Override
 	protected void configure() {
@@ -27,5 +29,6 @@ public class EssentialsInjectorConfiguration extends AbstractModule {
 		bind(PlayerRegistry.class).toInstance(playerRegistry);
 		bind(PlatformInteractor.class).toInstance(platformInteractor);
 		bind(SerializationService.class).toInstance(serializationService);
+		bind(TextService.class).toInstance(textService);
 	}
 }

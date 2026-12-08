@@ -2,21 +2,21 @@ package me.whereareiam.socialismus.command;
 
 import com.google.inject.Provider;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.keystone.Actor;
 import me.whereareiam.socialismus.Constants;
 import me.whereareiam.socialismus.model.config.Commands;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.type.PlatformType;
 import me.whereareiam.socialismus.type.Version;
 import org.incendo.cloud.CommandManager;
 
 @RequiredArgsConstructor
-public abstract class CommandManagerProvider implements Provider<CommandManager<Actor>> {
+public abstract class CommandManagerProvider implements Provider<CommandManager<SocialismusSender>> {
 	protected final Provider<Commands> commands;
 
-	private CommandManager<Actor> commandManager;
+	private CommandManager<SocialismusSender> commandManager;
 
 	@Override
-	public CommandManager<Actor> get() {
+	public CommandManager<SocialismusSender> get() {
 		if (commandManager != null) return commandManager;
 
 		commandManager = switch (PlatformType.getType()) {
@@ -34,9 +34,9 @@ public abstract class CommandManagerProvider implements Provider<CommandManager<
 		return commandManager;
 	}
 
-	protected abstract CommandManager<Actor> createLegacyCommandManager();
+	protected abstract CommandManager<SocialismusSender> createLegacyCommandManager();
 
-	protected abstract CommandManager<Actor> createPaperCommandManager();
+	protected abstract CommandManager<SocialismusSender> createPaperCommandManager();
 
-	protected abstract CommandManager<Actor> createVelocityCommandManager();
+	protected abstract CommandManager<SocialismusSender> createVelocityCommandManager();
 }

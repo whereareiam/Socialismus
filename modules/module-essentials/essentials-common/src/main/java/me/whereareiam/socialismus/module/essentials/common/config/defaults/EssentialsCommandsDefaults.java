@@ -19,7 +19,7 @@ public class EssentialsCommandsDefaults implements DefaultsProvider<EssentialsCo
 				.description("Shows enabled features.")
 				.usage("{command} {alias}")
 				.cooldown(CommandDefinition.Cooldown.builder()
-						.enabled(true)
+						.enabled(false)
 						.duration(2)
 						.group("global")
 						.build()

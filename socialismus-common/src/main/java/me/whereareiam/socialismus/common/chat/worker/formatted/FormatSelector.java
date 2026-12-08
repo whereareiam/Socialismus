@@ -3,15 +3,15 @@ package me.whereareiam.socialismus.common.chat.worker.formatted;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.socialismus.common.text.ChatMessages;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.model.Worker;
 import me.whereareiam.socialismus.model.chat.ChatFormat;
-import me.whereareiam.socialismus.model.chat.ChatMessages;
 import me.whereareiam.socialismus.model.chat.ChatSettings;
 import me.whereareiam.socialismus.model.chat.message.FormattedChatMessage;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
+import me.whereareiam.socialismus.service.text.TextService;
 
 import java.util.Optional;
 
@@ -19,23 +19,22 @@ import java.util.Optional;
 public class FormatSelector {
 	private final ChatConditions chatConditions;
 
-	// Configs
-	private final Provider<ChatMessages> chatMessages;
+	private final TextService texts;
+	private final ChatMessages chatMessages;
 	private final Provider<ChatSettings> chatSettings;
 
 	@Inject
 	public FormatSelector(
 			WorkerProcessor<FormattedChatMessage> workerProcessor,
 			ChatConditions chatConditions,
-			Provider<ChatMessages> chatMessages,
+			TextService texts,
+			ChatMessages chatMessages,
 			Provider<ChatSettings> chatSettings
 	) {
 		this.chatConditions = chatConditions;
+		this.texts = texts;
 		this.chatMessages = chatMessages;
 		this.chatSettings = chatSettings;
-
-		// init configs
-		chatMessages.get();
 
 		workerProcessor.addWorker(new Worker<>(this::formatChat, 0, true, false));
 	}
@@ -51,15 +50,13 @@ public class FormatSelector {
 		}
 
 		Logger.debug("Selected format for user %s", msg.getSender().getUsername());
-		msg.setFormat(Serializer.serialize(msg.getSender(), chosen.get().getFormat()));
+		msg.setFormat(chosen.get().getFormat());
 		return msg;
 	}
 
 	private void notifyAboutAbsentFormat(FormattedChatMessage msg) {
 		if (!chatSettings.get().getNotifications().isNoFormat()) return;
 
-		msg.getSender().sendMessage(
-				Serializer.serialize(msg.getSender(), chatMessages.get().getNoFormatMatch())
-		);
+		texts.messenger().send(msg.getSender(), chatMessages.noFormatMatch());
 	}
 }

@@ -6,15 +6,11 @@ import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import me.whereareiam.socialismus.model.attribute.AttributeKey;
-import net.kyori.adventure.text.Component;
+import me.whereareiam.semantica.Content;
 
 /**
- * Represents a chat message with applied formatting.
- * Extends {@link ChatMessage} to add Adventure's Component-based formatting capabilities.
- * Used in the chat system to store and manage formatted message content.
- * <p>
- * The format is stored as a Kyori Adventure Component which supports rich text
- * formatting including colors, styles, and click/hover events.
+ * A chat message with the format its chat chose for it. The format stays text until it is shown, so each reader gets
+ * it in their own language; see {@link me.whereareiam.socialismus.service.chat.render.ChatRenderService}.
  */
 @Getter
 @Setter
@@ -23,11 +19,11 @@ import net.kyori.adventure.text.Component;
 @SuperBuilder(toBuilder = true)
 public class FormattedChatMessage extends ChatMessage {
 	/**
-	 * The formatted content of the message as an Adventure Component
+	 * The format the message is shown with, rendered for each reader.
 	 */
-	private Component format;
+	private Content format;
 
-	public static FormattedChatMessage from(ChatMessage msg, Component format, boolean vanillaSending) {
+	public static FormattedChatMessage from(ChatMessage msg, Content format, boolean vanillaSending) {
 		FormattedChatMessage formatted = FormattedChatMessage.builder()
 				.id(msg.getId())
 				.sender(msg.getSender())

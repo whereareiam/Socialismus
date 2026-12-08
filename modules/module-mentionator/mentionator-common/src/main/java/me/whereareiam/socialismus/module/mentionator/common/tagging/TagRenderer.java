@@ -1,17 +1,19 @@
 package me.whereareiam.socialismus.module.mentionator.common.tagging;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.socialismus.Serializer;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import lombok.RequiredArgsConstructor;
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.Tag;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.TagFormat;
 import me.whereareiam.socialismus.module.mentionator.api.model.tagging.TagUse;
 import me.whereareiam.socialismus.module.mentionator.api.model.tagging.Tagging;
 import me.whereareiam.socialismus.module.mentionator.common.condition.Catalog;
+import me.whereareiam.socialismus.service.text.TextService;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -23,8 +25,11 @@ import java.util.Objects;
  * Renders a tag in one of its formats. A rendered tag is marked with the text the sender wrote as its insertion, so
  * each viewer's format can take its place in the message.
  */
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@Singleton
+@RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class TagRenderer {
+	private final TextService texts;
+
 	/**
 	 * Renders a tag as every viewer sees it unless a later format fits them: the first format the sender met whose
 	 * {@code reaches} is empty, or the tag as written. It goes into the message itself, so what copies the message,
@@ -35,13 +40,13 @@ public final class TagRenderer {
 	 * @param use     where it was written
 	 * @return the marked tag
 	 */
-	public static @NotNull Component plain(@NotNull Catalog catalog, @NotNull Tag tag, @NotNull TagUse use) {
+	public @NotNull Component plain(@NotNull Catalog catalog, @NotNull Tag tag, @NotNull TagUse use, @NotNull SocialismusSender writer) {
 		Integer format = use.formats().stream()
 				.filter(index -> catalog.reachesAnyone(tag, index))
 				.findFirst()
 				.orElse(null);
 
-		return format == null ? written(use) : render(tag, tag.getFormats().get(format), use, null);
+		return format == null ? written(use) : render(tag, tag.getFormats().get(format), use, writer);
 	}
 
 	/**
@@ -54,7 +59,7 @@ public final class TagRenderer {
 	 * @param message the message
 	 * @return the marked tag, {@code null} when this server does not know the tag
 	 */
-	public static @Nullable Component forViewer(
+	public @Nullable Component forViewer(
 			@NotNull Catalog catalog,
 			@NotNull TagUse use,
 			@NotNull SocialismusPlayer viewer,
@@ -87,15 +92,12 @@ public final class TagRenderer {
 		return Objects.equals(component.insertion(), use.written());
 	}
 
-	private static Component render(Tag tag, TagFormat format, TagUse use, @Nullable Actor viewer) {
-		Component rendered = Serializer.serialize(SerializerContent.builder()
-				.receiver(viewer)
-				.message(format.getFormat() == null ? use.written() : format.getFormat())
-				.placeholder("match", escape(use.match()))
-				.placeholder("tag", tag.getId())
-				.build());
+	private Component render(Tag tag, TagFormat format, TagUse use, SocialismusSender viewer) {
+		if (format.getFormat() == null) return written(use);
 
-		return mark(use, rendered);
+		return mark(use, texts.word(viewer, Display.chat(Content.of(format.getFormat()))
+				.with("match", use.match())
+				.with("tag", tag.getId())));
 	}
 
 	private static Component written(TagUse use) {
@@ -119,15 +121,5 @@ public final class TagRenderer {
 		alone.setAttribute(Tagging.ATTRIBUTE, new Tagging(List.of(use)));
 
 		return alone;
-	}
-
-	/**
-	 * Keeps a value from being read as formatting, such as a placeholder value holding {@code <red>}.
-	 *
-	 * @param value the value
-	 * @return the value as text
-	 */
-	public static @NotNull String escape(@NotNull String value) {
-		return value.replace("\\", "\\\\").replace("<", "\\<");
 	}
 }

@@ -7,8 +7,7 @@ import me.whereareiam.conditia.exception.ConditionException;
 import me.whereareiam.socialismus.model.chat.Chat;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.chat.ChatPlaces;
-import me.whereareiam.socialismus.service.phrase.PhraseScope;
-import me.whereareiam.socialismus.service.phrase.Phrasebook;
+import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.style.Styles;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,10 +21,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Singleton
 public class DefaultChatConditions implements ChatConditions {
-	private static final String PHRASE_SCOPE = "chat";
-
 	private final Conditions conditions;
-	private final PhraseScope phrases;
+	private final ConditionTexts texts;
 	private final Styles styles;
 
 	private final Map<String, BoundChatPlaces> chats = new ConcurrentHashMap<>();
@@ -33,9 +30,9 @@ public class DefaultChatConditions implements ChatConditions {
 	private volatile boolean started;
 
 	@Inject
-	public DefaultChatConditions(@NotNull Conditions conditions, @NotNull Phrasebook phrases, @NotNull Styles styles) {
+	public DefaultChatConditions(@NotNull Conditions conditions, @NotNull ConditionTexts texts, @NotNull Styles styles) {
 		this.conditions = conditions;
-		this.phrases = phrases.scope(PHRASE_SCOPE);
+		this.texts = texts;
 		this.styles = styles;
 	}
 
@@ -45,7 +42,7 @@ public class DefaultChatConditions implements ChatConditions {
 	 * @throws ConditionException when a list cannot be bound; it names the list's path
 	 */
 	public synchronized void start() {
-		for (Chat chat : waiting.values()) replace(chat.getId(), BoundChatPlaces.bind(conditions, phrases, styles, chat));
+		for (Chat chat : waiting.values()) replace(chat.getId(), BoundChatPlaces.bind(conditions, texts, styles, chat));
 
 		waiting.clear();
 		started = true;
@@ -71,7 +68,7 @@ public class DefaultChatConditions implements ChatConditions {
 			return;
 		}
 
-		replace(chat.getId(), BoundChatPlaces.bind(conditions, phrases, styles, chat));
+		replace(chat.getId(), BoundChatPlaces.bind(conditions, texts, styles, chat));
 	}
 
 	/**
@@ -81,11 +78,6 @@ public class DefaultChatConditions implements ChatConditions {
 		waiting.clear();
 		chats.values().forEach(BoundChatPlaces::close);
 		chats.clear();
-	}
-
-	@Override
-	public @NotNull PhraseScope phrases() {
-		return phrases;
 	}
 
 	@Override

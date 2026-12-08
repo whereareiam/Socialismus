@@ -12,14 +12,15 @@ lombok = "1.18.48"
 # general
 guice = "7.0.0"
 annotations = "26.1.0"
-attache = "2.0.0-dev.13+89523b1"
+attache = "2.0.0-dev.15+dcb6f26"
 chassis = "0.0.1-dev.27+f9d385e"
-conditia = "0.0.1-dev.19+1857f56"
+conditia = "0.0.1-dev.22+e576253"
 jvmdowngrader = "2.0.1"
-configura = "dev-ff0a18a"
-keystone = "1.0.0"
-commandant = "dev-b9903b5"
-strata = "3.2.0"
+configura = "3.0.0-dev.11+7f2f326"
+keystone = "2.0.0-dev.35+425552d"
+semantica = "0.0.1-dev.65+9b18efb"
+commandant = "2.0.0-dev.18+8e8907b"
+strata = "dev-bab8644"
 dialectica = "5.0.0-dev.10+4862bdb"
 jdbi = "3.55.0"
 hikaricp = "7.1.0"
@@ -90,9 +91,24 @@ configura-feature-postprocess = { group = "me.whereareiam.configura.feature", na
 configura-feature-postprocess-api = { group = "me.whereareiam.configura.feature", name = "postprocess-api", version.ref = "configura" }
 configura-feature-polymorphic = { group = "me.whereareiam.configura.feature", name = "polymorphic", version.ref = "configura" }
 configura-feature-polymorphic-api = { group = "me.whereareiam.configura.feature", name = "polymorphic-api", version.ref = "configura" }
-keystone = { group = "me.whereareiam", name = "keystone", version.ref = "keystone" }
+keystone-api = { group = "me.whereareiam", name = "keystone-api", version.ref = "keystone" }
+keystone-common = { group = "me.whereareiam", name = "keystone-common", version.ref = "keystone" }
+keystone-platform-common = { group = "me.whereareiam", name = "keystone-platform-common", version.ref = "keystone" }
+keystone-platform-paper = { group = "me.whereareiam", name = "keystone-platform-bukkit-paper", version.ref = "keystone" }
+keystone-platform-bukkit = { group = "me.whereareiam", name = "keystone-platform-bukkit-bukkit", version.ref = "keystone" }
+keystone-platform-velocity = { group = "me.whereareiam", name = "keystone-platform-proxy-velocity", version.ref = "keystone" }
+keystone-integration-placeholderapi = { group = "me.whereareiam", name = "keystone-integration-placeholderapi", version.ref = "keystone" }
+keystone-integration-papiproxybridge = { group = "me.whereareiam", name = "keystone-integration-papiproxybridge", version.ref = "keystone" }
+keystone-integration-miniplaceholders = { group = "me.whereareiam", name = "keystone-integration-miniplaceholders", version.ref = "keystone" }
+keystone-integration-conditia = { group = "me.whereareiam", name = "keystone-integration-conditia", version.ref = "keystone" }
+semantica-api = { group = "me.whereareiam.semantica", name = "semantica-api", version.ref = "semantica" }
+semantica-common = { group = "me.whereareiam.semantica", name = "semantica-common", version.ref = "semantica" }
+semantica-syntax-icu = { group = "me.whereareiam.semantica", name = "syntax-icu", version.ref = "semantica" }
+semantica-source-file = { group = "me.whereareiam.semantica", name = "source-file", version.ref = "semantica" }
+semantica-processor = { group = "me.whereareiam.semantica", name = "semantica-processor", version.ref = "semantica" }
+semantica-format-adventure-v5 = { group = "me.whereareiam.semantica", name = "format-adventure-v5", version.ref = "semantica" }
 commandant = { group = "me.whereareiam", name = "commandant", version.ref = "commandant" }
-commandant-common = { group = "me.whereareiam", name = "commandant-common", version.ref = "commandant" }
+commandant-api = { group = "me.whereareiam", name = "commandant-api", version.ref = "commandant" }
 strata = { group = "me.whereareiam", name = "strata", version.ref = "strata" }
 strata-api = { group = "me.whereareiam", name = "strata-api", version.ref = "strata" }
 anvil-protocol-mcprotocol = { group = "me.whereareiam.anvil", name = "protocol-mcprotocol", version.ref = "anvil" }
@@ -121,6 +137,8 @@ attache-bukkit = { group = "me.whereareiam", name = "attache-bukkit", version.re
 attache-paper = { group = "me.whereareiam", name = "attache-paper", version.ref = "attache" }
 attache-velocity = { group = "me.whereareiam", name = "attache-velocity", version.ref = "attache" }
 attache-common = { group = "me.whereareiam", name = "attache-common", version.ref = "attache" }
+attache-downgrade = { group = "me.whereareiam", name = "attache-downgrade", version.ref = "attache" }
+attache-gradle-plugin = { group = "me.whereareiam", name = "attache-gradle-plugin", version.ref = "attache" }
 chassis-api = { group = "me.whereareiam.chassis", name = "chassis-api", version.ref = "chassis" }
 chassis-common = { group = "me.whereareiam.chassis", name = "chassis-common", version.ref = "chassis" }
 chassis-adapter-attache = { group = "me.whereareiam.chassis", name = "chassis-adapter-attache", version.ref = "chassis" }
@@ -196,7 +214,6 @@ bStats-velocity = ["bStats", "bStats-velocity"]
 
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
 buildconfig = { id = "com.github.gmazzo.buildconfig", version.ref = "buildconfig" }
-attache = { id = "me.whereareiam.attache", version.ref = "attache" }
 toolkit-distribution = { id = "me.whereareiam.toolkit.distribution", version.ref = "toolkit" }
 toolkit-versioning = { id = "me.whereareiam.toolkit.versioning", version.ref = "toolkit" }
 anvil = { id = "me.whereareiam.anvil", version.ref = "anvil" }

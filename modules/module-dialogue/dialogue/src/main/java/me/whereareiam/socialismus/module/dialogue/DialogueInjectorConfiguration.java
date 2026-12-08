@@ -12,8 +12,8 @@ import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.Scheduler;
 import me.whereareiam.socialismus.service.SerializationService;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
-import me.whereareiam.socialismus.service.phrase.Phrasebook;
 import me.whereareiam.socialismus.service.style.Styles;
+import me.whereareiam.socialismus.service.text.TextService;
 
 @RequiredArgsConstructor
 public class DialogueInjectorConfiguration extends AbstractModule {
@@ -23,7 +23,7 @@ public class DialogueInjectorConfiguration extends AbstractModule {
 	private final PlayerRegistry playerRegistry;
 	private final Conditions conditions;
 	private final ConditionTexts conditionTexts;
-	private final Phrasebook phrases;
+	private final TextService texts;
 	private final SerializationService serializationService;
 	private final EventManager eventManager;
 	private final Styles styles;
@@ -38,7 +38,7 @@ public class DialogueInjectorConfiguration extends AbstractModule {
 		bind(PlayerRegistry.class).toInstance(playerRegistry);
 		bind(Conditions.class).toInstance(conditions);
 		bind(ConditionTexts.class).toInstance(conditionTexts);
-		bind(Phrasebook.class).toInstance(phrases);
+		bind(TextService.class).toInstance(texts);
 		bind(SerializationService.class).toInstance(serializationService);
 		bind(EventManager.class).toInstance(eventManager);
 		bind(Styles.class).toInstance(styles);

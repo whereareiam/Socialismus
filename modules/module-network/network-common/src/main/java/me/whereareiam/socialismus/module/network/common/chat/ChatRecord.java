@@ -26,6 +26,9 @@ public class ChatRecord {
 	private String senderServer;
 	private String chat;
 	private Component content;
-	private Component format;
+	/**
+	 * The source of the format the sender's node chose, which each node renders for its own readers.
+	 */
+	private String format;
 	private Map<String, String> attributes = new HashMap<>();
 }

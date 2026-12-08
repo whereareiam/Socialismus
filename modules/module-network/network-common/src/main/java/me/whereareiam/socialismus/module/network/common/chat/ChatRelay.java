@@ -1,5 +1,6 @@
 package me.whereareiam.socialismus.module.network.common.chat;
 
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.event.EventListener;
 import me.whereareiam.socialismus.event.base.EventOrder;
 import me.whereareiam.socialismus.event.base.SocialisticEvent;
@@ -91,7 +92,7 @@ public final class ChatRelay implements EventListener {
 				sender.getServer(),
 				message.getChat().getId(),
 				message.getContent(),
-				message.getFormat(),
+				message.getFormat() == null ? null : message.getFormat().getSource(),
 				attributes.write(message, serialization)
 		));
 	}
@@ -136,7 +137,7 @@ public final class ChatRelay implements EventListener {
 					.recipients(new ArrayList<>())
 					.content(record.getContent())
 					.chat(chatOfRecord)
-					.format(record.getFormat())
+					.format(Content.of(record.getFormat()))
 					.build();
 			receive(message, record, origin);
 			coordination.relay(message);

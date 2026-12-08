@@ -28,6 +28,7 @@ import java.util.Optional;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class TagHighlighter implements ChatMessageTransformer {
 	private final MentionatorConditions conditions;
+	private final TagRenderer tags;
 
 	@Override
 	public Component transform(ChatRenderContext context, Component content) {
@@ -41,7 +42,7 @@ public class TagHighlighter implements ChatMessageTransformer {
 		Catalog catalog = conditions.catalog();
 		Deque<TagUse> pending = new ArrayDeque<>(tagging.get().uses());
 
-		return replace(content, pending, use -> TagRenderer.forViewer(catalog, use, viewer, message));
+		return replace(content, pending, use -> tags.forViewer(catalog, use, viewer, message));
 	}
 
 	private static Component replace(Component node, Deque<TagUse> pending, Renderer renderer) {

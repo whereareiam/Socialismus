@@ -3,7 +3,6 @@ package me.whereareiam.socialismus.platform.bukkit.listener.chat;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.socialismus.Serializer;
 import me.whereareiam.socialismus.common.chat.ChatCoordinator;
 import me.whereareiam.socialismus.common.chat.ChatMessageFactory;
 import me.whereareiam.socialismus.listener.DynamicListener;
@@ -61,8 +60,9 @@ public class PlayerChatListener implements DynamicListener<AsyncPlayerChatEvent>
 						.collect(Collectors.toSet())
 		);
 
-		Component formatComponent = chatRenderService.renderFormat(formattedChatMessage, formattedChatMessage.getSender());
-		event.setFormat(ComponentUtil.toLegacy(formatComponent, true).replace(Serializer.placeholder("message"), "%2$s"));
+		// The server's chat fills its own placeholder of the message into the format.
+		Component formatComponent = chatRenderService.renderFormat(formattedChatMessage, formattedChatMessage.getSender(), Component.text("%2$s"));
+		event.setFormat(ComponentUtil.toLegacy(formatComponent, true));
 
 		Component renderedMessage = chatRenderService.renderMessage(formattedChatMessage, formattedChatMessage.getSender());
 		event.setMessage(ComponentUtil.toLegacy(renderedMessage, true));

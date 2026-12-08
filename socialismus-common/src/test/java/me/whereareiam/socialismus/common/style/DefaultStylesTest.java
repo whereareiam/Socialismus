@@ -13,7 +13,6 @@ import me.whereareiam.socialismus.exception.StyleException;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.model.condition.ConditionLists;
-import me.whereareiam.socialismus.model.config.Settings;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.model.style.Style;
 import me.whereareiam.socialismus.model.style.StylesConfig;
@@ -46,14 +45,12 @@ class DefaultStylesTest {
 	private final SocialismusPlayer carol = mock(SocialismusPlayer.class);
 	private final SocialismusPlayer dave = mock(SocialismusPlayer.class);
 	private final StylesConfig file = new StylesConfig();
-	private final Settings settings = new Settings();
 
 	private DefaultStyles styles;
 
 	@BeforeEach
 	void setUp() {
 		Logger.init(mock(LoggingHelper.class));
-		settings.setSerialization(new Settings.Serialization());
 		Conditions conditions = new ConditionConfiguration().provideConditions(
 				Config.builder().format(Format.YAML).feature(new ConditiaFeature()).build(),
 				Set::of,
@@ -65,7 +62,7 @@ class DefaultStylesTest {
 				style("vip", List.of("*"), List.of("obfuscated", "font")),
 				style("staff", List.of("*"), List.of())
 		)));
-		styles = new DefaultStyles(conditions, () -> file, () -> settings, mock(EventManager.class));
+		styles = new DefaultStyles(conditions, () -> file, mock(EventManager.class));
 
 		when(alice.hasPermission("socialismus.style.basic")).thenReturn(true);
 		when(bob.hasPermission("socialismus.style.basic")).thenReturn(true);
@@ -134,7 +131,7 @@ class DefaultStylesTest {
 
 	@Test
 	void legacyCodesWorkOnlyAsTheTagsTheStyleAllows() {
-		settings.getSerialization().setEnableLegacyColors(true);
+		file.setLegacyColors(true);
 		styles.start();
 
 		Component read = styles.style("basic").read("&lloud &kmagic &rreset");

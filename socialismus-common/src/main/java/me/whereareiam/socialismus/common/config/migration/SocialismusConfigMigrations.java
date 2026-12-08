@@ -15,7 +15,7 @@ import java.util.OptionalInt;
 
 /**
  * The migrations of Socialismus's configuration, which bring the documents of an older installation into the layout
- * this build reads. They cover the settings, messages, commands, sync and updater documents and everything under
+ * this build reads. They cover the settings, commands, sync and updater documents and everything under
  * {@code chat/}, and {@code chats/} where earlier builds kept the chats; every module migrates its own working
  * directory. On startup the ones an installation has not seen yet run in order, before any document is loaded, and
  * the number of the last one is kept as {@code _version} at the top of the settings document.
@@ -53,7 +53,7 @@ public final class SocialismusConfigMigrations {
 				.migration(2, DocumentVersionsMigration.NAME, new DocumentVersionsMigration(
 						dataPath,
 						extension,
-						List.of("messages", "commands"),
+						List.of("commands"),
 						List.of("chats")
 				))
 				.migration(ConfigLayoutMigration.VERSION, ConfigLayoutMigration.NAME, new ConfigLayoutMigration(dataPath, extension))

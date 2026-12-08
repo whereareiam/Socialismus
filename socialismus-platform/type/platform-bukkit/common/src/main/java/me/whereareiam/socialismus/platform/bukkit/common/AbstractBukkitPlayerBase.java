@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Common base for all Bukkit-backed {@link SocialismusPlayer} implementations.
@@ -102,8 +103,12 @@ public abstract class AbstractBukkitPlayerBase extends SocialismusPlayer {
 	 * The language of the player's game client, such as {@code de_de}, sent by the client after it joined.
 	 */
 	@Override
-	public @NotNull Locale getLocale() {
-		return Locale.forLanguageTag(bukkitPlayer.getLocale().replace('_', '-'));
+	public @NotNull Optional<Locale> getLanguage() {
+		String language = bukkitPlayer.getLocale();
+
+		return language == null || language.isBlank()
+				? Optional.empty()
+				: Optional.of(Locale.forLanguageTag(language.replace('_', '-')));
 	}
 
 	/**

@@ -1,21 +1,20 @@
 package me.whereareiam.socialismus.platform.bukkit.actor.console;
 
 import lombok.Getter;
-import me.whereareiam.commandant.model.Console;
-import net.kyori.adventure.audience.Audience;
+import me.whereareiam.socialismus.model.sender.SocialismusConsole;
 import me.whereareiam.socialismus.platform.bukkit.audience.SenderAudiences;
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.ConsoleCommandSender;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Locale;
 
 /**
  * Abstract base class for all Bukkit Console implementations.
  * Provides common functionality for wrapping Bukkit ConsoleCommandSender.
  */
 @Getter
-public abstract class AbstractBukkitSocialismusConsole implements Console {
+public abstract class AbstractBukkitSocialismusConsole implements SocialismusConsole {
 	/**
 	 * The underlying Bukkit console sender
 	 */
@@ -42,12 +41,6 @@ public abstract class AbstractBukkitSocialismusConsole implements Console {
 	@Override
 	public void sendMessage(@NotNull Component message) {
 		audiences.sender(consoleSender).sendMessage(message);
-	}
-
-	@Override
-	@NotNull
-	public Locale getLocale() {
-		return Locale.ENGLISH;
 	}
 
 	@Override

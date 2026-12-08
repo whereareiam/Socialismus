@@ -4,8 +4,8 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.model.DialogueAlert;
@@ -15,14 +15,13 @@ import me.whereareiam.socialismus.module.dialogue.api.model.config.MessagingForm
 import me.whereareiam.socialismus.module.dialogue.api.model.config.ModerationFormats;
 import me.whereareiam.socialismus.module.dialogue.common.condition.DialogueConditions;
 import me.whereareiam.socialismus.service.style.Styles;
+import me.whereareiam.socialismus.service.text.TextService;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.title.Title;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * Shows a private message to its sender, its recipient and the spies, each in the last format of their list in
@@ -35,6 +34,7 @@ public class MessageRenderer {
 	private final Provider<ModerationFormats> moderationFormats;
 	private final DialogueConditions conditions;
 	private final Styles styles;
+	private final TextService texts;
 
 	/**
 	 * Shows the sender their message in a {@code sent} format.
@@ -103,19 +103,10 @@ public class MessageRenderer {
 	 * the tags of the style the sender's server chose for it.
 	 */
 	private Component render(SocialismusPlayer viewer, Message message, String text) {
-		Component rendered = Serializer.serialize(SerializerContent.builder()
-				.receiver(viewer)
-				.message(text)
-				.placeholders(Map.of(
-						"senderName", message.getSender().getUsername(),
-						"recipientName", message.getRecipientName()
-				))
-				.build());
-
-		return rendered.replaceText(TextReplacementConfig.builder()
-				.matchLiteral(Serializer.placeholder("message"))
-				.replacement(styles.style(message.getStyle()).read(message.getContent()))
-				.build());
+		return texts.word(viewer, Display.chat(Content.of(text))
+				.with("senderName", message.getSender().getUsername())
+				.with("recipientName", message.getRecipientName())
+				.with("message", texts.value(styles.style(message.getStyle()).read(message.getContent()))));
 	}
 
 	private @Nullable DialogueFormat select(

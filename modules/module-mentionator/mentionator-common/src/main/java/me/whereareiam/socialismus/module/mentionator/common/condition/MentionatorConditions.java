@@ -12,8 +12,7 @@ import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorSettings;
 import me.whereareiam.socialismus.module.mentionator.api.model.notification.Notification;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.Tag;
-import me.whereareiam.socialismus.service.phrase.PhraseScope;
-import me.whereareiam.socialismus.service.phrase.Phrasebook;
+import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -24,10 +23,8 @@ import java.util.List;
  */
 @Singleton
 public class MentionatorConditions implements EventListener {
-	private static final String PHRASE_SCOPE = "mentionator";
-
 	private final Conditions conditions;
-	private final PhraseScope phrases;
+	private final ConditionTexts texts;
 	private final Provider<List<Tag>> tags;
 	private final Provider<List<Notification>> notifications;
 	private final Provider<MentionatorSettings> settings;
@@ -36,13 +33,13 @@ public class MentionatorConditions implements EventListener {
 	@Inject
 	public MentionatorConditions(
 			@NotNull Conditions conditions,
-			@NotNull Phrasebook phrases,
+			@NotNull ConditionTexts texts,
 			@NotNull Provider<List<Tag>> tags,
 			@NotNull Provider<List<Notification>> notifications,
 			@NotNull Provider<MentionatorSettings> settings
 	) {
 		this.conditions = conditions;
-		this.phrases = phrases.scope(PHRASE_SCOPE);
+		this.texts = texts;
 		this.tags = tags;
 		this.notifications = notifications;
 		this.settings = settings;
@@ -58,24 +55,14 @@ public class MentionatorConditions implements EventListener {
 	}
 
 	/**
-	 * The phrases Mentionator tells, in the scope {@code mentionator}, such as
-	 * {@code mentionator.denied.permission.missing}.
-	 *
-	 * @return the scope of Mentionator's phrases
-	 */
-	public @NotNull PhraseScope phrases() {
-		return phrases;
-	}
-
-	/**
 	 * Binds the lists of the tags, notifications and settings, replacing those bound before.
 	 *
-	 * @throws ConditionException when a list cannot be bound or refers to a phrase no file has; it names the path,
+	 * @throws ConditionException when a list cannot be bound or carries a text with a syntax error or one no language has; it names the path,
 	 *                            and the previous lists stay
 	 */
 	public synchronized void bind() {
 		Catalog previous = catalog;
-		catalog = Catalog.bind(conditions, phrases, tags.get(), notifications.get(), settings.get());
+		catalog = Catalog.bind(conditions, texts, tags.get(), notifications.get(), settings.get());
 		previous.close();
 	}
 

@@ -2,13 +2,9 @@ package me.whereareiam.socialismus.integration.placeholderapi;
 
 import com.google.inject.Singleton;
 import me.clip.placeholderapi.PlaceholderAPI;
-import me.whereareiam.keystone.Serializers;
-import me.whereareiam.keystone.serializer.SerializerEngine;
 import me.whereareiam.socialismus.integration.Integration;
 import me.whereareiam.socialismus.integration.placeholder.PlaceholderIntegration;
-import me.whereareiam.socialismus.integration.placeholder.PlaceholderMessageDecorator;
 import me.whereareiam.socialismus.type.PlaceholderResolutionMode;
-import me.whereareiam.socialismus.integration.SerializerIntegration;
 import me.whereareiam.socialismus.registry.base.Registry;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -16,7 +12,7 @@ import org.bukkit.OfflinePlayer;
 import java.util.UUID;
 
 @Singleton
-public class PlaceholderAPIIntegration implements PlaceholderIntegration, SerializerIntegration {
+public class PlaceholderAPIIntegration implements PlaceholderIntegration {
 	private boolean initialized;
 
 	@Override
@@ -48,10 +44,6 @@ public class PlaceholderAPIIntegration implements PlaceholderIntegration, Serial
 		return PlaceholderAPI.setPlaceholders(player, text);
 	}
 
-	@Override
-	public void registerDecorator(SerializerEngine engine) {
-		Serializers.registerDecorator(engine, new PlaceholderMessageDecorator(this));
-	}
 
 	@Override
 	public PlaceholderResolutionMode resolutionMode() {

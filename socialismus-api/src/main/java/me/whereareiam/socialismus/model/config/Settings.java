@@ -22,9 +22,9 @@ public class Settings {
 	private int level;
 
 	/**
-	 * Serialization configuration for message formatting.
+	 * The languages Socialismus's texts are shown in.
 	 */
-	private Serialization serialization;
+	private Language language;
 
 	/**
 	 * What Socialismus changes about the server's own behaviour.
@@ -74,24 +74,42 @@ public class Settings {
 	}
 
 	/**
-	 * Serialization settings for messages.
+	 * The languages Socialismus's texts are shown in. The texts of each language are the files of
+	 * {@code languages/<language>/}; a text missing in one language is taken from the fallback.
+	 *
+	 * <pre>{@code
+	 * language:
+	 *   fallback: en
+	 *   players: CLIENT
+	 * }</pre>
 	 */
 	@Getter
 	@Setter
 	@ToString
-	public static class Serialization {
+	public static class Language {
 		/**
-		 * The serializer adapter to use for message formatting.
-		 * Available options: "MINIMESSAGE", "GSON", "LEGACY_AMPERSAND", "LEGACY_SECTION", "PLAIN"
-		 * Default: "MINIMESSAGE"
+		 * The language of the console and of texts missing in a player's language, such as {@code en}.
 		 */
-		private String type = "MINIMESSAGE";
+		private String fallback;
 
 		/**
-		 * Whether to enable legacy color code parsing (& and § codes).
-		 * When enabled, legacy codes in input will be converted to the target adapter format.
-		 * Default: false
+		 * Which language a player gets.
 		 */
-		private boolean enableLegacyColors = false;
+		private Players players;
+
+		/**
+		 * Which language a player gets.
+		 */
+		public enum Players {
+			/**
+			 * The language the player's client reports, then the fallback.
+			 */
+			CLIENT,
+
+			/**
+			 * The fallback, for every player.
+			 */
+			FALLBACK
+		}
 	}
 }

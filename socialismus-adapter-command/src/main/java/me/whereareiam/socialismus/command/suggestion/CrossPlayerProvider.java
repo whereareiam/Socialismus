@@ -3,8 +3,8 @@ package me.whereareiam.socialismus.command.suggestion;
 import com.google.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.keystone.Actor;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.service.PlatformInteractor;
 import org.incendo.cloud.annotations.suggestion.Suggestions;
@@ -26,7 +26,7 @@ public final class CrossPlayerProvider {
 	 * network, leaving out the players the player who completes may not see.
 	 */
 	@Suggestions("crossPlayers")
-	public Collection<String> suggestCrossPlayers(@NotNull CommandContext<Actor> context) {
+	public Collection<String> suggestCrossPlayers(@NotNull CommandContext<SocialismusSender> context) {
 		Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
 		names.addAll(interactor.getOnlinePlayers());
 		playerRegistry.getKnownPlayers().forEach(player -> names.add(player.getUsername()));
@@ -36,7 +36,7 @@ public final class CrossPlayerProvider {
 				.toList();
 	}
 
-	private boolean visibleTo(Actor viewer, String name) {
+	private boolean visibleTo(SocialismusSender viewer, String name) {
 		if (!(viewer instanceof SocialismusPlayer player)) return true;
 
 		return playerRegistry.findPlayer(name).map(player::canSee).orElse(true);

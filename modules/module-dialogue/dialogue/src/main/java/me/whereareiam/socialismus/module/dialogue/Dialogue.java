@@ -14,7 +14,6 @@ import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.module.ModuleContext;
 import me.whereareiam.socialismus.module.SocialisticModule;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueCommands;
-import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueMessages;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.MessagingFormats;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.ModerationFormats;
@@ -23,7 +22,6 @@ import me.whereareiam.socialismus.module.dialogue.common.CommonConfiguration;
 import me.whereareiam.socialismus.module.dialogue.common.condition.DialogueConditions;
 import me.whereareiam.socialismus.module.dialogue.common.condition.IgnoresCondition;
 import me.whereareiam.socialismus.module.dialogue.common.config.migration.DialogueConfigMigrations;
-import me.whereareiam.socialismus.module.dialogue.common.config.provider.DialoguePhrasesProvider;
 import me.whereareiam.socialismus.module.dialogue.common.control.IgnoredChat;
 import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationChat;
 import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationModes;
@@ -36,9 +34,8 @@ import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.Scheduler;
 import me.whereareiam.socialismus.service.SerializationService;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
-import me.whereareiam.socialismus.service.phrase.PhraseSource;
-import me.whereareiam.socialismus.service.phrase.Phrasebook;
 import me.whereareiam.socialismus.service.style.Styles;
+import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.strata.Strata;
 import org.jetbrains.annotations.NotNull;
 
@@ -58,13 +55,14 @@ public class Dialogue implements SocialisticModule {
 	private final Injector parentInjector;
 	private final Registry<Reloadable> reloadableRegistry;
 	private Injector injector;
-	private PhraseSource phraseSource;
 	// Set only while SocialismusNetwork is enabled, so its classes load only then.
 	private DialogueNetwork network;
 
 	@Override
 	public void enable(@NotNull ModuleContext context) {
 		Path dataFolder = context.dataFolder();
+		TextService texts = parentInjector.getInstance(TextService.class);
+		context.onClose(texts.add(context.descriptor().getId(), Dialogue.class, dataFolder));
 		new Strata(List.of(DialogueConfigMigrations.on(Config.configured(), dataFolder))).migrate();
 
 		injector = Guice.createInjector(
@@ -75,7 +73,7 @@ public class Dialogue implements SocialisticModule {
 						parentInjector.getInstance(PlayerRegistry.class),
 						parentInjector.getInstance(Conditions.class),
 						parentInjector.getInstance(ConditionTexts.class),
-						parentInjector.getInstance(Phrasebook.class),
+						texts,
 						parentInjector.getInstance(SerializationService.class),
 						parentInjector.getInstance(EventManager.class),
 						parentInjector.getInstance(Styles.class)
@@ -86,14 +84,10 @@ public class Dialogue implements SocialisticModule {
 		// Writes every document, so an administrator finds them all after the first start.
 		Stream.of(
 				DialogueSettings.class,
-				DialogueMessages.class,
 				DialogueCommands.class,
 				MessagingFormats.class,
 				ModerationFormats.class
 		).forEach(injector::getInstance);
-		DialoguePhrasesProvider phrases = injector.getInstance(DialoguePhrasesProvider.class);
-		phrases.get();
-		phraseSource = injector.getInstance(Phrasebook.class).add(ID, phrases::get);
 		// A list that cannot be bound stops the module, naming the list.
 		injector.getInstance(DialogueConditions.class).bind();
 		// dialogue:ignores, for other modules' lists, such as the players Mentionator tags.
@@ -114,10 +108,6 @@ public class Dialogue implements SocialisticModule {
 		listeners().forEach(eventManager()::unregister);
 		injector.getInstance(Scheduler.class).cancelByModule(ID);
 		injector.getInstance(DialogueConditions.class).close();
-		if (phraseSource != null) {
-			phraseSource.close();
-			phraseSource = null;
-		}
 	}
 
 	private List<EventListener> listeners() {

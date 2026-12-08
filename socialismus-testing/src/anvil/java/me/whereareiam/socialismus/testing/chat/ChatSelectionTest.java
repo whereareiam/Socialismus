@@ -133,7 +133,7 @@ class ChatSelectionTest {
 		public void accept(ServerFiles files) {
 			files.chats(chat("global", 0, "!", "[G] {playerName}: {message}"));
 			files.put(CHAT_SETTINGS, Map.of("fallback", Map.of("enabled", false, "chat", "fallback")));
-			files.put(CHAT_MESSAGES, Map.of("noChatMatch", NO_CHAT));
+			files.texts(CHAT_TEXTS, Map.of("no-chat-match", NO_CHAT));
 		}
 	}
 

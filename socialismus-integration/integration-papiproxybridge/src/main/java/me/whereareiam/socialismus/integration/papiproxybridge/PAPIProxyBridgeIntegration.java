@@ -1,13 +1,9 @@
 package me.whereareiam.socialismus.integration.papiproxybridge;
 
 import com.google.inject.Singleton;
-import me.whereareiam.keystone.Serializers;
-import me.whereareiam.keystone.serializer.SerializerEngine;
 import me.whereareiam.socialismus.integration.Integration;
 import me.whereareiam.socialismus.integration.placeholder.PlaceholderIntegration;
-import me.whereareiam.socialismus.integration.placeholder.PlaceholderMessageDecorator;
 import me.whereareiam.socialismus.type.PlaceholderResolutionMode;
-import me.whereareiam.socialismus.integration.SerializerIntegration;
 import me.whereareiam.socialismus.registry.base.Registry;
 import net.william278.papiproxybridge.api.PlaceholderAPI;
 
@@ -15,7 +11,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.UUID;
 
 @Singleton
-public class PAPIProxyBridgeIntegration implements PlaceholderIntegration, SerializerIntegration {
+public class PAPIProxyBridgeIntegration implements PlaceholderIntegration {
 	private PlaceholderResolver resolver;
 	private boolean initialized;
 
@@ -49,10 +45,6 @@ public class PAPIProxyBridgeIntegration implements PlaceholderIntegration, Seria
 		return resolver.resolve(text, uniqueId).getNow(text);
 	}
 
-	@Override
-	public void registerDecorator(SerializerEngine engine) {
-		Serializers.registerDecorator(engine, new PlaceholderMessageDecorator(this));
-	}
 
 	@Override
 	public PlaceholderResolutionMode resolutionMode() {

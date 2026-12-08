@@ -24,9 +24,9 @@ import java.util.stream.Stream;
  *   {@code allowLegacyParsing}, which nothing read, is removed;</li>
  *   <li>{@code chats/settings} becomes {@code chat/settings} with its switches under {@code notifications}, the
  *   fallback's {@code chatId} as {@code chat} and its {@code synchronization} in {@code chat/sync};
- *   {@code chats/messages} becomes {@code chat/messages}, and every other file of {@code chats/}, which held chats,
- *   moves to {@code chat/list/}; one whose name starts with {@code settings} or {@code messages}, which earlier
- *   builds did not read as chats, stays where it is.</li>
+ *   every other file of {@code chats/}, which held chats, moves to {@code chat/list/}; one whose name starts with
+ *   {@code settings} or {@code messages}, which earlier builds did not read as chats, stays where it is, so
+ *   {@code chats/messages}, whose texts now live in the language files, is left behind.</li>
  * </ul>
  * Every move does nothing where there is nothing to move, so a directory past this layout stays as it is.
  */
@@ -85,7 +85,6 @@ final class ConfigLayoutMigration implements MigrationAction<ConfigContext> {
 		files.rename(chatSettings, "/fallback/chatId", "/fallback/chat");
 		files.moveSection(chatSettings, "/synchronization", "chat/sync" + extension, "");
 		files.moveFile(chatSettings, "chat/settings" + extension);
-		files.moveFile("chats/messages" + extension, "chat/messages" + extension);
 
 		for (String document : documentsIn("chats"))
 			files.moveFile("chats/" + document, "chat/list/" + document);

@@ -4,21 +4,20 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.conditia.result.Verdict;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.socialismus.Serializer;
 import me.whereareiam.socialismus.model.Worker;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.model.condition.Recordings;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
-import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorMessages;
 import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorSettings;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.Tag;
 import me.whereareiam.socialismus.module.mentionator.api.model.tagging.TagUse;
 import me.whereareiam.socialismus.module.mentionator.api.model.tagging.Tagging;
+import me.whereareiam.socialismus.module.mentionator.api.text.MentionatorMessages;
 import me.whereareiam.socialismus.module.mentionator.common.condition.Catalog;
 import me.whereareiam.socialismus.module.mentionator.common.condition.MentionatorConditions;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
+import me.whereareiam.socialismus.service.text.TextService;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -46,7 +45,9 @@ public class Tagger {
 	private final MentionatorConditions conditions;
 	private final Candidates candidates;
 	private final Provider<MentionatorSettings> settings;
-	private final Provider<MentionatorMessages> messages;
+	private final TextService textService;
+	private final MentionatorMessages messages;
+	private final TagRenderer tags;
 	private final ConditionTexts texts;
 	private final WorkerProcessor<ChatMessage> workers;
 	private final Worker<ChatMessage> worker = new Worker<>(this::tag, PRIORITY, true, false);
@@ -56,14 +57,18 @@ public class Tagger {
 			@NotNull MentionatorConditions conditions,
 			@NotNull Candidates candidates,
 			@NotNull Provider<MentionatorSettings> settings,
-			@NotNull Provider<MentionatorMessages> messages,
+			@NotNull TextService textService,
+			@NotNull MentionatorMessages messages,
+			@NotNull TagRenderer tags,
 			@NotNull ConditionTexts texts,
 			@NotNull WorkerProcessor<ChatMessage> workers
 	) {
 		this.conditions = conditions;
 		this.candidates = candidates;
 		this.settings = settings;
+		this.textService = textService;
 		this.messages = messages;
+		this.tags = tags;
 		this.texts = texts;
 		this.workers = workers;
 	}
@@ -176,7 +181,7 @@ public class Tagger {
 			);
 			uses.add(use);
 			if (!used.contains(tag)) used.add(tag);
-			edits.add(new ContentEdits.Edit(found.start(), found.end(), TagRenderer.plain(catalog, tag, use)));
+			edits.add(new ContentEdits.Edit(found.start(), found.end(), tags.plain(catalog, tag, use, sender)));
 		}
 
 		private List<UUID> targets(Found found) {
@@ -201,20 +206,12 @@ public class Tagger {
 			verdicts.forEach((tag, verdict) -> {
 				if (!(verdict instanceof Verdict.Failed failed)) return;
 
-				texts.denied(failed, conditions.phrases(), Map.of("tag", tag.getId()))
-						.ifPresent(phrase -> sender.sendMessage(Serializer.serialize(phrase.toContent(sender))));
+				texts.denied(failed, "mentionator", Map.of("tag", tag.getId()))
+						.ifPresent(reason -> textService.messenger().send(sender, reason));
 			});
 			if (!overLimit) return;
 
-			String told = messages.get().getLimits() == null ? null : messages.get().getLimits().getPerMessage();
-			if (told == null || told.isBlank()) return;
-
-			Component component = Serializer.serialize(SerializerContent.builder()
-					.receiver(sender)
-					.message(told)
-					.placeholder("limit", String.valueOf(limit))
-					.build());
-			sender.sendMessage(component);
+			textService.messenger().send(sender, messages.limits().perMessage(limit));
 		}
 	}
 }

@@ -1,7 +1,6 @@
 plugins {
     id("packaging-platform-jar")
-    id("packaging-downgraded-jar")
-    alias(libs.plugins.attache)
+    id("me.whereareiam.attache")
 }
 
 platform {
@@ -9,16 +8,17 @@ platform {
     descriptors.add("paper-plugin.yml")
 }
 
-// The Paper API of 26.x is built for Java 25.
+// The Paper API of 26.x is built for Java 25, but Paper runs from 1.20.6 on Java 21: the jar is compiled for Java 21
+// against that API, so it runs there as built, with nothing downgraded; Gradle's check of the API's Java is off for that.
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(25))
     }
+    disableAutoTargetJvm()
 }
 
-downgrade {
-    // Paper 1.20.6, the oldest version whose API the jar calls, runs on Java 21.
-    java.set(21)
+tasks.withType<JavaCompile>().configureEach {
+    options.release.set(21)
 }
 
 dependencies {
@@ -30,6 +30,10 @@ dependencies {
     compileOnly(libs.brigadier)
     implementation(libs.attache.paper)
 
+    compileOnly(libs.keystone.platform.paper)
+    attache(libs.keystone.platform.paper)
+    attache(libs.keystone.integration.placeholderapi)
+    attache(libs.keystone.integration.miniplaceholders)
     attache(libs.cloud.paper)
     attache(libs.cloud.minecraft.extras)
 }

@@ -1,7 +1,7 @@
 package me.whereareiam.socialismus.command.suggestion;
 
-import me.whereareiam.keystone.Actor;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.service.PlatformInteractor;
 import org.incendo.cloud.context.CommandContext;
@@ -30,7 +30,7 @@ class CrossPlayerProviderTest {
 		when(interactor.getOnlinePlayers()).thenReturn(List.of("Carol", "Bob", "Alice"));
 		when(alice.canSee(any())).thenReturn(true);
 		when(alice.canSee(bob)).thenReturn(false);
-		CommandContext<Actor> context = mock(CommandContext.class);
+		CommandContext<SocialismusSender> context = mock(CommandContext.class);
 		when(context.sender()).thenReturn(alice);
 
 		assertEquals(List.of("Alice", "Carol"), List.copyOf(provider.suggestCrossPlayers(context)));
@@ -41,8 +41,8 @@ class CrossPlayerProviderTest {
 	void suggestsEveryoneToTheConsole() {
 		when(interactor.getOnlinePlayers()).thenReturn(List.of("Bob", "Alice"));
 		when(playerRegistry.findPlayer(anyString())).thenReturn(Optional.empty());
-		CommandContext<Actor> context = mock(CommandContext.class);
-		when(context.sender()).thenReturn(mock(Actor.class));
+		CommandContext<SocialismusSender> context = mock(CommandContext.class);
+		when(context.sender()).thenReturn(mock(SocialismusSender.class));
 
 		assertEquals(List.of("Alice", "Bob"), List.copyOf(provider.suggestCrossPlayers(context)));
 	}
@@ -54,8 +54,8 @@ class CrossPlayerProviderTest {
 		when(interactor.getOnlinePlayers()).thenReturn(List.of("Alice"));
 		when(playerRegistry.getKnownPlayers()).thenReturn(List.of(remote));
 		when(playerRegistry.findPlayer("Alice")).thenReturn(Optional.empty());
-		CommandContext<Actor> context = mock(CommandContext.class);
-		when(context.sender()).thenReturn(mock(Actor.class));
+		CommandContext<SocialismusSender> context = mock(CommandContext.class);
+		when(context.sender()).thenReturn(mock(SocialismusSender.class));
 
 		assertEquals(List.of("Alice", "Dave"), List.copyOf(provider.suggestCrossPlayers(context)));
 	}

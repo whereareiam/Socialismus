@@ -10,31 +10,24 @@ import me.whereareiam.conditia.model.Requirements;
 import me.whereareiam.conditia.result.Outcome;
 import me.whereareiam.conditia.result.Reason;
 import me.whereareiam.conditia.testing.TestSettings;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.model.SerializerOptions;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.socialismus.common.text.RecordingAudience;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.model.chat.InternalChat;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
-import me.whereareiam.socialismus.model.phrase.Phrases;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
+import me.whereareiam.socialismus.module.mentionator.api.text.MentionatorMessages;
 import me.whereareiam.socialismus.module.mentionator.common.condition.TargetedCondition;
-import me.whereareiam.socialismus.service.phrase.PhraseScope;
-import me.whereareiam.socialismus.service.phrase.PhraseSource;
-import me.whereareiam.socialismus.service.phrase.Phrasebook;
+import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -43,7 +36,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * What Mentionator's tests share: players with permissions, conditions with a {@code permission} type like
- * Socialismus's and Mentionator's own, phrases of which none exist, and a serializer that reads MiniMessage.
+ * Socialismus's and Mentionator's own, and Socialismus's and Mentionator's texts.
  */
 public final class TestMentionator {
 	private TestMentionator() {
@@ -57,6 +50,7 @@ public final class TestMentionator {
 		when(player.hasPermission(anyString())).thenAnswer(call -> Set.of(permissions).contains(call.getArgument(0, String.class)));
 		when(player.canSee(any())).thenReturn(true);
 		when(player.isHostedHere()).thenReturn(true);
+		when(player.getAudience()).thenReturn(new RecordingAudience());
 
 		return player;
 	}
@@ -93,50 +87,28 @@ public final class TestMentionator {
 		))));
 	}
 
-	public static Phrasebook phrases() {
-		return new Phrasebook() {
-			public @NotNull PhraseScope scope(@NotNull String scope) {
-				return new PhraseScope() {
-					public @NotNull String name() {
-						return scope;
-					}
-
-					public @NotNull Optional<String> find(@NotNull String key) {
-						return Optional.empty();
-					}
-
-					public @NotNull String render(@NotNull String text) {
-						return text;
-					}
-
-					public @NotNull List<String> unresolved(@NotNull String text) {
-						return List.of();
-					}
-				};
-			}
-
-			public @NotNull PhraseSource add(@NotNull String owner, @NotNull Supplier<Phrases> phrases) {
-				return () -> {
-				};
-			}
-		};
+	/**
+	 * Socialismus's and Mentionator's texts.
+	 */
+	public static TestTexts texts() {
+		return TestTexts.of(MentionatorMessages.class);
 	}
 
 	/**
-	 * Reads texts as MiniMessage, with their placeholders filled in first.
+	 * Failed conditions worded with Socialismus's and Mentionator's texts.
 	 */
-	public static void useMiniMessage() {
-		SerializerEngine engine = mock(SerializerEngine.class);
-		when(engine.serialize(any(SerializerContent.class))).thenAnswer(call -> {
-			SerializerContent content = call.getArgument(0, SerializerContent.class);
-			String text = content.getMessage();
-			for (Map.Entry<String, String> placeholder : content.getPlaceholders().entrySet())
-				text = text.replace("{" + placeholder.getKey() + "}", placeholder.getValue());
+	public static ConditionTexts conditionTexts() {
+		return texts().conditionTexts();
+	}
 
-			return MiniMessage.miniMessage().deserialize(text);
-		});
-		when(engine.getPlaceholderFormat()).thenReturn(SerializerOptions.PlaceholderFormat.CURLY_BRACES);
-		Serializer.initialize(() -> engine);
+	/**
+	 * What a player was shown in the chat, as plain text.
+	 */
+	public static List<String> shown(SocialismusPlayer player) {
+		return ((RecordingAudience) player.getAudience()).shown();
+	}
+
+	public static void logging() {
 		Logger.init(mock(LoggingHelper.class));
 	}
 

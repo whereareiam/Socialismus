@@ -1,9 +1,6 @@
 package me.whereareiam.socialismus.module.bubbler.common.worker.container;
 
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerOptions;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
@@ -20,10 +17,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -31,20 +27,14 @@ class ContentArrangerTest {
 	private final SocialismusPlayer alice = mock(SocialismusPlayer.class);
 
 	@SuppressWarnings("unchecked")
-	private final ContentArranger arranger = new ContentArranger(mock(WorkerProcessor.class));
+	private final ContentArranger arranger = new ContentArranger(mock(WorkerProcessor.class), TestTexts.of());
 
 	@BeforeEach
 	void setUp() {
 		Logger.init(mock(LoggingHelper.class));
 		when(alice.getUsername()).thenReturn("Alice");
 
-		// Serializes as Keystone does: the text is parsed as MiniMessage, with its placeholders filled in.
-		SerializerEngine engine = mock(SerializerEngine.class);
-		when(engine.serialize(any(Actor.class), anyString())).thenAnswer(call -> MiniMessage.miniMessage().deserialize(
-				call.getArgument(1, String.class).replace("%player_name%", "Alice")
-		));
-		when(engine.getPlaceholderFormat()).thenReturn(SerializerOptions.PlaceholderFormat.CURLY_BRACES);
-		Serializer.initialize(() -> engine);
+		when(alice.getUniqueId()).thenReturn(UUID.randomUUID());
 	}
 
 	@Test

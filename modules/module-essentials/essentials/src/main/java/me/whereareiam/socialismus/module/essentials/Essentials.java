@@ -18,6 +18,7 @@ import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.PlatformInteractor;
 import me.whereareiam.socialismus.service.SerializationService;
+import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.strata.Strata;
 import org.jetbrains.annotations.NotNull;
 
@@ -33,12 +34,14 @@ public class Essentials implements SocialisticModule {
 	private final PlayerRegistry playerRegistry;
 	private final PlatformInteractor platformInteractor;
 	private final SerializationService serializationService;
+	private final TextService textService;
 
 	private Injector injector;
 
 	@Override
 	public void enable(@NotNull ModuleContext context) {
 		Path dataFolder = context.dataFolder();
+		context.onClose(textService.add(context.descriptor().getId(), Essentials.class, dataFolder));
 		new Strata(List.of(EssentialsConfigMigrations.on(Config.configured(), dataFolder))).migrate();
 
 		injector =
@@ -48,7 +51,8 @@ public class Essentials implements SocialisticModule {
 								commandService,
 								playerRegistry,
 								platformInteractor,
-								serializationService),
+								serializationService,
+								textService),
 						new CommonConfiguration(dataFolder),
 						new FeatureConfiguration());
 

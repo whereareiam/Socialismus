@@ -5,12 +5,11 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.model.Worker;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.model.chat.message.FormattedChatMessage;
 import me.whereareiam.socialismus.model.config.Settings;
-import net.kyori.adventure.text.Component;
+import me.whereareiam.socialismus.registry.WorkerProcessor;
 
 import java.util.Comparator;
 import java.util.LinkedList;
@@ -25,7 +24,7 @@ public class FormattedChatMessageProcessor implements WorkerProcessor<FormattedC
 	public FormattedChatMessage process(ChatMessage chatMessage) {
 		FormattedChatMessage formattedChatMessage = FormattedChatMessage.from(
 				chatMessage,
-				Component.empty(),
+				null,
 				settings.get().getVanilla().isSending()
 		);
 

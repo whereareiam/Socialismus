@@ -3,8 +3,8 @@ package me.whereareiam.socialismus.model.player;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-import me.whereareiam.keystone.Actor;
 import me.whereareiam.socialismus.model.position.Position;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.registry.PlayerSource;
 import net.kyori.adventure.text.Component;
@@ -13,7 +13,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Getter
 @ToString
 @SuppressWarnings("unused")
-public abstract class SocialismusPlayer implements Actor {
+public abstract class SocialismusPlayer implements SocialismusSender {
 	/**
 	 * The player's unique identifier
 	 */
@@ -78,17 +77,6 @@ public abstract class SocialismusPlayer implements Actor {
 	@Override
 	public abstract boolean hasPermission(@NotNull String permission);
 
-	/**
-	 * Gets the player's preferred locale.
-	 * Default implementation returns English locale as it's not used in Socialismus.
-	 *
-	 * @return The player's locale (defaults to English)
-	 */
-	@Override
-	@NotNull
-	public Locale getLocale() {
-		return Locale.ENGLISH;
-	}
 
 	/**
 	 * Gets the player's current location (world name).

@@ -1,4 +1,5 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import me.whereareiam.socialismus.buildlogic.packaging.Relocations
 
 plugins {
     id("com.gradleup.shadow")
@@ -11,7 +12,9 @@ configurations.named("runtimeClasspath") {
 }
 
 tasks.withType<ShadowJar>().configureEach {
-    relocate("me.whereareiam.attache", "me.whereareiam.socialismus.library.attache")
+    // A service file is named after its contract, so it follows the contract's relocation, such as Attache's.
+    mergeServiceFiles()
+    Relocations.entries.forEach { relocate(it.pattern, it.relocatedPattern) }
     relocate("org.bstats", "me.whereareiam.socialismus.library.bStats")
     relocate("com.fasterxml.jackson", "me.whereareiam.socialismus.library.jackson")
     relocate("com.google.common", "me.whereareiam.socialismus.library.guava")
@@ -27,9 +30,10 @@ tasks.withType<ShadowJar>().configureEach {
         exclude(dependency("me.whereareiam.configura.feature:postprocess-api:.*"))
         exclude(dependency("me.whereareiam.configura.feature:polymorphic:.*"))
         exclude(dependency("me.whereareiam.configura.feature:polymorphic-api:.*"))
-        exclude(dependency("me.whereareiam:commandant:.*"))
-        exclude(dependency("me.whereareiam:commandant-common:.*"))
-        exclude(dependency("me.whereareiam:keystone:.*"))
+        exclude(dependency("me.whereareiam:commandant.*:.*"))
+        exclude(dependency("me.whereareiam.conditia:conditia-(api|common|adapter-configura):.*"))
+        exclude(dependency("me.whereareiam:keystone-.*:.*"))
+        exclude(dependency("me.whereareiam.semantica:.*:.*"))
         exclude(dependency("net.kyori:adventure-api:.*"))
         exclude(dependency("net.kyori:adventure-text-minimessage:.*"))
         exclude(dependency("net.kyori:adventure-text-serializer-legacy:.*"))

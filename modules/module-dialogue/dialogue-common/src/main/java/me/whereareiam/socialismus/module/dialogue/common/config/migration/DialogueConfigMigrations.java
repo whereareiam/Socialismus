@@ -13,7 +13,7 @@ import java.util.OptionalInt;
 
 /**
  * The configuration migrations of Dialogue, which bring the documents of an older installation in its working
- * directory into the layout this build reads: {@code settings}, {@code messages}, {@code commands}, {@code sync}
+ * directory into the layout this build reads: {@code settings}, {@code commands}, {@code sync}
  * and everything under {@code formats/}. The module runs them when it loads, before any document is read, and the
  * number of the last one is kept as {@code _version} at the top of {@code settings}.
  * <p>

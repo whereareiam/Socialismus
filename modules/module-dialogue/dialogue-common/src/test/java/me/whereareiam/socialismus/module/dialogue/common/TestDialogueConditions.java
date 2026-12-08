@@ -7,15 +7,14 @@ import me.whereareiam.conditia.common.DefaultConditions;
 import me.whereareiam.conditia.result.Outcome;
 import me.whereareiam.conditia.result.Reason;
 import me.whereareiam.conditia.testing.TestSettings;
-import me.whereareiam.socialismus.model.phrase.Phrases;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.MessagingFormats;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.ModerationFormats;
+import me.whereareiam.socialismus.module.dialogue.api.text.DialogueMessages;
 import me.whereareiam.socialismus.module.dialogue.common.condition.DialogueConditions;
-import me.whereareiam.socialismus.service.phrase.PhraseScope;
-import me.whereareiam.socialismus.service.phrase.PhraseSource;
-import me.whereareiam.socialismus.service.phrase.Phrasebook;
+import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.style.Styles;
 import org.jetbrains.annotations.NotNull;
 
@@ -54,42 +53,17 @@ public final class TestDialogueConditions {
 			Supplier<MessagingFormats> formats,
 			Supplier<ModerationFormats> moderation
 	) {
-		DialogueConditions dialogueConditions = new DialogueConditions(conditions(), phrases(), styles, settings::get, formats::get, moderation::get);
+		DialogueConditions dialogueConditions = new DialogueConditions(conditions(), texts(), styles, settings::get, formats::get, moderation::get);
 		dialogueConditions.bind();
 
 		return dialogueConditions;
 	}
 
 	/**
-	 * Phrases of which none exist, so a test whose lists refer to none binds them.
+	 * Dialogue's texts and Socialismus's, as the conditions word them.
 	 */
-	static Phrasebook phrases() {
-		return new Phrasebook() {
-			public @NotNull PhraseScope scope(@NotNull String scope) {
-				return new PhraseScope() {
-					public @NotNull String name() {
-						return scope;
-					}
-
-					public @NotNull Optional<String> find(@NotNull String key) {
-						return Optional.empty();
-					}
-
-					public @NotNull String render(@NotNull String text) {
-						return text;
-					}
-
-					public @NotNull List<String> unresolved(@NotNull String text) {
-						return List.of();
-					}
-				};
-			}
-
-			public @NotNull PhraseSource add(@NotNull String owner, @NotNull Supplier<Phrases> phrases) {
-				return () -> {
-				};
-			}
-		};
+	static ConditionTexts texts() {
+		return TestTexts.of(DialogueMessages.class).conditionTexts();
 	}
 
 	static Conditions conditions() {

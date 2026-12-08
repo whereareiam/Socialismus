@@ -1,5 +1,6 @@
 package me.whereareiam.socialismus.module.network.common.chat;
 
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.common.config.SerializationServiceAdapter;
 import me.whereareiam.socialismus.event.chat.ChatBroadcastEvent;
 import me.whereareiam.socialismus.event.chat.history.ChatHistoryRemoveByAmountEvent;
@@ -55,7 +56,7 @@ class ChatRelayTest {
 		assertEquals("Alice", received.getSender().getUsername());
 		assertEquals("global", received.getChat().getId());
 		assertEquals(Component.text("hi"), received.getContent());
-		assertEquals(Component.text("[G] Alice: hi"), received.getFormat());
+		assertEquals(Content.of("[G] {playerName}: {message}"), received.getFormat());
 		assertEquals(Optional.of(Origin.remote(NodeId.of("lobby"))), received.getAttribute(NetworkAttributes.ORIGIN));
 		verify(lobby.coordination, never()).relay(any(FormattedChatMessage.class));
 	}
@@ -168,7 +169,7 @@ class ChatRelayTest {
 				.recipients(new ArrayList<>())
 				.content(Component.text("hi"))
 				.chat(chat)
-				.format(Component.text("[G] " + sender.getUsername() + ": hi"))
+				.format(Content.of("[G] {playerName}: {message}"))
 				.build();
 	}
 

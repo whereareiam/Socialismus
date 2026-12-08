@@ -4,13 +4,11 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.commandant.annotation.Definition;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.module.chirper.api.AnnouncementBroadcaster;
 import me.whereareiam.socialismus.module.chirper.api.model.announcement.Announcement;
-import me.whereareiam.socialismus.module.chirper.api.model.config.ChirperMessages;
-import net.kyori.adventure.text.Component;
+import me.whereareiam.socialismus.module.chirper.api.text.ChirperMessages;
+import me.whereareiam.socialismus.service.text.TextService;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Default;
@@ -22,16 +20,19 @@ import java.util.Optional;
 @Singleton
 public class AnnounceCommand {
 	private final AnnouncementBroadcaster broadcaster;
-	private final Provider<ChirperMessages> messages;
+	private final TextService texts;
+	private final ChirperMessages messages;
 	private final Provider<List<Announcement>> announcements;
 
 	@Inject
 	public AnnounceCommand(
 			@NotNull AnnouncementBroadcaster broadcaster,
-			@NotNull Provider<ChirperMessages> messages,
+			@NotNull TextService texts,
+			@NotNull ChirperMessages messages,
 			@NotNull Provider<List<Announcement>> announcements
 	) {
 		this.broadcaster = broadcaster;
+		this.texts = texts;
 		this.messages = messages;
 		this.announcements = announcements;
 	}
@@ -39,7 +40,7 @@ public class AnnounceCommand {
 	@Definition("announce")
 	@Command("socialismus announce <id> [simplified]")
 	public void command(
-			@NotNull Actor sender,
+			@NotNull SocialismusSender sender,
 			@Argument("id") @NotNull String id,
 			@Argument("simplified") @Default("false") boolean simplified
 	) {
@@ -48,21 +49,11 @@ public class AnnounceCommand {
 				.findFirst();
 
 		if (announcement.isEmpty()) {
-			Component component = Serializer.serialize(SerializerContent.builder()
-					.receiver(sender)
-					.message(messages.get().getNoAnnouncementFound())
-					.placeholder("id", id)
-					.build());
-			sender.sendMessage(component);
+			texts.messenger().send(sender, messages.noAnnouncementFound(id));
 			return;
 		}
 
-		Component component = Serializer.serialize(SerializerContent.builder()
-				.receiver(sender)
-				.message(messages.get().getAnnouncementBroadcasted())
-				.placeholder("id", id)
-				.build());
-		sender.sendMessage(component);
+		texts.messenger().send(sender, messages.announcementBroadcasted(id));
 
 		broadcaster.broadcast(announcement.get(), simplified);
 	}

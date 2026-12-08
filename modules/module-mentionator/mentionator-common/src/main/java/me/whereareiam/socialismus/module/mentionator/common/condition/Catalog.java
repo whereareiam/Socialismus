@@ -17,7 +17,7 @@ import me.whereareiam.socialismus.module.mentionator.api.model.notification.Noti
 import me.whereareiam.socialismus.module.mentionator.api.model.notification.NotificationContent;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.Tag;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.TagFormat;
-import me.whereareiam.socialismus.service.phrase.PhraseScope;
+import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -64,7 +64,7 @@ public final class Catalog implements AutoCloseable {
 	 * Binds the lists of the tags, notifications and settings.
 	 *
 	 * @param conditions    binds the lists
-	 * @param phrases       checks the phrases the lists' texts refer to
+	 * @param texts         checks the texts the lists carry
 	 * @param tags          the tags of every file in {@code tags/}
 	 * @param notifications the notifications of every file in {@code notifications/}
 	 * @param settings      Mentionator's settings
@@ -73,12 +73,12 @@ public final class Catalog implements AutoCloseable {
 	 */
 	public static @NotNull Catalog bind(
 			@NotNull Conditions conditions,
-			@NotNull PhraseScope phrases,
+			@NotNull ConditionTexts texts,
 			@NotNull List<Tag> tags,
 			@NotNull List<Notification> notifications,
 			@NotNull MentionatorSettings settings
 	) {
-		Binding binding = new Binding(conditions, phrases, new ArrayList<>());
+		Binding binding = new Binding(conditions, texts, new ArrayList<>());
 		try {
 			Map<String, Tag> tagsById = new LinkedHashMap<>();
 			for (Tag tag : tags) {
@@ -325,10 +325,10 @@ public final class Catalog implements AutoCloseable {
 	private record Limit(int limit, Place place) {
 	}
 
-	private record Binding(Conditions conditions, PhraseScope phrases, List<Place> bound) {
+	private record Binding(Conditions conditions, ConditionTexts texts, List<Place> bound) {
 		Place open(String path, @Nullable Requirements requires, Part<?>... parts) {
 			Place place = conditions.place(path, requires == null ? Requirements.none() : requires, parts);
-			bound.add(phrases.checked(place));
+			bound.add(texts.checked(place));
 
 			return place;
 		}

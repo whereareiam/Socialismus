@@ -3,8 +3,8 @@ package me.whereareiam.socialismus.module.mentionator.common.notify;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.model.scheduler.DelayedRunnableTask;
 import me.whereareiam.socialismus.module.mentionator.api.model.notification.NotificationContent;
@@ -13,20 +13,17 @@ import me.whereareiam.socialismus.module.mentionator.api.model.notification.cont
 import me.whereareiam.socialismus.module.mentionator.api.model.notification.content.ChatContent;
 import me.whereareiam.socialismus.module.mentionator.api.model.notification.content.SoundContent;
 import me.whereareiam.socialismus.module.mentionator.api.model.notification.content.TitleContent;
-import me.whereareiam.socialismus.module.mentionator.common.tagging.TagRenderer;
 import me.whereareiam.socialismus.service.Scheduler;
+import me.whereareiam.socialismus.service.text.TextService;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Shows a tagged player one content of a notification: a chat line, an action bar text, a title, a sound or a boss
@@ -44,6 +41,7 @@ public class NotificationSender {
 	private static final int BOSSBAR_STEPS = 20;
 
 	private final Scheduler scheduler;
+	private final TextService texts;
 
 	/**
 	 * Shows a content to a player.
@@ -106,25 +104,16 @@ public class NotificationSender {
 	 * Renders a text of a notification for its player. The message goes in after the text is parsed, so what the
 	 * sender wrote is shown as written and never read as formatting.
 	 */
-	static Component render(SocialismusPlayer player, @Nullable String text, TagDelivery delivery, Ping ping) {
+	Component render(SocialismusPlayer player, @Nullable String text, TagDelivery delivery, Ping ping) {
 		if (text == null) return Component.empty();
 
-		Map<String, String> placeholders = new HashMap<>();
-		placeholders.put("sender", delivery.senderName());
-		placeholders.put("tag", ping.tag());
-		placeholders.put("match", TagRenderer.escape(ping.match()));
-		placeholders.put("chat", delivery.chat() == null ? "" : delivery.chat());
-		placeholders.put("server", delivery.senderServer() == null ? "" : delivery.senderServer());
-		Component rendered = Serializer.serialize(SerializerContent.builder()
-				.receiver(player)
-				.message(text)
-				.placeholders(placeholders)
-				.build());
-
-		return rendered.replaceText(TextReplacementConfig.builder()
-				.matchLiteral(Serializer.placeholder("message"))
-				.replacement(Component.text(delivery.message()))
-				.build());
+		return texts.word(player, Display.chat(Content.of(text))
+				.with("sender", delivery.senderName())
+				.with("tag", ping.tag())
+				.with("match", ping.match())
+				.with("chat", delivery.chat() == null ? "" : delivery.chat())
+				.with("server", delivery.senderServer() == null ? "" : delivery.senderServer())
+				.with("message", delivery.message()));
 	}
 
 	private static Duration ticks(int ticks) {

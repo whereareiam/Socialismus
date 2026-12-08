@@ -138,21 +138,18 @@ class ChatConditionTest {
 
 	/**
 	 * Without a fallback chat, a message no chat takes gets the no-chat notice, and one its chat refuses why: the
-	 * {@code chat.denied} phrases word a missing permission and a world it is closed in, and leave the worlds it is
-	 * open in to the {@code denied} phrases of everything.
+	 * {@code chat.denied} texts word a missing permission and a world it is closed in, and leave the worlds it is
+	 * open in to the {@code conditions.denied} texts of everything.
 	 */
 	private static void noFallback(ServerFiles files) {
 		files.put(CHAT_SETTINGS, Map.of("fallback", Map.of("enabled", false, "chat", "fallback")));
-		files.put(CHAT_MESSAGES, Map.of("noChatMatch", NO_CHAT));
-		files.put(PHRASES, Map.of(
-				"denied", Map.of("world.outside", OTHER_WORLD),
-				"chat", Map.of(
-						"staff-only", STAFF_ONLY,
-						"denied", Map.of(
-								"permission.missing", NO_PERMISSION,
-								"world.outside", "",
-								"world.inside", NOT_IN_THE_NETHER
-						)
+		files.texts(CONDITION_TEXTS, Map.of("denied", Map.of("world", Map.of("outside", OTHER_WORLD))));
+		files.texts(CHAT_TEXTS, Map.of(
+				"no-chat-match", NO_CHAT,
+				"staff-only", STAFF_ONLY,
+				"denied", Map.of(
+						"permission", Map.of("missing", NO_PERMISSION),
+						"world", Map.of("outside", "", "inside", NOT_IN_THE_NETHER)
 				)
 		));
 	}
@@ -203,14 +200,14 @@ class ChatConditionTest {
 	}
 
 	/**
-	 * Staff chat tells a refused sender its own text, a phrase of {@code phrases.yml}, and a hint.
+	 * Staff chat tells a refused sender its own text, a text of {@code languages/en/chat.yml}, and a hint.
 	 */
 	static final class WordedStaffChat implements Consumer<ServerFiles> {
 		@Override
 		public void accept(ServerFiles files) {
 			files.chats(chat("staff", 0, "#", "[S] {playerName}: {message}").toBuilder()
 					.requires(worded(permission("socialismus.chat.staff"), Map.of(
-							"denied", "<ref:staff-only>",
+							"denied", "{@chat.staff-only}",
 							"hint", "Ask an admin for {permissions}"
 					)))
 					.build());
@@ -220,7 +217,7 @@ class ChatConditionTest {
 
 	/**
 	 * Local chat reaches 100 blocks and keeps back a message that reaches nobody, telling its sender in the
-	 * {@code chat.denied.recipient} phrase of the reason.
+	 * {@code chat.denied.recipient} text of the reason.
 	 */
 	static final class UnheardLocalChat implements Consumer<ServerFiles> {
 		@Override
@@ -229,7 +226,7 @@ class ChatConditionTest {
 					.reaches(nearby(100))
 					.build());
 			files.put(CHAT_SETTINGS, Map.of("notifications", Map.of("nobody", true)));
-			files.put(PHRASES, Map.of("chat", Map.of("denied", Map.of("recipient", Map.of("nearby.outside", UNHEARD)))));
+			files.texts(CHAT_TEXTS, Map.of("denied", Map.of("recipient", Map.of("nearby", Map.of("outside", UNHEARD)))));
 		}
 	}
 
@@ -242,7 +239,7 @@ class ChatConditionTest {
 			files.chats(chat("slow", 0, "", "[S] {playerName}: {message}").toBuilder()
 					.requires(cooldown("1m"))
 					.build());
-			files.put(PHRASES, Map.of("chat", Map.of("denied", Map.of("cooldown.waiting", SLOW_DOWN))));
+			files.texts(CHAT_TEXTS, Map.of("denied", Map.of("cooldown", Map.of("waiting", SLOW_DOWN))));
 		}
 	}
 

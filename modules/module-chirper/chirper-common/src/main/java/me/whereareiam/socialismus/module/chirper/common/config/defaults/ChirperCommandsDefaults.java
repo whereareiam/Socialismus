@@ -19,7 +19,7 @@ public class ChirperCommandsDefaults implements DefaultsProvider<ChirperCommands
 				.description("Announce command")
 				.usage("{command} {alias} <id> [simplified]")
 				.cooldown(CommandDefinition.Cooldown.builder()
-						.enabled(true)
+						.enabled(false)
 						.duration(2)
 						.group("global")
 						.build()

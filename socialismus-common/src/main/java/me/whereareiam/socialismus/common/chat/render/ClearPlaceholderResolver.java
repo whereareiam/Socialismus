@@ -3,8 +3,7 @@ package me.whereareiam.socialismus.common.chat.render;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import me.whereareiam.socialismus.Serializer;
-import me.whereareiam.socialismus.model.chat.ChatMessages;
+import me.whereareiam.socialismus.common.text.ChatMessages;
 import me.whereareiam.socialismus.model.chat.ChatSettings;
 import me.whereareiam.socialismus.model.chat.message.FormattedChatMessage;
 import me.whereareiam.socialismus.model.chat.render.ChatRenderContext;
@@ -13,27 +12,30 @@ import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.chat.ChatHistoryConditions;
 import me.whereareiam.socialismus.service.chat.render.ChatPlaceholderResolver;
+import me.whereareiam.socialismus.service.text.TextService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 
-import java.util.Map;
 
 @Singleton
 public class ClearPlaceholderResolver implements ChatPlaceholderResolver {
 	private final Provider<ChatSettings> chatSettings;
-	private final Provider<ChatMessages> chatMessages;
+	private final TextService texts;
+	private final ChatMessages chatMessages;
 	private final Provider<Commands> commands;
 	private final ChatHistoryConditions historyConditions;
 
 	@Inject
 	public ClearPlaceholderResolver(
 			Provider<ChatSettings> chatSettings,
-			Provider<ChatMessages> chatMessages,
+			TextService texts,
+			ChatMessages chatMessages,
 			Provider<Commands> commands,
 			ChatHistoryConditions historyConditions,
 			Registry<ChatPlaceholderResolver> registry
 	) {
 		this.chatSettings = chatSettings;
+		this.texts = texts;
 		this.chatMessages = chatMessages;
 		this.commands = commands;
 		this.historyConditions = historyConditions;
@@ -53,10 +55,9 @@ public class ClearPlaceholderResolver implements ChatPlaceholderResolver {
 		if (recipient == null) return Component.empty();
 
 		ChatSettings settings = chatSettings.get();
-		ChatMessages messages = chatMessages.get();
 		Commands commandConfig = commands.get();
 
-		if (settings == null || settings.getHistory() == null || messages == null || messages.getClearFormat() == null) {
+		if (settings == null || settings.getHistory() == null) {
 			return Component.empty();
 		}
 
@@ -78,14 +79,12 @@ public class ClearPlaceholderResolver implements ChatPlaceholderResolver {
 		FormattedChatMessage message = context.getMessage();
 		int messageId = message != null ? message.getId() : 0;
 
-		String clickCommand = "/" + Serializer.renderTemplate(usage, Map.of(
-				"command", command,
-				"alias", alias
-		))
+		String clickCommand = "/" + usage
+				.replace("{command}", command)
+				.replace("{alias}", alias)
 				.replace("[context]", String.valueOf(messageId));
 
-		SocialismusPlayer serializerPlayer = sender == null ? recipient : sender;
-		return Serializer.serialize(serializerPlayer, messages.getClearFormat().getFormat())
+		return texts.messenger().word(texts.recipient(recipient), chatMessages.clearButton())
 				.clickEvent(ClickEvent.runCommand(clickCommand));
 	}
 }

@@ -1,5 +1,6 @@
 package me.whereareiam.socialismus.common.chat;
 
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.common.chat.broadcast.ChatBroadcastPolicy;
 import me.whereareiam.socialismus.common.chat.broadcast.ChatBroadcaster;
 import me.whereareiam.socialismus.common.chat.processor.ChatMessageProcessor;
@@ -54,7 +55,7 @@ class ChatCoordinatorTest {
 
 	@Test
 	void aRelayedFormattedMessageKeepsItsFormat() {
-		Component format = Component.text("[G] Alice: hi");
+		Content format = Content.of("[G] {playerName}: {message}");
 		FormattedChatMessage relayed = FormattedChatMessage.builder().format(format).build();
 		// Cancelled by the processor, so the test stops before the broadcast, which needs the event manager.
 		FormattedChatMessage processed = FormattedChatMessage.builder().cancelled(true).build();

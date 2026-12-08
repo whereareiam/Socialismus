@@ -17,10 +17,10 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.conditionTexts;
 import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.conditions;
-import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.phrases;
+import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.logging;
 import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.player;
-import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.useMiniMessage;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -51,12 +51,12 @@ class NotifierTest {
 
 	@BeforeEach
 	void setUp() {
-		useMiniMessage();
+		logging();
 		EventUtil.initialize(mock(EventManager.class));
 		when(limits.admit(any(), any(), anyBoolean())).thenReturn(true);
 		when(service.getMode(any())).thenReturn(Mode.ALL);
 
-		MentionatorConditions conditions = new MentionatorConditions(conditions(), phrases(), List::of, () -> notifications, MentionatorSettings::new);
+		MentionatorConditions conditions = new MentionatorConditions(conditions(), conditionTexts(), List::of, () -> notifications, MentionatorSettings::new);
 		conditions.bind();
 		RemoteTaggings remoteTaggings = new RemoteTaggings();
 		remoteTaggings.use(remote);

@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.conditia.result.Verdict;
-import me.whereareiam.socialismus.model.phrase.Phrase;
+import me.whereareiam.keystone.model.Display;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.common.condition.DialogueConditions;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * Judges whether a private message may be sent: {@code messaging.requires} for the sender, then
  * {@code messaging.reaches} for the recipient, worded for the participant the failed condition was about through
- * Dialogue's phrases.
+ * Dialogue's texts.
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -26,7 +26,7 @@ public class MessagingConditions {
 
 	/**
 	 * Judges whether the sender may write to the recipient. A refusal carries why, worded by the line's
-	 * {@code denied} or by the {@code dialogue.denied.*} phrase of its reason, under {@code sender} or
+	 * {@code denied} or by the {@code dialogue.denied.*} text of its reason, under {@code sender} or
 	 * {@code recipient} for the participant the failed condition was about.
 	 *
 	 * @param sender        the player who writes
@@ -43,7 +43,7 @@ public class MessagingConditions {
 		if (verdict instanceof Verdict.Passed passed) return new Judgement(true, null, passed);
 		if (!(verdict instanceof Verdict.Failed failed)) return Judgement.REFUSED;
 
-		Phrase reason = conditionTexts.denied(failed, conditions.phrases(), Map.of("recipientName", recipientName))
+		Display reason = conditionTexts.denied(failed, "dialogue", Map.of("recipientName", recipientName))
 				.orElse(null);
 
 		return new Judgement(false, reason, null);
@@ -58,7 +58,7 @@ public class MessagingConditions {
 	 */
 	public record Judgement(
 			boolean allowed,
-			@Nullable Phrase reason,
+			@Nullable Display reason,
 			@Nullable Verdict.Passed passed
 	) {
 		static final Judgement ALLOWED = new Judgement(true, null, null);

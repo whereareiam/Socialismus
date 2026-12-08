@@ -5,59 +5,54 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.chassis.Extensions;
+import me.whereareiam.chassis.model.ExtensionDescriptor;
 import me.whereareiam.chassis.model.InstalledExtension;
 import me.whereareiam.chassis.type.ExtensionState;
 import me.whereareiam.commandant.annotation.Definition;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerContent;
+import me.whereareiam.semantica.Value;
 import me.whereareiam.socialismus.Constants;
-import me.whereareiam.socialismus.Serializer;
-import me.whereareiam.socialismus.model.config.message.Messages;
+import me.whereareiam.socialismus.command.text.CommandMessages;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
+import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.type.PlatformType;
 import me.whereareiam.socialismus.type.PluginType;
-import net.kyori.adventure.text.Component;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class DebugCommand {
-	private final Provider<Messages> messages;
+	private final TextService texts;
+	private final CommandMessages messages;
 	private final Provider<Extensions> modules;
 
 	@Definition("debug")
 	@Command("socialismus debug")
-	public void command(@NotNull Actor actor) {
-		String message = String.join("\n", messages.get().getCommands().getDebugCommand().getFormat());
-		
-		String moduleFormat = messages.get().getCommands().getDebugCommand().getModuleFormat();
-		String enabledModules = Serializer.template(moduleFormat)
-				.stream(modules.get().list().stream()
-						.filter(module -> module.getState() == ExtensionState.ENABLED)
-						.map(InstalledExtension::getDescriptor))
-				.placeholders(module -> Map.of(
-						"name", module.getName(),
-						"version", module.getVersion().toString(),
-						"authors", String.join(", ", module.getAuthors())
-				))
-				.render();
+	public void command(@NotNull SocialismusSender actor) {
+		List<Value> modules = new ArrayList<>();
+		for (InstalledExtension extension : this.modules.get().list()) {
+			if (extension.getState() != ExtensionState.ENABLED) continue;
 
-		Component component = Serializer.serialize(SerializerContent.builder()
-				.receiver(actor)
-				.message(message)
-				.placeholders(Map.of(
-						"serverVersion", Constants.SERVER_VERSION.name(),
-						"pluginVersion", Constants.VERSION,
-						"serverPlatform", PlatformType.getType().name(),
-						"pluginPlatform", PluginType.getType().name(),
-						"javaVersion", System.getProperty("java.version"),
-						"os", System.getProperty("os.name"),
-						"modules", enabledModules
-				))
-				.build());
+			ExtensionDescriptor module = extension.getDescriptor();
+			if (!modules.isEmpty()) modules.add(Value.text("\n"));
+			modules.add(Value.nested(messages.debug().module(
+					module.getName(),
+					module.getVersion().toString(),
+					String.join(", ", module.getAuthors())
+			)));
+		}
 
-		actor.sendMessage(component);
+		texts.messenger().send(actor, messages.debug().info(
+				Constants.SERVER_VERSION.name(),
+				Constants.VERSION,
+				PlatformType.getType().name(),
+				PluginType.getType().name(),
+				System.getProperty("java.version"),
+				System.getProperty("os.name"),
+				Value.joined(modules)
+		));
 	}
 }

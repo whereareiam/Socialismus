@@ -8,9 +8,8 @@ import lombok.experimental.SuperBuilder;
 import me.whereareiam.conditia.model.Requirements;
 import me.whereareiam.configura.annotation.merge.Merge;
 import me.whereareiam.configura.type.merge.WhenPresent;
-import me.whereareiam.socialismus.module.chirper.api.type.AnnouncementType;
+import me.whereareiam.keystone.model.Display;
 
-import java.util.Map;
 
 @Getter
 @ToString
@@ -21,7 +20,12 @@ public class Announcement {
     public boolean enabled;
     private String id;
     private AnnouncementSettings settings;
-    private Map<AnnouncementType, ? extends AnnouncementContent> contents;
+    /**
+     * How the announcement is shown: chat, action bar, title, boss bar and sound, each part optionally kept to some
+     * players with its own {@code requires}, checked with the part recipient.
+     */
+    @Merge(present = WhenPresent.KEEP_AS_WRITTEN)
+    private Display display;
     /**
      * What a player must meet to receive the announcement, checked with the part recipient.
      */

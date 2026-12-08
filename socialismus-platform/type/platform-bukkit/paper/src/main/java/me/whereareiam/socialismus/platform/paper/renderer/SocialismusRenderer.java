@@ -25,14 +25,13 @@ public class SocialismusRenderer implements ChatRenderer {
 			@NotNull Component message,
 			@NotNull Audience viewer
 	) {
-		SocialismusPlayer recipient = extractRecipient(viewer);
-		return chatRenderService.render(formattedChatMessage, recipient);
+		return chatRenderService.render(formattedChatMessage, reader(viewer));
 	}
 
-	private SocialismusPlayer extractRecipient(Audience viewer) {
-		if (!(viewer instanceof Player player)) {
-			return null;
-		}
-		return playerRegistry.getPlayerData(player.getUniqueId()).orElse(null);
+	private SocialismusPlayer reader(Audience viewer) {
+		SocialismusPlayer writer = formattedChatMessage.getSender();
+		if (!(viewer instanceof Player player)) return writer;
+
+		return playerRegistry.getPlayerData(player.getUniqueId()).orElse(writer);
 	}
 }

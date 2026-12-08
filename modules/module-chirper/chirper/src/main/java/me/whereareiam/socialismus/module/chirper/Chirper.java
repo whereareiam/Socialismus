@@ -20,6 +20,7 @@ import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.PlatformInteractor;
 import me.whereareiam.socialismus.service.Scheduler;
+import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.strata.Strata;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,6 +37,8 @@ public class Chirper implements SocialisticModule {
 	@Override
 	public void enable(@NotNull ModuleContext context) {
 		Path dataFolder = context.dataFolder();
+		TextService texts = parentInjector.getInstance(TextService.class);
+		context.onClose(texts.add(context.descriptor().getId(), Chirper.class, dataFolder));
 		new Strata(List.of(ChirperConfigMigrations.on(Config.configured(), dataFolder))).migrate();
 
 		injector = Guice.createInjector(
@@ -46,7 +49,8 @@ public class Chirper implements SocialisticModule {
 						parentInjector.getInstance(EventManager.class),
 						parentInjector.getInstance(Conditions.class),
 						parentInjector.getInstance(CommandService.class),
-						parentInjector.getInstance(PlayerRegistry.class)
+						parentInjector.getInstance(PlayerRegistry.class),
+						texts
 				),
 				new CommonConfiguration(dataFolder)
 		);

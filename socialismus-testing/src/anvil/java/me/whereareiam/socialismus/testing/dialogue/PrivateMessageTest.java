@@ -81,9 +81,9 @@ class PrivateMessageTest {
 	static final class KnownNotices implements Consumer<ServerFiles> {
 		@Override
 		public void accept(ServerFiles files) {
-			files.put(DialogueFiles.MESSAGES, Map.of("messaging", Map.of(
-					"noRecipient", "Nobody named {recipientName} is online",
-					"reply", Map.of("noConversations", "Nobody to reply to"))));
+			files.moduleTexts(DialogueFiles.MODULE, Map.of("messaging", Map.of(
+					"no-recipient", "Nobody named {recipientName} is online",
+					"reply", Map.of("no-conversations", "Nobody to reply to"))));
 		}
 	}
 }

@@ -1,7 +1,8 @@
 package me.whereareiam.socialismus.module.dialogue.common;
 
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.event.EventManager;
-import me.whereareiam.socialismus.model.phrase.Phrase;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.event.DialogueSendEvent;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
@@ -184,7 +185,7 @@ class DefaultDialogueServiceTest {
 	@Test
 	void refusesAMessageTheConditionsDoNotAllow() {
 		online(bob);
-		Phrase reason = Phrase.of("Bob is elsewhere", Map.of());
+		Display reason = Display.chat(Content.of("Bob is elsewhere"));
 		when(conditions.judge(alice, bob, "Bob")).thenReturn(new MessagingConditions.Judgement(false, reason, null));
 
 		dialogueService.send(alice, "bob", "hello");

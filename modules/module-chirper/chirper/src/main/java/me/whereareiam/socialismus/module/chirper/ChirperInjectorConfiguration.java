@@ -11,6 +11,7 @@ import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.PlatformInteractor;
 import me.whereareiam.socialismus.service.Scheduler;
+import me.whereareiam.socialismus.service.text.TextService;
 
 @RequiredArgsConstructor
 public class ChirperInjectorConfiguration extends AbstractModule {
@@ -23,6 +24,7 @@ public class ChirperInjectorConfiguration extends AbstractModule {
 
 	private final CommandService commandService;
 	private final PlayerRegistry playerRegistry;
+	private final TextService textService;
 
 	@Override
 	protected void configure() {
@@ -35,5 +37,6 @@ public class ChirperInjectorConfiguration extends AbstractModule {
 
 		bind(CommandService.class).toInstance(commandService);
 		bind(PlayerRegistry.class).toInstance(playerRegistry);
+		bind(TextService.class).toInstance(textService);
 	}
 }

@@ -9,13 +9,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Chirper's announcers and announcements, written as plain maps: Chirper's models hold Adventure's boss bar types,
- * which the journeys' classpath leaves out.
+ * Chirper's announcers and announcements, written as plain maps: their displays are Keystone's, whose parts hold
+ * Adventure's types, which the journeys' classpath leaves out.
  *
  * <pre>{@code
  * ChirperFiles.announcers(files, ChirperFiles.announcer(2, "news"));
  * ChirperFiles.announcements(files, ChirperFiles.announcement("news", ChirperFiles.everyone(),
- *         ChirperFiles.message("Server news")));
+ *         ChirperFiles.chat("Server news")));
  * }</pre>
  */
 final class ChirperFiles {
@@ -73,26 +73,26 @@ final class ChirperFiles {
 	/**
 	 * Describes an announcement sent at once to every player who meets its conditions.
 	 *
-	 * @param id           the announcement's identifier
-	 * @param requires     what a recipient meets
-	 * @param contents     its contents, at most one of each kind
+	 * @param id       the announcement's identifier
+	 * @param requires what a recipient meets
+	 * @param parts    the parts of its display, at most one of each kind
 	 */
 	@SafeVarargs
 	@NotNull
 	static Map<String, Object> announcement(
 			@NotNull String id,
 			@NotNull Requirements requires,
-			@NotNull Map.Entry<String, Map<String, Object>>... contents
+			@NotNull Map.Entry<String, Object>... parts
 	) {
-		Map<String, Object> byType = new LinkedHashMap<>();
-		for (Map.Entry<String, Map<String, Object>> content : contents)
-			byType.put(content.getKey(), content.getValue());
+		Map<String, Object> display = new LinkedHashMap<>();
+		for (Map.Entry<String, Object> part : parts)
+			display.put(part.getKey(), part.getValue());
 
 		return Map.of(
 				"enabled", true,
 				"id", id,
 				"settings", Map.of("delay", 0, "repeat", true),
-				"contents", byType,
+				"display", display,
 				"requires", requires
 		);
 	}
@@ -106,28 +106,22 @@ final class ChirperFiles {
 	}
 
 	/**
-	 * Returns chat content of the given lines.
+	 * Returns a chat part of the given lines.
 	 */
 	@NotNull
-	static Map.Entry<String, Map<String, Object>> message(@NotNull String... lines) {
-		return content("MESSAGE", Map.of("messages", List.of(lines)));
+	static Map.Entry<String, Object> chat(@NotNull String... lines) {
+		return Map.entry("chat", String.join("\n", lines));
 	}
 
 	/**
-	 * Returns a title with a subtitle, its times in milliseconds.
+	 * Returns a title with a subtitle, its times in ticks.
 	 */
 	@NotNull
-	static Map.Entry<String, Map<String, Object>> title(
-			@NotNull String title,
-			@NotNull String subtitle,
-			int fadeIn,
-			int stay,
-			int fadeOut
-	) {
-		return content("TITLE", Map.of(
+	static Map.Entry<String, Object> title(@NotNull String title, @NotNull String subtitle, int in, int stay, int out) {
+		return Map.entry("title", Map.of(
 				"title", title,
 				"subtitle", subtitle,
-				"settings", Map.of("fadeIn", fadeIn, "stay", stay, "fadeOut", fadeOut)
+				"times", Map.of("in", in, "stay", stay, "out", out)
 		));
 	}
 
@@ -135,45 +129,49 @@ final class ChirperFiles {
 	 * Returns an action bar.
 	 */
 	@NotNull
-	static Map.Entry<String, Map<String, Object>> actionBar(@NotNull String message) {
-		return content("ACTIONBAR", Map.of("message", message));
+	static Map.Entry<String, Object> actionBar(@NotNull String text) {
+		return Map.entry("actionbar", text);
 	}
 
 	/**
 	 * Returns a boss bar that empties over the given seconds and then leaves the screen.
 	 *
-	 * @param color   Adventure's name of its color, such as {@code RED}
-	 * @param overlay Adventure's name of its overlay, such as {@code PROGRESS}
+	 * @param color   Adventure's name of its color, such as {@code red}
+	 * @param overlay Adventure's name of its overlay, such as {@code progress}
 	 */
 	@NotNull
-	static Map.Entry<String, Map<String, Object>> bossBar(
-			@NotNull String message,
-			@NotNull String color,
-			@NotNull String overlay,
-			int duration
-	) {
-		return content("BOSSBAR", Map.of(
-				"message", message,
+	static Map.Entry<String, Object> bossBar(@NotNull String text, @NotNull String color, @NotNull String overlay, int seconds) {
+		return Map.entry("bossbar", Map.of(
+				"text", text,
 				"color", color,
 				"overlay", overlay,
-				"settings", Map.of("breakable", true, "duration", duration)
+				"progress", Map.of("from", 1, "to", 0),
+				"seconds", seconds
 		));
 	}
 
 	/**
 	 * Returns a sound.
 	 *
-	 * @param sound the sound's key, such as {@code entity.player.levelup}
+	 * @param name the sound's key, such as {@code entity.player.levelup}
 	 */
 	@NotNull
-	static Map.Entry<String, Map<String, Object>> sound(@NotNull String sound, float volume, float pitch) {
-		return content("SOUND", Map.of("sound", sound, "settings", Map.of("volume", volume, "pitch", pitch)));
+	static Map.Entry<String, Object> sound(@NotNull String name, float volume, float pitch) {
+		return Map.entry("sound", Map.of("name", name, "volume", volume, "pitch", pitch));
 	}
 
-	private static Map.Entry<String, Map<String, Object>> content(String type, Map<String, Object> fields) {
-		Map<String, Object> content = new LinkedHashMap<>(fields);
-		content.put("requires", everyone());
+	/**
+	 * Keeps a part to the players who meet a list, such as {@code only(ServerFiles.permission("vip"), chat("Hi"))}.
+	 */
+	@NotNull
+	static Map.Entry<String, Object> only(@NotNull Requirements requires, @NotNull Map.Entry<String, Object> part) {
+		Map<String, Object> written = new LinkedHashMap<>();
+		if (part.getValue() instanceof Map<?, ?> fields)
+			fields.forEach((field, value) -> written.put((String) field, value));
+		else
+			written.put("text", part.getValue());
+		written.put("requires", requires);
 
-		return Map.entry(type, content);
+		return Map.entry(part.getKey(), written);
 	}
 }
