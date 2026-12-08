@@ -39,7 +39,7 @@ A module's build file holds its role, dependencies and metadata; shared behaviou
 | `packaging-module-jar` | the jar of a Socialismus module; `socialismusModule { name.set("Chirper") }` names the jar and fills `module.yml` |
 | `packaging-downgraded-jar` | a jar for servers on an older Java, `downgrade { java.set(11) }`: a launched jar's `pluginJar` is rewritten with JvmDowngrader and carries `attache-downgrade`, so its launcher downgrades the nested classes together with their libraries only where the server's Java is older; any other shaded jar, such as a module's, is rewritten itself. The BUKKIT jar and every module jar |
 
-The modules compile with Java 21 whichever Java runs Gradle; `platform-bukkit-paper` and `platform-proxy-velocity` use a Java 25 toolchain, because the Paper API of 26.x and the Velocity API of 4.x are built for Java 25. `platform-bukkit-paper` still compiles for Java 21 (`options.release`), which Paper 1.20.6 runs on, so nothing in the PAPER and bundle jars is downgraded.
+The modules compile with Java 21 whichever Java runs Gradle; `platform-bukkit-paper` and `platform-proxy-velocity` use a Java 25 toolchain, because the Paper API of 26.x and the Velocity API of 4.x are built for Java 25. `platform-bukkit-paper` still compiles for Java 21 (`options.release`), which Paper 1.21.10 runs on, so nothing in the PAPER and bundle jars is downgraded.
 
 ### Module Families
 
