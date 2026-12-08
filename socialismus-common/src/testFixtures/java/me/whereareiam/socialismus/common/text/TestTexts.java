@@ -10,8 +10,10 @@ import me.whereareiam.keystone.common.DefaultMessenger;
 import me.whereareiam.keystone.common.MessengerOptions;
 import me.whereareiam.keystone.common.Platform;
 import me.whereareiam.keystone.common.render.PlatformText;
+import me.whereareiam.keystone.model.Display;
 import me.whereareiam.keystone.platform.format.AdventureV5Format;
 import me.whereareiam.semantica.Content;
+import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.catalog.Layer;
 import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
@@ -34,6 +36,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 
 /**
  * Socialismus's texts in tests: the real Semantica, with the defaults core, Commandant and the given classes declare,
@@ -98,6 +103,30 @@ public final class TestTexts implements TextService {
 	 */
 	public @NotNull ConditionTexts conditionTexts() {
 		return new DefaultConditionTexts(this);
+	}
+
+	/**
+	 * Has a mocked sender show the texts it is sent through these texts' messenger, as a platform's sender does.
+	 *
+	 * <pre>{@code
+	 * SocialismusPlayer sender = texts.sending(mock(SocialismusPlayer.class));
+	 * }</pre>
+	 *
+	 * @param sender the mock
+	 * @param <S>    its type
+	 * @return the mock
+	 */
+	public <S extends SocialismusSender> @NotNull S sending(@NotNull S sender) {
+		doAnswer(call -> {
+			messenger.send(sender, call.<Message>getArgument(0));
+			return null;
+		}).when(sender).send(any(Message.class));
+		doAnswer(call -> {
+			messenger.send(sender, call.<Display>getArgument(0));
+			return null;
+		}).when(sender).send(any(Display.class));
+
+		return sender;
 	}
 
 	@Override

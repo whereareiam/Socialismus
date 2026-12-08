@@ -8,6 +8,7 @@ import me.whereareiam.socialismus.platform.bukkit.actor.player.BukkitSocialismus
 import me.whereareiam.socialismus.platform.bukkit.actor.sender.BukkitSocialismusCommandSender;
 import me.whereareiam.socialismus.platform.bukkit.audience.SenderAudiences;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
+import me.whereareiam.socialismus.service.text.TextService;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
@@ -18,25 +19,27 @@ import org.incendo.cloud.SenderMapper;
 public class CommandSenderMapper implements SenderMapper<CommandSender, SocialismusSender> {
 	private final SenderAudiences audiences;
 	private final PlayerRegistry playerRegistry;
+	private final TextService texts;
 
 	@Inject
-	public CommandSenderMapper(SenderAudiences audiences, PlayerRegistry playerRegistry) {
+	public CommandSenderMapper(SenderAudiences audiences, PlayerRegistry playerRegistry, TextService texts) {
 		this.audiences = audiences;
 		this.playerRegistry = playerRegistry;
+		this.texts = texts;
 	}
 
 	@Override
 	public @NonNull SocialismusSender map(@NonNull CommandSender source) {
 		if (source instanceof ConsoleCommandSender consoleSender)
-			return new BukkitSocialismusCommandConsole(consoleSender, source, audiences);
+			return new BukkitSocialismusCommandConsole(consoleSender, source, audiences, texts.messenger());
 
 		if (source instanceof Player player) {
-			BukkitSocialismusCommandPlayer mapped = new BukkitSocialismusCommandPlayer(player, source, audiences);
+			BukkitSocialismusCommandPlayer mapped = new BukkitSocialismusCommandPlayer(player, source, audiences, texts.messenger());
 			playerRegistry.syncPlayerData(mapped);
 			return mapped;
 		}
 
-		return new BukkitSocialismusCommandSender(source, audiences);
+		return new BukkitSocialismusCommandSender(source, audiences, texts.messenger());
 	}
 
 	@Override

@@ -21,7 +21,6 @@ import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.container.ChatContainerService;
-import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.util.ComponentUtil;
 import me.whereareiam.socialismus.util.EventUtil;
 import net.kyori.adventure.text.TextReplacementConfig;
@@ -38,7 +37,6 @@ public class ChatSelector {
 	private final ChatContainerService containerService;
 	private final ChatConditions chatConditions;
 	private final ConditionTexts conditionTexts;
-	private final TextService textService;
 	private final ChatMessages chatMessages;
 	private final Provider<ChatSettings> chatSettingsProvider;
 
@@ -50,7 +48,6 @@ public class ChatSelector {
 			ChatContainerService containerService,
 			ChatConditions chatConditions,
 			ConditionTexts conditionTexts,
-			TextService textService,
 			ChatMessages chatMessages,
 			Provider<ChatSettings> chatSettings,
 			WorkerProcessor<ChatMessage> workerProcessor
@@ -58,7 +55,6 @@ public class ChatSelector {
 		this.containerService = containerService;
 		this.chatConditions = chatConditions;
 		this.conditionTexts = conditionTexts;
-		this.textService = textService;
 		this.chatMessages = chatMessages;
 		this.chatSettingsProvider = chatSettings;
 
@@ -292,7 +288,7 @@ public class ChatSelector {
 				.map(Verdict.Failed.class::cast)
 				.flatMap(failed -> conditionTexts.denied(failed, "chat", Map.of("chat", chat.getId())));
 		if (reason.isPresent()) {
-			textService.messenger().send(message.getSender(), reason.get());
+			message.getSender().send(reason.get());
 			return;
 		}
 
@@ -302,13 +298,13 @@ public class ChatSelector {
 	private void notifyNoMatchOrFallback(ChatMessage message, ChatSettings settings, boolean fallbackMissing) {
 		if (!settings.getNotifications().isNoChat()) return;
 
-		textService.messenger().send(message.getSender(), fallbackMissing ? chatMessages.noFallbackChat() : chatMessages.noChatMatch());
+		message.getSender().send(fallbackMissing ? chatMessages.noFallbackChat() : chatMessages.noChatMatch());
 	}
 
 	private void notifyEmptyMessage(ChatMessage message, ChatSettings settings) {
 		if (!settings.getNotifications().isEmptyMessage()) return;
 
-		textService.messenger().send(message.getSender(), chatMessages.emptyMessage());
+		message.getSender().send(chatMessages.emptyMessage());
 	}
 
 	private void applyStripping(ChatMessage message, ChatMatch match, String originalPlain) {

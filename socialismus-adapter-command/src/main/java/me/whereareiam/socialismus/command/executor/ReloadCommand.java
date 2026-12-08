@@ -11,7 +11,6 @@ import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.event.plugin.PluginReloadedEvent;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
-import me.whereareiam.socialismus.service.text.TextService;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 
@@ -26,19 +25,16 @@ import java.util.Set;
  */
 @Singleton
 public class ReloadCommand {
-	private final TextService texts;
 	private final CommandMessages messages;
 	private final Provider<Set<Reloadable>> reloadablesProvider;
 	private final EventManager eventManager;
 
 	@Inject
 	public ReloadCommand(
-			@NotNull TextService texts,
 			@NotNull CommandMessages messages,
 			@NotNull @Named("reloadables") Provider<Set<Reloadable>> reloadablesProvider,
 			@NotNull EventManager eventManager
 	) {
-		this.texts = texts;
 		this.messages = messages;
 		this.reloadablesProvider = reloadablesProvider;
 		this.eventManager = eventManager;
@@ -59,7 +55,7 @@ public class ReloadCommand {
 
 		eventManager.call(new PluginReloadedEvent());
 
-		texts.messenger().send(sender, failures.isEmpty()
+		sender.send(failures.isEmpty()
 				? messages.reload().done()
 				: messages.reload().failed(String.join("; ", failures)));
 	}

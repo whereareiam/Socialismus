@@ -13,15 +13,17 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Socialismus's texts: the messenger that sends them in each sender's language, and the texts of each module. Core's
+ * Socialismus's texts: the messenger that words them in each reader's language, and the texts of each module. Core's
  * texts are the files of {@code languages/<language>/}, a module's those of {@code modules/<id>/languages/<language>/};
  * the defaults each declares with Semantica's {@code @Messages} lie below them.
  *
  * <pre>{@code
  * TextSource texts = textService.add("chirper", ChirperMessages.class, context.dataFolder());   // in enable
- * textService.messenger().send(player, messages.vote(player.getUsername()));
+ * player.send(messages.vote(player.getUsername()));
  * texts.close();                                                                              // in disable
  * }</pre>
+ * A text for one player or the console goes through its {@link SocialismusSender#send(me.whereareiam.semantica.Message)};
+ * the messenger serves what goes to several readers at once, such as an announcement.
  */
 public interface TextService {
 	/**

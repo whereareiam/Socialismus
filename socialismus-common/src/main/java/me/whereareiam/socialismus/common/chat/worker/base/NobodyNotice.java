@@ -9,7 +9,6 @@ import me.whereareiam.socialismus.common.text.ChatMessages;
 import me.whereareiam.socialismus.model.chat.Chat;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
-import me.whereareiam.socialismus.service.text.TextService;
 
 import java.util.Comparator;
 import java.util.List;
@@ -29,7 +28,6 @@ public class NobodyNotice {
 	private static final String PREFIX = "chat";
 
 	private final ConditionTexts texts;
-	private final TextService textService;
 	private final ChatMessages messages;
 
 	/**
@@ -43,8 +41,8 @@ public class NobodyNotice {
 		Optional<Display> reason = mostCommon(refusals)
 				.flatMap(refusal -> texts.denied(refusal, PREFIX, Map.of("chat", chat.getId())));
 
-		if (reason.isPresent()) textService.messenger().send(sender, reason.get());
-		else textService.messenger().send(sender, messages.nobody());
+		if (reason.isPresent()) sender.send(reason.get());
+		else sender.send(messages.nobody());
 	}
 
 	static Optional<Verdict.Failed> mostCommon(List<Verdict.Failed> refusals) {

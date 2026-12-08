@@ -16,7 +16,6 @@ import me.whereareiam.socialismus.model.CommandDefinition;
 import me.whereareiam.socialismus.model.config.Commands;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.service.CommandService;
-import me.whereareiam.socialismus.service.text.TextService;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.annotation.specifier.Range;
 import org.incendo.cloud.annotations.Argument;
@@ -35,7 +34,6 @@ public class HelpCommand implements EventListener {
 	private static final String HOST = "Socialismus";
 
 	private final Provider<Commands> commandsProvider;
-	private final TextService texts;
 	private final Provider<CommandManager<SocialismusSender>> commandManagerProvider;
 	private final CommandService commandService;
 
@@ -45,13 +43,11 @@ public class HelpCommand implements EventListener {
 	@Inject
 	public HelpCommand(
 			@NotNull Provider<Commands> commandsProvider,
-			@NotNull TextService texts,
 			@NotNull Provider<CommandManager<SocialismusSender>> commandManagerProvider,
 			@NotNull CommandService commandService,
 			@NotNull EventManager eventManager
 	) {
 		this.commandsProvider = commandsProvider;
-		this.texts = texts;
 		this.commandManagerProvider = commandManagerProvider;
 		this.commandService = commandService;
 		eventManager.register(this);
@@ -60,7 +56,7 @@ public class HelpCommand implements EventListener {
 	@Definition("help")
 	@Command("socialismus help [page]")
 	public void command(@NotNull SocialismusSender sender, @Argument("page") @Default("1") @Range(min = "1") int page) {
-		for (Message line : getHelpBuilder().build(getFilteredCommands(sender), page)) texts.messenger().send(sender, line);
+		for (Message line : getHelpBuilder().build(getFilteredCommands(sender), page)) sender.send(line);
 	}
 
 	/**

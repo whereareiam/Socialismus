@@ -1,6 +1,8 @@
 package me.whereareiam.socialismus.module.network.api.player;
 
 import lombok.Getter;
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.semantica.Message;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.model.position.Position;
 import me.whereareiam.socialismus.module.network.api.model.NodeId;
@@ -30,6 +32,16 @@ public final class NetworkPlayer extends SocialismusPlayer {
 		super(uniqueId, username);
 		this.node = node;
 		this.server = server;
+	}
+
+	@Override
+	public void send(@NotNull Message message) {
+		// Reaches the player only through the node that hosts them.
+	}
+
+	@Override
+	public void send(@NotNull Display display) {
+		// Reaches the player only through the node that hosts them.
 	}
 
 	@Override

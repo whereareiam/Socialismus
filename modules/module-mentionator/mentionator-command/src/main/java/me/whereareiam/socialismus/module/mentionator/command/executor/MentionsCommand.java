@@ -11,7 +11,6 @@ import me.whereareiam.socialismus.module.mentionator.api.MentionatorService;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.Tag;
 import me.whereareiam.socialismus.module.mentionator.api.text.MentionatorMessages;
 import me.whereareiam.socialismus.module.mentionator.api.type.Mode;
-import me.whereareiam.socialismus.service.text.TextService;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
@@ -28,7 +27,6 @@ import java.util.List;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class MentionsCommand {
 	private final MentionatorService service;
-	private final TextService texts;
 	private final MentionatorMessages messages;
 
 	@Definition("mentions")
@@ -36,7 +34,7 @@ public class MentionsCommand {
 	public void command(@NotNull SocialismusPlayer player, @Argument("mode") @Nullable Mode mode) {
 		MentionatorMessages.Mentions mentions = messages.mentions();
 		if (mode == null) {
-			texts.messenger().send(player, mentions.overview(
+			player.send(mentions.overview(
 					Value.nested(named(mentions, service.getMode(player.getUniqueId()))),
 					tags(mentions, service.usableTags(player))
 			));
@@ -44,7 +42,7 @@ public class MentionsCommand {
 		}
 
 		service.setMode(player.getUniqueId(), mode);
-		texts.messenger().send(player, mentions.changed(Value.nested(named(mentions, mode))));
+		player.send(mentions.changed(Value.nested(named(mentions, mode))));
 	}
 
 	private static Message named(MentionatorMessages.Mentions mentions, Mode mode) {

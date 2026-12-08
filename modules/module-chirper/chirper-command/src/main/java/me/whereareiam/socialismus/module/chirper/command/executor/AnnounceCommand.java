@@ -8,7 +8,6 @@ import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.module.chirper.api.AnnouncementBroadcaster;
 import me.whereareiam.socialismus.module.chirper.api.model.announcement.Announcement;
 import me.whereareiam.socialismus.module.chirper.api.text.ChirperMessages;
-import me.whereareiam.socialismus.service.text.TextService;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Default;
@@ -20,19 +19,16 @@ import java.util.Optional;
 @Singleton
 public class AnnounceCommand {
 	private final AnnouncementBroadcaster broadcaster;
-	private final TextService texts;
 	private final ChirperMessages messages;
 	private final Provider<List<Announcement>> announcements;
 
 	@Inject
 	public AnnounceCommand(
 			@NotNull AnnouncementBroadcaster broadcaster,
-			@NotNull TextService texts,
 			@NotNull ChirperMessages messages,
 			@NotNull Provider<List<Announcement>> announcements
 	) {
 		this.broadcaster = broadcaster;
-		this.texts = texts;
 		this.messages = messages;
 		this.announcements = announcements;
 	}
@@ -49,11 +45,11 @@ public class AnnounceCommand {
 				.findFirst();
 
 		if (announcement.isEmpty()) {
-			texts.messenger().send(sender, messages.noAnnouncementFound(id));
+			sender.send(messages.noAnnouncementFound(id));
 			return;
 		}
 
-		texts.messenger().send(sender, messages.announcementBroadcasted(id));
+		sender.send(messages.announcementBroadcasted(id));
 
 		broadcaster.broadcast(announcement.get(), simplified);
 	}

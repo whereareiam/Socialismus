@@ -11,7 +11,6 @@ import me.whereareiam.socialismus.module.bubbler.api.model.config.BubblerSetting
 import me.whereareiam.socialismus.module.bubbler.api.text.BubblerMessages;
 import me.whereareiam.socialismus.module.bubbler.common.condition.BubbleConditions;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
-import me.whereareiam.socialismus.service.text.TextService;
 
 import java.util.List;
 
@@ -20,7 +19,6 @@ public class BubbleSelector {
 	private final BubbleConditions conditions;
 
 	// Configs
-	private final TextService texts;
 	private final BubblerMessages bubblerMessages;
 	private final Provider<BubblerSettings> bubblerSettings;
 	private final Provider<List<Bubble>> bubbles;
@@ -29,13 +27,11 @@ public class BubbleSelector {
 	public BubbleSelector(
 			BubbleConditions conditions,
 			WorkerProcessor<BubbleMessage> workerProcessor,
-			TextService texts,
 			BubblerMessages bubblerMessages,
 			Provider<BubblerSettings> bubblerSettings,
 			Provider<List<Bubble>> bubbles
 	) {
 		this.conditions = conditions;
-		this.texts = texts;
 		this.bubblerMessages = bubblerMessages;
 		this.bubblerSettings = bubblerSettings;
 		this.bubbles = bubbles;
@@ -67,6 +63,6 @@ public class BubbleSelector {
 	private void notifyAboutAbsentBubble(BubbleMessage bubbleMessage) {
 		if (!bubblerSettings.get().getNotifications().isNoBubbleSelected()) return;
 
-		texts.messenger().send(bubbleMessage.getSender(), bubblerMessages.noBubbleSelected());
+		bubbleMessage.getSender().send(bubblerMessages.noBubbleSelected());
 	}
 }

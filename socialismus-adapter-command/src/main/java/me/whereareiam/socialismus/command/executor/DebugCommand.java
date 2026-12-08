@@ -13,7 +13,6 @@ import me.whereareiam.semantica.Value;
 import me.whereareiam.socialismus.Constants;
 import me.whereareiam.socialismus.command.text.CommandMessages;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
-import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.type.PlatformType;
 import me.whereareiam.socialismus.type.PluginType;
 import org.incendo.cloud.annotations.Command;
@@ -25,7 +24,6 @@ import java.util.List;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class DebugCommand {
-	private final TextService texts;
 	private final CommandMessages messages;
 	private final Provider<Extensions> modules;
 
@@ -45,7 +43,7 @@ public class DebugCommand {
 			)));
 		}
 
-		texts.messenger().send(actor, messages.debug().info(
+		actor.send(messages.debug().info(
 				Constants.SERVER_VERSION.name(),
 				Constants.VERSION,
 				PlatformType.getType().name(),

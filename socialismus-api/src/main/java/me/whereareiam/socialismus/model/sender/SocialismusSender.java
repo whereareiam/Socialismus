@@ -1,5 +1,7 @@
 package me.whereareiam.socialismus.model.sender;
 
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.semantica.Message;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
@@ -10,12 +12,12 @@ import java.util.UUID;
 
 /**
  * Whoever runs Socialismus's commands and receives its texts: a player, or the console. Commands take it as their
- * sender, and Socialismus's messenger sends texts to it in its own language.
+ * sender, and it shows each text in its own language.
  *
  * <pre>{@code
  * @Command("socialismus reload")
  * public void reload(SocialismusSender sender) {
- *     messenger.send(sender, messages.reload().done(millis));
+ *     sender.send(messages.reload().done(millis));
  * }
  * }</pre>
  */
@@ -33,6 +35,20 @@ public interface SocialismusSender {
 	 * @return a player's name, or {@code CONSOLE}
 	 */
 	@NotNull String getUsername();
+
+	/**
+	 * Shows a text in the sender's language.
+	 *
+	 * @param message the text, such as one of a {@code @Messages} interface
+	 */
+	void send(@NotNull Message message);
+
+	/**
+	 * Shows a display in the sender's language: its chat, title, action bar, boss bar and sound parts that reach it.
+	 *
+	 * @param display the display
+	 */
+	void send(@NotNull Display display);
 
 	/**
 	 * Shows a component that is already put together, such as a chat line rendered for this sender.

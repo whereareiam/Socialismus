@@ -1,6 +1,9 @@
 package me.whereareiam.socialismus.platform.paper.actor.player;
 
 import lombok.Getter;
+import me.whereareiam.keystone.Messenger;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -23,9 +26,10 @@ public class PaperSocialismusCommandPlayer extends AbstractPaperSocialismusPlaye
 	 *
 	 * @param bukkitPlayer  The Bukkit actor to wrap
 	 * @param commandSender The original CommandSender
+	 * @param messenger Socialismus's messenger, which sends the sender's texts
 	 */
-	public PaperSocialismusCommandPlayer(@NotNull Player bukkitPlayer, @NotNull CommandSender commandSender) {
-		super(bukkitPlayer);
+	public PaperSocialismusCommandPlayer(@NotNull Player bukkitPlayer, @NotNull CommandSender commandSender, @NotNull Messenger<SocialismusSender, Component> messenger) {
+		super(bukkitPlayer, messenger);
 		this.commandSender = commandSender;
 	}
 }

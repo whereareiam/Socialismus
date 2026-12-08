@@ -10,6 +10,7 @@ import me.whereareiam.socialismus.platform.paper.actor.console.PaperSocialismusC
 import me.whereareiam.socialismus.platform.paper.actor.player.PaperSocialismusBrigadierPlayer;
 import me.whereareiam.socialismus.platform.paper.actor.player.PaperSocialismusPlayer;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
+import me.whereareiam.socialismus.service.text.TextService;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -19,12 +20,13 @@ import org.incendo.cloud.SenderMapper;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class CommandSourceStackMapper implements SenderMapper<CommandSourceStack, SocialismusSender> {
 	private final PlayerRegistry playerRegistry;
+	private final TextService texts;
 
 	@Override
 	public @NonNull SocialismusSender map(@NonNull CommandSourceStack source) {
 		// Handle console sender
 		if (source.getSender() instanceof ConsoleCommandSender consoleSender) {
-			return new PaperSocialismusBrigadierConsole(consoleSender, source);
+			return new PaperSocialismusBrigadierConsole(consoleSender, source, texts.messenger());
 		}
 
 		// Handle Brigadier's NullCommandSender
@@ -32,11 +34,11 @@ public class CommandSourceStackMapper implements SenderMapper<CommandSourceStack
 			// NullCommandSender is used for command blocks and other non-actor sources
 			// We treat it as console for compatibility
 			ConsoleCommandSender console = (ConsoleCommandSender) source.getSender();
-			return new PaperSocialismusBrigadierConsole(console, source);
+			return new PaperSocialismusBrigadierConsole(console, source, texts.messenger());
 		}
 
 		if (source.getSender() instanceof Player player) {
-			PaperSocialismusBrigadierPlayer mapped = new PaperSocialismusBrigadierPlayer(player, source);
+			PaperSocialismusBrigadierPlayer mapped = new PaperSocialismusBrigadierPlayer(player, source, texts.messenger());
 			playerRegistry.syncPlayerData(mapped);
 			return mapped;
 		}

@@ -78,6 +78,7 @@ class ChatSelectorTest {
 		when(sender.getUsername()).thenReturn("TestPlayer");
 		when(sender.getAudience()).thenReturn(audience);
 		when(sender.getUniqueId()).thenReturn(UUID.randomUUID());
+		texts.sending(sender);
 	}
 
 	@Test
@@ -163,7 +164,6 @@ class ChatSelectorTest {
 				containerService,
 				conditions,
 				new DefaultConditionTexts(texts),
-				texts,
 				new GeneratedChatMessages(),
 				() -> settings,
 				new ChatMessageProcessor()
@@ -224,7 +224,6 @@ class ChatSelectorTest {
 				containerService,
 				conditions,
 				new DefaultConditionTexts(texts),
-				texts,
 				new GeneratedChatMessages(),
 				() -> settings,
 				new ChatMessageProcessor()

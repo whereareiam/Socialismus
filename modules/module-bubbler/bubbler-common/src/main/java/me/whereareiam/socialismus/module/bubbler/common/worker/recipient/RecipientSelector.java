@@ -12,7 +12,6 @@ import me.whereareiam.socialismus.module.bubbler.api.model.config.BubblerSetting
 import me.whereareiam.socialismus.module.bubbler.api.text.BubblerMessages;
 import me.whereareiam.socialismus.module.bubbler.common.condition.BubbleConditions;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
-import me.whereareiam.socialismus.service.text.TextService;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -22,7 +21,6 @@ import java.util.stream.Collectors;
 public class RecipientSelector {
 	private final BubbleConditions conditions;
 	private final Provider<BubblerSettings> settings;
-	private final TextService texts;
 	private final BubblerMessages messages;
 
 	@Inject
@@ -30,12 +28,10 @@ public class RecipientSelector {
 			WorkerProcessor<BubbleMessage> workerProcessor,
 			BubbleConditions conditions,
 			Provider<BubblerSettings> settings,
-			TextService texts,
 			BubblerMessages messages
 	) {
 		this.conditions = conditions;
 		this.settings = settings;
-		this.texts = texts;
 		this.messages = messages;
 
 		workerProcessor.addWorker(new Worker<>(this::selectRecipients, 100, true, false));
@@ -61,7 +57,7 @@ public class RecipientSelector {
 
 		if (recipients.size() < minimumRecipients) bubbleMessage.setCancelled(true);
 		if (recipients.size() < minimumRecipients && settings.get().getNotifications().isNoNearbyPlayers()) {
-			texts.messenger().send(sender, messages.noNearbyPlayers());
+			sender.send(messages.noNearbyPlayers());
 			return bubbleMessage;
 		}
 
@@ -69,7 +65,7 @@ public class RecipientSelector {
 		Logger.debug("Recipients before: " + oldRecipients + ", after: " + bubbleMessage.getRecipients().size());
 
 		if (recipients.size() < minimumRecipients && settings.get().getNotifications().isNoPlayers())
-			texts.messenger().send(sender, messages.noPlayers());
+			sender.send(messages.noPlayers());
 
 		return bubbleMessage;
 	}

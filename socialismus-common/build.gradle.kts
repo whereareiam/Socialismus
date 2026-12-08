@@ -24,6 +24,7 @@ dependencies {
     testFixturesApi(libs.keystone.api)
     testFixturesApi(libs.semantica.api)
     testFixturesImplementation(libs.keystone.common)
+    testFixturesImplementation(libs.mockito.core)
     testFixturesImplementation(libs.keystone.platform.common)
     testFixturesImplementation(libs.semantica.format.adventure.v5)
     testFixturesImplementation(libs.semantica.common)

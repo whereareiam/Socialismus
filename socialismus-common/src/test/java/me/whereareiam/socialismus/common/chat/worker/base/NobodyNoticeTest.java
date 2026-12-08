@@ -24,9 +24,9 @@ import static org.mockito.Mockito.when;
 
 class NobodyNoticeTest {
 	private final TestTexts texts = TestTexts.of();
-	private final NobodyNotice notice = new NobodyNotice(new DefaultConditionTexts(texts), texts, new GeneratedChatMessages());
+	private final NobodyNotice notice = new NobodyNotice(new DefaultConditionTexts(texts), new GeneratedChatMessages());
 	private final RecordingAudience audience = new RecordingAudience();
-	private final SocialismusPlayer sender = mock(SocialismusPlayer.class);
+	private final SocialismusPlayer sender = texts.sending(mock(SocialismusPlayer.class));
 	private final Chat chat = Chat.builder().id("local").build();
 
 	NobodyNoticeTest() {

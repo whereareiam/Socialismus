@@ -28,8 +28,8 @@ class DefaultChatToggleServiceTest {
 	private final RecordingAudience audience = new RecordingAudience();
 	private final ChatContainerService chats = mock(ChatContainerService.class);
 	private final ChatToggles toggles = new ChatToggles(new DefaultStores(new SerializationServiceAdapter()));
-	private final DefaultChatToggleService service = new DefaultChatToggleService(() -> settings, TestTexts.of(), new GeneratedChatMessages(), chats, toggles);
-	private final SocialismusPlayer bob = mock(SocialismusPlayer.class);
+	private final DefaultChatToggleService service = new DefaultChatToggleService(() -> settings, new GeneratedChatMessages(), chats, toggles);
+	private final SocialismusPlayer bob = TestTexts.of().sending(mock(SocialismusPlayer.class));
 	private final UUID bobId = UUID.randomUUID();
 
 	@BeforeEach

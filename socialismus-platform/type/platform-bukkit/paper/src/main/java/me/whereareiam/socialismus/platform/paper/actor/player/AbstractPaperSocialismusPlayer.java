@@ -1,6 +1,8 @@
 package me.whereareiam.socialismus.platform.paper.actor.player;
 
 import lombok.Getter;
+import me.whereareiam.keystone.Messenger;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.platform.bukkit.common.AbstractBukkitPlayerBase;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
@@ -22,9 +24,10 @@ public abstract class AbstractPaperSocialismusPlayer extends AbstractBukkitPlaye
 	 * Creates a new AbstractPaperSocialismusPlayer wrapping a Bukkit actor.
 	 *
 	 * @param paperPlayer The Bukkit actor to wrap
+	 * @param messenger Socialismus's messenger, which sends the sender's texts
 	 */
-	protected AbstractPaperSocialismusPlayer(@NotNull Player paperPlayer) {
-		super(paperPlayer);
+	protected AbstractPaperSocialismusPlayer(@NotNull Player paperPlayer, @NotNull Messenger<SocialismusSender, Component> messenger) {
+		super(paperPlayer, messenger);
 	}
 
 	@Override

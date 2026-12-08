@@ -164,17 +164,17 @@ public interface PlaytimeTexts {
 }
 ```
 
-Add your texts while the module runs, and send them through Socialismus's messenger, which words each in its reader's language. Administrators change them in `modules/greeter/languages/<language>/greeter.yml`:
+Add your texts while the module runs, and send each to a player or the console with `send`, which words it in that reader's language. Administrators change them in `modules/greeter/languages/<language>/greeter.yml`:
 
 ```java
 TextService texts = parentInjector.getInstance(TextService.class);
 context.onClose(texts.add(context.descriptor().getId(), Greeter.class, context.dataFolder()));   // in enable
 
 GreeterMessages messages = new GeneratedGreeterMessages();
-texts.messenger().send(player, messages.welcomeBack(player.getUsername()));
+player.send(messages.welcomeBack(player.getUsername()));
 ```
 
-To tell a refused player why, pass a failed verdict to `ConditionTexts.denied(failed, "greeter", values)`: it takes the line's `denied` text, or the `greeter.denied.*` and then `conditions.denied.*` text of the reason, adds the line's `hint`, and returns a Keystone `Display` to send. `ConditionTexts.checked(place)` refuses a place whose texts have a syntax error or pull in a text no language has, naming the text's path.
+To tell a refused player why, pass a failed verdict to `ConditionTexts.denied(failed, "greeter", values)`: it takes the line's `denied` text, or the `greeter.denied.*` and then `conditions.denied.*` text of the reason, adds the line's `hint`, and returns a Keystone `Display` to send with `player.send(display)`. `ConditionTexts.checked(place)` refuses a place whose texts have a syntax error or pull in a text no language has, naming the text's path.
 
 ## Keeping data
 

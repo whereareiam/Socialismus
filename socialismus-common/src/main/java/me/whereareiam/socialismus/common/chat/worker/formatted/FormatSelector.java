@@ -11,7 +11,6 @@ import me.whereareiam.socialismus.model.chat.ChatSettings;
 import me.whereareiam.socialismus.model.chat.message.FormattedChatMessage;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
-import me.whereareiam.socialismus.service.text.TextService;
 
 import java.util.Optional;
 
@@ -19,7 +18,6 @@ import java.util.Optional;
 public class FormatSelector {
 	private final ChatConditions chatConditions;
 
-	private final TextService texts;
 	private final ChatMessages chatMessages;
 	private final Provider<ChatSettings> chatSettings;
 
@@ -27,12 +25,10 @@ public class FormatSelector {
 	public FormatSelector(
 			WorkerProcessor<FormattedChatMessage> workerProcessor,
 			ChatConditions chatConditions,
-			TextService texts,
 			ChatMessages chatMessages,
 			Provider<ChatSettings> chatSettings
 	) {
 		this.chatConditions = chatConditions;
-		this.texts = texts;
 		this.chatMessages = chatMessages;
 		this.chatSettings = chatSettings;
 
@@ -57,6 +53,6 @@ public class FormatSelector {
 	private void notifyAboutAbsentFormat(FormattedChatMessage msg) {
 		if (!chatSettings.get().getNotifications().isNoFormat()) return;
 
-		texts.messenger().send(msg.getSender(), chatMessages.noFormatMatch());
+		msg.getSender().send(chatMessages.noFormatMatch());
 	}
 }
