@@ -9,6 +9,7 @@ import me.whereareiam.socialismus.platform.paper.actor.console.PaperSocialismusC
 import me.whereareiam.socialismus.platform.paper.actor.player.PaperSocialismusCommandPlayer;
 import me.whereareiam.socialismus.platform.paper.actor.player.PaperSocialismusPlayer;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
+import me.whereareiam.socialismus.service.text.TextService;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
@@ -19,14 +20,15 @@ import org.incendo.cloud.SenderMapper;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class CommandSenderMapper implements SenderMapper<CommandSender, SocialismusSender> {
 	private final PlayerRegistry playerRegistry;
+	private final TextService texts;
 
 	@Override
 	public @NonNull SocialismusSender map(@NonNull CommandSender source) {
 		if (source instanceof ConsoleCommandSender consoleSender)
-			return new PaperSocialismusCommandConsole(consoleSender, source);
+			return new PaperSocialismusCommandConsole(consoleSender, source, texts.messenger());
 
 		if (source instanceof Player player) {
-			PaperSocialismusCommandPlayer mapped = new PaperSocialismusCommandPlayer(player, source);
+			PaperSocialismusCommandPlayer mapped = new PaperSocialismusCommandPlayer(player, source, texts.messenger());
 			playerRegistry.syncPlayerData(mapped);
 			return mapped;
 		}

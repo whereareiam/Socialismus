@@ -84,7 +84,8 @@ class TaggerTest {
 
 		conditions = new MentionatorConditions(conditions(), texts.conditionTexts(), () -> tags, List::of, () -> settings);
 		conditions.bind();
-		tagger = new Tagger(conditions, candidates, () -> settings, texts, new GeneratedMentionatorMessages(), renderer, texts.conditionTexts(), mock(WorkerProcessor.class));
+		List.of(alex, steve, bob).forEach(texts::sending);
+		tagger = new Tagger(conditions, candidates, () -> settings, new GeneratedMentionatorMessages(), renderer, texts.conditionTexts(), mock(WorkerProcessor.class));
 	}
 
 	@Test

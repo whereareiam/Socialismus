@@ -2,7 +2,10 @@ package me.whereareiam.socialismus.platform.velocity.actor.console;
 
 import com.velocitypowered.api.proxy.ConsoleCommandSource;
 import lombok.Getter;
+import me.whereareiam.keystone.Messenger;
+import me.whereareiam.socialismus.model.sender.AbstractSocialismusSender;
 import me.whereareiam.socialismus.model.sender.SocialismusConsole;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
@@ -13,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
  * Provides common functionality for wrapping Velocity ConsoleCommandSource.
  */
 @Getter
-public abstract class AbstractVelocitySocialismusConsole implements SocialismusConsole {
+public abstract class AbstractVelocitySocialismusConsole extends AbstractSocialismusSender implements SocialismusConsole {
 	/**
 	 * The underlying Velocity console command source
 	 */
@@ -24,8 +27,10 @@ public abstract class AbstractVelocitySocialismusConsole implements SocialismusC
 	 * Creates a new AbstractVelocitySocialismusConsole wrapping a console command source.
 	 *
 	 * @param consoleCommandSource The Velocity console command source
+	 * @param messenger Socialismus's messenger, which sends the sender's texts
 	 */
-	protected AbstractVelocitySocialismusConsole(@NotNull ConsoleCommandSource consoleCommandSource) {
+	protected AbstractVelocitySocialismusConsole(@NotNull ConsoleCommandSource consoleCommandSource, @NotNull Messenger<SocialismusSender, Component> messenger) {
+		super(messenger);
 		this.consoleCommandSource = consoleCommandSource;
 	}
 

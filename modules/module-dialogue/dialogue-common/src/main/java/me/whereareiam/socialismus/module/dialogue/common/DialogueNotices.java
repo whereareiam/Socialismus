@@ -11,7 +11,6 @@ import me.whereareiam.socialismus.module.dialogue.api.model.IgnoredPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.model.conversation.Conversation;
 import me.whereareiam.socialismus.module.dialogue.api.text.DialogueMessages;
 import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
-import me.whereareiam.socialismus.service.text.TextService;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,7 +23,6 @@ import java.util.List;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class DialogueNotices {
-	private final TextService texts;
 	private final DialogueMessages messages;
 
 	public void samePlayer(@NotNull SocialismusPlayer sender) {
@@ -40,7 +38,7 @@ public class DialogueNotices {
 	 */
 	public void notAllowed(@NotNull SocialismusPlayer sender, @NotNull String recipientName, @Nullable Display reason) {
 		if (reason != null) {
-			texts.messenger().send(sender, reason);
+			sender.send(reason);
 			return;
 		}
 
@@ -158,6 +156,6 @@ public class DialogueNotices {
 	}
 
 	private void send(SocialismusPlayer player, Message message) {
-		texts.messenger().send(player, message);
+		player.send(message);
 	}
 }

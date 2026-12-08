@@ -1,9 +1,15 @@
 package me.whereareiam.socialismus.platform.bukkit.common;
 
+import lombok.AccessLevel;
 import lombok.Getter;
+import me.whereareiam.keystone.Messenger;
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.semantica.Message;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.model.position.Position;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -25,6 +31,8 @@ import java.util.Optional;
  */
 @Getter
 public abstract class AbstractBukkitPlayerBase extends SocialismusPlayer {
+	@Getter(AccessLevel.NONE)
+	private final @NotNull Messenger<SocialismusSender, Component> messenger;
 	/**
 	 * The underlying Bukkit player instance.
 	 */
@@ -48,12 +56,14 @@ public abstract class AbstractBukkitPlayerBase extends SocialismusPlayer {
 	 * Creates a new AbstractBukkitPlayerBase wrapping a Bukkit player.
 	 *
 	 * @param bukkitPlayer The Bukkit player to wrap
+	 * @param messenger Socialismus's messenger, which sends the sender's texts
 	 */
-	protected AbstractBukkitPlayerBase(@NotNull Player bukkitPlayer) {
+	protected AbstractBukkitPlayerBase(@NotNull Player bukkitPlayer, @NotNull Messenger<SocialismusSender, Component> messenger) {
 		super(
 				bukkitPlayer.getUniqueId(),
 				bukkitPlayer.getName()
 		);
+		this.messenger = messenger;
 		this.bukkitPlayer = bukkitPlayer;
 		this.location = bukkitPlayer.getWorld().getName();
 	}
@@ -148,5 +158,15 @@ public abstract class AbstractBukkitPlayerBase extends SocialismusPlayer {
 		if (sound.contains(":")) return NamespacedKey.fromString(sound);
 		if (sound.matches("[A-Z_]+")) return NamespacedKey.minecraft(sound.toLowerCase().replace('_', '.'));
 		return NamespacedKey.minecraft(sound);
+	}
+
+	@Override
+	public void send(@NotNull Message message) {
+		messenger.send(this, message);
+	}
+
+	@Override
+	public void send(@NotNull Display display) {
+		messenger.send(this, display);
 	}
 }

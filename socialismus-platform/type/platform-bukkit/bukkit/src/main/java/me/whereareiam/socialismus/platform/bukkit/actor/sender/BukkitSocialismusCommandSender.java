@@ -1,6 +1,8 @@
 package me.whereareiam.socialismus.platform.bukkit.actor.sender;
 
 import lombok.Getter;
+import me.whereareiam.keystone.Messenger;
+import me.whereareiam.socialismus.model.sender.AbstractSocialismusSender;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.platform.bukkit.audience.SenderAudiences;
 import net.kyori.adventure.audience.Audience;
@@ -19,7 +21,7 @@ import java.util.UUID;
  * Permissions and messages go to the sender itself.
  */
 @Getter
-public class BukkitSocialismusCommandSender implements SocialismusSender {
+public class BukkitSocialismusCommandSender extends AbstractSocialismusSender {
 	/**
 	 * The original CommandSender used to create this actor
 	 */
@@ -37,8 +39,10 @@ public class BukkitSocialismusCommandSender implements SocialismusSender {
 	 *
 	 * @param commandSender The original CommandSender
 	 * @param audiences     The audiences that reach the sender
+	 * @param messenger Socialismus's messenger, which sends the sender's texts
 	 */
-	public BukkitSocialismusCommandSender(@NotNull CommandSender commandSender, @NotNull SenderAudiences audiences) {
+	public BukkitSocialismusCommandSender(@NotNull CommandSender commandSender, @NotNull SenderAudiences audiences, @NotNull Messenger<SocialismusSender, Component> messenger) {
+		super(messenger);
 		this.commandSender = commandSender;
 		this.audiences = audiences;
 	}

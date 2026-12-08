@@ -1,9 +1,14 @@
 package me.whereareiam.socialismus.platform.velocity.actor.player;
 
 import com.velocitypowered.api.proxy.Player;
+import lombok.AccessLevel;
 import lombok.Getter;
+import me.whereareiam.keystone.Messenger;
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.semantica.Message;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.model.position.Position;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
@@ -18,6 +23,8 @@ import java.util.Optional;
  */
 @Getter
 public abstract class AbstractVelocitySocialismusPlayer extends SocialismusPlayer {
+	@Getter(AccessLevel.NONE)
+	private final @NotNull Messenger<SocialismusSender, Component> messenger;
 	/**
 	 * The underlying Velocity player instance
 	 */
@@ -35,12 +42,14 @@ public abstract class AbstractVelocitySocialismusPlayer extends SocialismusPlaye
 	 * Creates a new AbstractVelocitySocialismusPlayer wrapping a Velocity player.
 	 *
 	 * @param velocityPlayer The Velocity player to wrap
+	 * @param messenger Socialismus's messenger, which sends the sender's texts
 	 */
-	protected AbstractVelocitySocialismusPlayer(@NotNull Player velocityPlayer) {
+	protected AbstractVelocitySocialismusPlayer(@NotNull Player velocityPlayer, @NotNull Messenger<SocialismusSender, Component> messenger) {
 		super(
 				velocityPlayer.getUniqueId(),
 				velocityPlayer.getUsername()
 		);
+		this.messenger = messenger;
 		this.velocityPlayer = velocityPlayer;
 		// Initialize server from the player's current server if available
 		this.server = velocityPlayer.getCurrentServer()
@@ -126,5 +135,14 @@ public abstract class AbstractVelocitySocialismusPlayer extends SocialismusPlaye
 	public void playSound(@NotNull String sound, float volume, float pitch) {
 		// No-op on proxy servers - sounds are backend-specific
 	}
-}
 
+	@Override
+	public void send(@NotNull Message message) {
+		messenger.send(this, message);
+	}
+
+	@Override
+	public void send(@NotNull Display display) {
+		messenger.send(this, display);
+	}
+}

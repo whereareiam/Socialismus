@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 @DisplayName("Reload command")
 class ReloadCommandTest {
 	private final RecordingAudience audience = new RecordingAudience();
-	private final SocialismusSender sender = mock(SocialismusSender.class);
+	private final SocialismusSender sender = TestTexts.of(CommandMessages.class).sending(mock(SocialismusSender.class));
 	private final List<String> reloaded = new ArrayList<>();
 	private final EventManager eventManager = mock(EventManager.class);
 
@@ -87,6 +87,6 @@ class ReloadCommandTest {
 
 	private ReloadCommand command(Reloadable... reloadables) {
 		Set<Reloadable> ordered = new LinkedHashSet<>(List.of(reloadables));
-		return new ReloadCommand(TestTexts.of(CommandMessages.class), new GeneratedCommandMessages(), () -> ordered, eventManager);
+		return new ReloadCommand(new GeneratedCommandMessages(), () -> ordered, eventManager);
 	}
 }

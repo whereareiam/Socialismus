@@ -1,6 +1,9 @@
 package me.whereareiam.socialismus.platform.paper.actor.console;
 
 import lombok.Getter;
+import me.whereareiam.keystone.Messenger;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.jetbrains.annotations.NotNull;
@@ -23,9 +26,10 @@ public class PaperSocialismusCommandConsole extends AbstractPaperSocialismusCons
 	 *
 	 * @param consoleSender The Bukkit console sender
 	 * @param commandSender The original CommandSender
+	 * @param messenger Socialismus's messenger, which sends the sender's texts
 	 */
-	public PaperSocialismusCommandConsole(@NotNull ConsoleCommandSender consoleSender, @NotNull CommandSender commandSender) {
-		super(consoleSender);
+	public PaperSocialismusCommandConsole(@NotNull ConsoleCommandSender consoleSender, @NotNull CommandSender commandSender, @NotNull Messenger<SocialismusSender, Component> messenger) {
+		super(consoleSender, messenger);
 		this.commandSender = commandSender;
 	}
 }

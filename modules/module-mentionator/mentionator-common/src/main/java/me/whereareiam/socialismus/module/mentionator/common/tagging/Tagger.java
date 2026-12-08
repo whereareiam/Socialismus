@@ -17,7 +17,6 @@ import me.whereareiam.socialismus.module.mentionator.common.condition.Catalog;
 import me.whereareiam.socialismus.module.mentionator.common.condition.MentionatorConditions;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
-import me.whereareiam.socialismus.service.text.TextService;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -45,7 +44,6 @@ public class Tagger {
 	private final MentionatorConditions conditions;
 	private final Candidates candidates;
 	private final Provider<MentionatorSettings> settings;
-	private final TextService textService;
 	private final MentionatorMessages messages;
 	private final TagRenderer tags;
 	private final ConditionTexts texts;
@@ -57,7 +55,6 @@ public class Tagger {
 			@NotNull MentionatorConditions conditions,
 			@NotNull Candidates candidates,
 			@NotNull Provider<MentionatorSettings> settings,
-			@NotNull TextService textService,
 			@NotNull MentionatorMessages messages,
 			@NotNull TagRenderer tags,
 			@NotNull ConditionTexts texts,
@@ -66,7 +63,6 @@ public class Tagger {
 		this.conditions = conditions;
 		this.candidates = candidates;
 		this.settings = settings;
-		this.textService = textService;
 		this.messages = messages;
 		this.tags = tags;
 		this.texts = texts;
@@ -207,11 +203,11 @@ public class Tagger {
 				if (!(verdict instanceof Verdict.Failed failed)) return;
 
 				texts.denied(failed, "mentionator", Map.of("tag", tag.getId()))
-						.ifPresent(reason -> textService.messenger().send(sender, reason));
+						.ifPresent(reason -> sender.send(reason));
 			});
 			if (!overLimit) return;
 
-			textService.messenger().send(sender, messages.limits().perMessage(limit));
+			sender.send(messages.limits().perMessage(limit));
 		}
 	}
 }

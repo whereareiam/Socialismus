@@ -11,7 +11,6 @@ import me.whereareiam.socialismus.model.chat.InternalChat;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.service.chat.ChatToggleService;
 import me.whereareiam.socialismus.service.container.ChatContainerService;
-import me.whereareiam.socialismus.service.text.TextService;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -20,7 +19,6 @@ import java.util.Optional;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class DefaultChatToggleService implements ChatToggleService {
 	private final Provider<ChatSettings> settings;
-	private final TextService texts;
 	private final ChatMessages messages;
 	private final ChatContainerService chats;
 	private final ChatToggles toggles;
@@ -49,6 +47,6 @@ public class DefaultChatToggleService implements ChatToggleService {
 	}
 
 	private void tell(SocialismusPlayer player, Message notice) {
-		texts.messenger().send(player, notice);
+		player.send(notice);
 	}
 }

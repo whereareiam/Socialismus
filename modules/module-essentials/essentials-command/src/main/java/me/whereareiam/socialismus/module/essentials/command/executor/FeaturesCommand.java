@@ -36,6 +36,6 @@ public class FeaturesCommand {
 			lines.add(Value.nested(texts.feature(feature)));
 		}
 
-		this.texts.messenger().send(player, texts.list(lines.isEmpty() ? Value.nested(texts.none()) : Value.joined(lines)));
+		player.send(texts.list(lines.isEmpty() ? Value.nested(texts.none()) : Value.joined(lines)));
 	}
 }
