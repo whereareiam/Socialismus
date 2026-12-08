@@ -31,17 +31,18 @@ same everywhere, such as a chat rule, runs only at the newest versions:
 | --- | --- | --- |
 | 1.16.5 | 11 | the oldest version the BUKKIT jar names; Bubbler draws armor stands |
 | 1.19.4 | 17 | signed chat, text displays |
-| 1.20.6 | 21 | Java 21, item components; the oldest version the PAPER jar and the bundle run on |
+| 1.20.6 | 21 | Java 21, item components |
 | 1.21.1 | 21 | before the packet changes of 1.21.2 |
-| 1.21.11 | 21 | after the text components of 1.21.5 and Paper's hard fork |
+| 1.21.11 | 21 | after the text components of 1.21.5 and Paper's hard fork; the oldest version the PAPER jar and the bundle are tested on |
 | 26.1.2 | 25 | Java 25, the oldest version Velocity 4.0.0 speaks |
 | 26.3 | 25 | the newest; every suite runs here on every pull request |
 
 Velocity 4.0.0, the oldest Velocity the VELOCITY jar runs on, runs the `compatibility` journeys in
 front of 26.1.2 servers, the newest it speaks. Paper below
-1.20.6 installs the BUKKIT jar, as admins of those servers do, and `@MinecraftVersions` skips a journey
+1.21.10, whose Adventure is older than the 4.25 Semantica's format needs, installs the BUKKIT jar, as admins
+of those servers do, and `@MinecraftVersions` skips a journey
 at the versions it does not apply to, such as text display bubbles before 1.19.4. Anvil's players
-speak no 1.20.4, 1.21.4 or 1.21.5, and Anvil starts no Folia yet.
+speak no 1.20.4, 1.21.4, 1.21.5 or 1.21.10, so the PAPER jar's oldest version, 1.21.10, is tested at 1.21.11, and Anvil starts no Folia yet.
 
 ## What Anvil can observe
 
@@ -119,11 +120,11 @@ One Paper server unless stated otherwise.
 - [x] The BUKKIT jar starts on the latest Spigot and a player chats **first**
 - [x] The VELOCITY jar starts on Velocity alone and a player chats **first**
 - [x] The BUNDLE jar starts on Paper and on Velocity **first**
-- [x] The BUKKIT jar starts on Paper below 1.20.6 and a player chats, at every version of the matrix
+- [x] The BUKKIT jar starts on Paper below 1.21.10 and a player chats, at every version of the matrix
 - [x] The BUKKIT jar and the PAPER jar start at the versions of the matrix they name
-- [x] The BUKKIT jar replies to a command on Spigot and on Paper below 1.20.6, at every version of the matrix
-- [ ] The BUKKIT jar on Paper 1.20.6 or newer recommends the PAPER jar
-- [ ] The PAPER jar refuses to start on Paper below 1.20.6 with a reason
+- [x] The BUKKIT jar replies to a command on Spigot and on Paper below 1.21.10, at every version of the matrix
+- [ ] The BUKKIT jar on Paper 1.21.10 or newer recommends the PAPER jar
+- [ ] The PAPER jar refuses to start on Paper below 1.21.10 with a reason
 
 ## network
 

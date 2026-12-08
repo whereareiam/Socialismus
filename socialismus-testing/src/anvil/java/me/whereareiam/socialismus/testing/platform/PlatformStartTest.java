@@ -5,6 +5,7 @@ import me.whereareiam.socialismus.testing.environment.MinecraftVersions;
 import me.whereareiam.socialismus.testing.environment.Network;
 import me.whereareiam.socialismus.testing.environment.ServerFiles;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
+import me.whereareiam.socialismus.testing.environment.Versions;
 import me.whereareiam.socialismus.testing.journey.Console;
 import me.whereareiam.socialismus.testing.journey.Player;
 import org.junit.jupiter.api.Tag;
@@ -23,15 +24,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("compatibility")
 class PlatformStartTest {
 	@Test
-	@MinecraftVersions(since = "1.20.6")
+	@MinecraftVersions(since = Versions.PAPER_JAR)
 	@Socialismus(network = Network.PAPER, configure = GlobalChat.class)
 	void paperJarRunsOnPaper(ScenarioContext anvil) {
 		startsAndChats(anvil, "Platform: PAPER [PAPER]");
 	}
 
-	// Below 1.20.6 a Paper network installs the BUKKIT jar, as the PAPER jar needs the Paper API of 1.20.6.
 	@Test
-	@MinecraftVersions(before = "1.20.6")
+	@MinecraftVersions(before = Versions.PAPER_JAR)
 	@Socialismus(network = Network.PAPER, configure = GlobalChat.class)
 	void bukkitJarRunsOnPaper(ScenarioContext anvil) {
 		startsAndChats(anvil, "Platform: PAPER [BUKKIT]");
@@ -52,7 +52,7 @@ class PlatformStartTest {
 	}
 
 	@Test
-	@MinecraftVersions(since = "1.20.6")
+	@MinecraftVersions(since = Versions.PAPER_JAR)
 	@Socialismus(network = Network.PAPER, bundle = true, configure = GlobalChat.class)
 	void bundleRunsOnPaper(ScenarioContext anvil) {
 		startsAndChats(anvil, "Platform: PAPER [PAPER]");

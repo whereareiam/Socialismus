@@ -20,18 +20,18 @@ public class BukkitIntegrityChecker {
 	}
 
 	private static boolean checkPaperIntegrity(Logger logger, Version currentVersion) {
-		if (Version.isLowerThan(currentVersion, Version.V_1_20_6)) {
-			logger.severe("You can't use PAPER version of the plugin, because it is made for versions greater than or equal to 1.20.6" +
+		if (Version.isLowerThan(currentVersion, Version.V_1_21_10)) {
+			logger.severe("You can't use PAPER version of the plugin, because it is made for versions greater than or equal to 1.21.10" +
 					" and your version is " + currentVersion + "; use the BUKKIT version instead");
 
 			return true; // Problem - version too low
 		}
 
-		return false; // No problem - version is 1.20.6 or higher
+		return false; // No problem - version is 1.21.10 or higher
 	}
 
 	private static boolean checkBukkitIntegrity(Logger logger, Version currentVersion) {
-		if (currentVersion.isAtLeast(Version.V_1_20_6)
+		if (currentVersion.isAtLeast(Version.V_1_21_10)
 				&& (PlatformType.getType() == PlatformType.FOLIA || PlatformType.getType() == PlatformType.PAPER)) {
 			logger.warning("It seems that you are using a version of the plugin that is not recommended for this platform. " +
 					"Please consider using the PAPER version of the plugin, it will be more stable and performant.");
