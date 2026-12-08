@@ -7,6 +7,7 @@ import lombok.ToString;
 import me.whereareiam.conditia.model.Requirements;
 import me.whereareiam.configura.annotation.merge.Merge;
 import me.whereareiam.configura.type.merge.WhenPresent;
+import me.whereareiam.semantica.Content;
 
 /**
  * Represents the formatting configuration for a chat message.
@@ -19,10 +20,11 @@ import me.whereareiam.configura.type.merge.WhenPresent;
 @AllArgsConstructor
 public class ChatFormat {
 	/**
-	 * The format string used for message formatting.
-	 * Can include placeholders and formatting codes.
+	 * The line a message is shown as, rendered for each reader in their language and about the writer, such as
+	 * {@code "<gray>%luckperms_prefix%{player}</gray>: {message}"}; it may pull in translated texts as
+	 * {@code {@chat.global-tag}}.
 	 */
-	private String format;
+	private Content format;
 
 	/**
 	 * What the sender must meet for this format, checked with the parts sender and message. The last format of a chat

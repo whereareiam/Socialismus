@@ -10,9 +10,9 @@ Install the Mentionator jar in `plugins/Socialismus/modules/` (`plugins/socialis
 ```text
 modules/mentionator/
   settings.yml          limits
-  messages.yml          what /socialismus mentions says
   commands.yml          /socialismus mentions
-  phrases.yml           what a sender a tag refuses is told
+  languages/en/
+    mentionator.yml     the texts you change: what /socialismus mentions says, and what a sender a tag refuses is told
   tags/
     players.yml         player, nickname (off; needs Essentials)
     groups.yml          everyone, here, server, nearby
@@ -98,12 +98,12 @@ A cooldown on a tag is the `cooldown` condition in its `requires`. It counts a u
 ```yaml
 requires:
   - permission: "socialismus.mentionator.tag.everyone"
-    denied: "<ref:everyone-denied>"
+    denied: "{@mentionator.everyone-denied}"
   - cooldown: 5m
-    denied: "<ref:everyone-cooldown>"
+    denied: "{@mentionator.everyone-cooldown}"
 ```
 
-A refused sender is told the line's `denied` text, or else the phrase of the reason under `mentionator.denied` in `phrases.yml`, such as `mentionator.denied.cooldown.waiting`; `{tag}` names the tag.
+A refused sender is told the line's `denied` text, or else the [text](../../../configuration/texts/index.mdx) of the reason under `mentionator.denied`, such as `mentionator.denied.cooldown.waiting`; `{tag}` names the tag.
 
 ## Notifications
 

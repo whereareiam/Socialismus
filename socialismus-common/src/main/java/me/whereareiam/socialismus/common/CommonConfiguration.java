@@ -10,15 +10,14 @@ import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.feature.polymorphic.PolymorphicFeature;
 import me.whereareiam.configura.feature.postprocess.PostProcessFeature;
 import me.whereareiam.configura.type.Format;
-import me.whereareiam.keystone.serializer.SerializerEngine;
+import me.whereareiam.keystone.common.configura.KeystoneModule;
 import me.whereareiam.socialismus.Reloadable;
-import me.whereareiam.socialismus.Serializer;
 import me.whereareiam.socialismus.common.chat.ChatCoordinator;
 import me.whereareiam.socialismus.common.chat.ChatHistoryController;
 import me.whereareiam.socialismus.common.chat.ChatLifecycle;
 import me.whereareiam.socialismus.common.chat.DefaultChatOwnershipService;
-import me.whereareiam.socialismus.common.chat.condition.ConditionLifecycle;
 import me.whereareiam.socialismus.common.chat.condition.ChatSettingsConditions;
+import me.whereareiam.socialismus.common.chat.condition.ConditionLifecycle;
 import me.whereareiam.socialismus.common.chat.condition.DefaultChatConditions;
 import me.whereareiam.socialismus.common.chat.processor.ChatMessageProcessor;
 import me.whereareiam.socialismus.common.chat.processor.FormattedChatMessageProcessor;
@@ -31,11 +30,9 @@ import me.whereareiam.socialismus.common.config.SerializationServiceAdapter;
 import me.whereareiam.socialismus.common.config.SocialismusConfiguraModule;
 import me.whereareiam.socialismus.common.config.migration.SocialismusConfigMigrations;
 import me.whereareiam.socialismus.common.config.provider.CommandsProvider;
-import me.whereareiam.socialismus.common.config.provider.MessagesProvider;
 import me.whereareiam.socialismus.common.config.provider.SettingsProvider;
 import me.whereareiam.socialismus.common.config.provider.StylesProvider;
 import me.whereareiam.socialismus.common.config.provider.UpdaterProvider;
-import me.whereareiam.socialismus.common.config.provider.chat.ChatMessagesProvider;
 import me.whereareiam.socialismus.common.config.provider.chat.ChatSettingsProvider;
 import me.whereareiam.socialismus.common.config.provider.chat.ChatsProvider;
 import me.whereareiam.socialismus.common.config.resolver.FileSystemConfigurationTypeResolver;
@@ -45,10 +42,16 @@ import me.whereareiam.socialismus.common.event.EventController;
 import me.whereareiam.socialismus.common.integration.IntegrationLifecycle;
 import me.whereareiam.socialismus.common.logging.LoggingLifecycle;
 import me.whereareiam.socialismus.common.player.DefaultPlayerRegistry;
-import me.whereareiam.socialismus.common.store.DefaultStores;
 import me.whereareiam.socialismus.common.provider.*;
+import me.whereareiam.socialismus.common.store.DefaultStores;
 import me.whereareiam.socialismus.common.style.DefaultStyles;
 import me.whereareiam.socialismus.common.style.StyleLifecycle;
+import me.whereareiam.socialismus.common.text.ChatMessages;
+import me.whereareiam.socialismus.common.text.DefaultTextService;
+import me.whereareiam.socialismus.common.text.GeneratedChatMessages;
+import me.whereareiam.socialismus.common.text.GeneratedSocialismusMessages;
+import me.whereareiam.socialismus.common.text.PartConditions;
+import me.whereareiam.socialismus.common.text.SocialismusMessages;
 import me.whereareiam.socialismus.common.updater.UpdateScheduler;
 import me.whereareiam.socialismus.common.updater.provider.GitHubProvider;
 import me.whereareiam.socialismus.common.updater.provider.ModrinthProvider;
@@ -58,24 +61,21 @@ import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.integration.Integration;
 import me.whereareiam.socialismus.lifecycle.RuntimeLifecycle;
 import me.whereareiam.socialismus.model.chat.Chat;
-import me.whereareiam.socialismus.model.chat.ChatMessages;
 import me.whereareiam.socialismus.model.chat.ChatSettings;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.model.chat.message.FormattedChatMessage;
 import me.whereareiam.socialismus.model.config.Commands;
 import me.whereareiam.socialismus.model.config.Settings;
 import me.whereareiam.socialismus.model.config.Updater;
-import me.whereareiam.socialismus.model.config.message.Messages;
 import me.whereareiam.socialismus.model.style.StylesConfig;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.SerializationService;
-import me.whereareiam.socialismus.store.Stores;
 import me.whereareiam.socialismus.service.UpdateProvider;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
-import me.whereareiam.socialismus.service.chat.ChatHistoryConditions;
 import me.whereareiam.socialismus.service.chat.ChatCoordinationService;
+import me.whereareiam.socialismus.service.chat.ChatHistoryConditions;
 import me.whereareiam.socialismus.service.chat.ChatHistoryService;
 import me.whereareiam.socialismus.service.chat.ChatOwnershipService;
 import me.whereareiam.socialismus.service.chat.ChatToggleConditions;
@@ -86,6 +86,8 @@ import me.whereareiam.socialismus.service.chat.render.ChatRenderService;
 import me.whereareiam.socialismus.service.container.ChatContainerService;
 import me.whereareiam.socialismus.service.container.ChatHistoryContainerService;
 import me.whereareiam.socialismus.service.style.Styles;
+import me.whereareiam.socialismus.service.text.TextService;
+import me.whereareiam.socialismus.store.Stores;
 import me.whereareiam.socialismus.type.ConfigurationType;
 import me.whereareiam.socialismus.type.module.ProviderType;
 import me.whereareiam.socialismus.util.EventUtil;
@@ -133,9 +135,6 @@ public class CommonConfiguration extends AbstractModule {
 		bind(UpdaterProvider.class);
 		bind(Updater.class).toProvider(UpdaterProvider.class);
 
-		bind(MessagesProvider.class);
-		bind(Messages.class).toProvider(MessagesProvider.class);
-
 		bind(CommandsProvider.class).asEagerSingleton();
 		bind(Commands.class).toProvider(CommandsProvider.class);
 
@@ -148,16 +147,15 @@ public class CommonConfiguration extends AbstractModule {
 		bind(ChatSettingsProvider.class).asEagerSingleton();
 		bind(ChatSettings.class).toProvider(ChatSettingsProvider.class);
 
-		bind(ChatMessagesProvider.class).asEagerSingleton();
-		bind(ChatMessages.class).toProvider(ChatMessagesProvider.class);
-
 		bind(StylesProvider.class).asEagerSingleton();
 		bind(StylesConfig.class).toProvider(StylesProvider.class);
 
 		bind(ChatToggleService.class).to(DefaultChatToggleService.class);
 
 		// Services
-		bind(SerializerEngine.class).toProvider(SerializerEngineProvider.class);
+		bind(TextService.class).to(DefaultTextService.class);
+		bind(SocialismusMessages.class).toInstance(new GeneratedSocialismusMessages());
+		bind(ChatMessages.class).toInstance(new GeneratedChatMessages());
 		bind(SerializationService.class).to(SerializationServiceAdapter.class);
 		bind(Stores.class).to(DefaultStores.class);
 		bind(EventManager.class).to(EventController.class);
@@ -216,11 +214,6 @@ public class CommonConfiguration extends AbstractModule {
 	}
 
 	@Inject
-	void initializeSerializationHelper(Provider<SerializerEngine> serializerProvider) {
-		Serializer.initialize(serializerProvider);
-	}
-
-	@Inject
 	void initializeEventUtil(EventManager eventManager) {
 		EventUtil.initialize(eventManager);
 	}
@@ -260,13 +253,14 @@ public class CommonConfiguration extends AbstractModule {
 
 	@Provides
 	@Singleton
-	Configura provideConfigura(@Named("dataPath") Path dataPath) {
+	Configura provideConfigura(@Named("dataPath") Path dataPath, PartConditions parts) {
 		ConfigurationType type = new FileSystemConfigurationTypeResolver(dataPath).getConfigurationType();
 		Format format = type == ConfigurationType.JSON ? Format.JSON : Format.YAML;
 
 		return Config.builder()
 				.format(format)
 				.module(new SocialismusConfiguraModule())
+				.module(new KeystoneModule(parts))
 				.feature(PostProcessFeature.defaults())
 				.feature(PolymorphicFeature.defaults())
 				.feature(new ConditiaFeature())

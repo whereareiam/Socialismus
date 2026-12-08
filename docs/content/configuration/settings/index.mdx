@@ -3,7 +3,7 @@ title: Settings
 description: Field-by-field explanation of Socialismus' core settings document.
 ---
 
-`settings` holds the log level, how messages are serialized, what Socialismus changes about the server's own behaviour, and how it listens to events.
+`settings` holds the log level, the language of its texts, what Socialismus changes about the server's own behaviour, and how it listens to events.
 The updater, commands and chats have [documents of their own](../index.mdx#where-each-setting-lives); what a network shares is SocialismusNetwork's.
 
 ## Level
@@ -34,45 +34,38 @@ level: 3
 
 Use `2` for normal operation and `3` when you are actively debugging chat routing, listeners, or the network.
 
-## serialization
+## language
 
-`serialization` controls how Socialismus turns configured message strings into components.
+`language` decides which language players read Socialismus's [texts](../texts/index.mdx) in.
 
-### type
+### fallback
 
-- Takes: `"MINIMESSAGE"`, `"GSON"`, `"LEGACY_AMPERSAND"`, `"LEGACY_SECTION"`, or `"PLAIN"`
-- Current default: `"MINIMESSAGE"`
-- Affects: the default serializer adapter used by Socialismus message rendering
+- Takes: a language tag, such as `"en"` or `"de"`
+- Current default: `"en"`
+- Affects: the language of the console, and of every text a player's language has no file for
 
-`MINIMESSAGE` is the normal choice for modern Socialismus configuration.
-Use a legacy adapter only when you intentionally want older color-code conventions to be your primary format.
+### players
 
-### enableLegacyColors
+- Takes: `"CLIENT"` or `"FALLBACK"`
+- Current default: `"CLIENT"`
+- Affects: whether a player reads the language their game is set to, then the fallback, or the fallback alone
 
-<Badge type="warning">Warning</Badge>
-
-- Takes: `true` or `false`
-- Current default: `false`
-- Affects: whether legacy `&` and `§` color codes are converted during serialization
-
-This is useful when you want to keep `MINIMESSAGE` as the main format but still accept legacy color codes in input or migrated config content.
-It also lets players use codes such as `&c` and `&l` in what they write, as the tags they stand for and only where their [style](../styles/index.mdx) allows those tags.
-It is marked as a warning because this translation adds extra work during message serialization, so each serialized message becomes slightly more expensive.
+Use `FALLBACK` on a server that speaks one language whatever its players' games are set to.
 
 <Tabs items={["YAML", "JSON"]}>
   <Tab value="YAML">
 ```yaml
-serialization:
-  type: "MINIMESSAGE"
-  enableLegacyColors: true
+language:
+  fallback: "en"
+  players: "CLIENT"
 ```
   </Tab>
   <Tab value="JSON">
 ```json
 {
-  "serialization": {
-    "type": "MINIMESSAGE",
-    "enableLegacyColors": true
+  "language": {
+    "fallback": "en",
+    "players": "CLIENT"
   }
 }
 ```

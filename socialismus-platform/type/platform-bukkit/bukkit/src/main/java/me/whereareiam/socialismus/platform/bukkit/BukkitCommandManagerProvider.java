@@ -3,9 +3,9 @@ package me.whereareiam.socialismus.platform.bukkit;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import me.whereareiam.keystone.Actor;
 import me.whereareiam.socialismus.command.CommandManagerProvider;
 import me.whereareiam.socialismus.model.config.Commands;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.platform.bukkit.mapper.CommandSenderMapper;
 import org.bukkit.plugin.Plugin;
 import org.incendo.cloud.CommandManager;
@@ -32,8 +32,8 @@ public class BukkitCommandManagerProvider extends CommandManagerProvider {
 	}
 
 	@Override
-	protected CommandManager<Actor> createLegacyCommandManager() {
-		LegacyPaperCommandManager<Actor> commandManager = new LegacyPaperCommandManager<>(
+	protected CommandManager<SocialismusSender> createLegacyCommandManager() {
+		LegacyPaperCommandManager<SocialismusSender> commandManager = new LegacyPaperCommandManager<>(
 				plugin,
 				ExecutionCoordinator.asyncCoordinator(),
 				commandSenderMapper
@@ -46,12 +46,12 @@ public class BukkitCommandManagerProvider extends CommandManagerProvider {
 	}
 
 	@Override
-	protected CommandManager<Actor> createPaperCommandManager() {
+	protected CommandManager<SocialismusSender> createPaperCommandManager() {
 		return createLegacyCommandManager();
 	}
 
 	@Override
-	protected CommandManager<Actor> createVelocityCommandManager() {
+	protected CommandManager<SocialismusSender> createVelocityCommandManager() {
 		throw new UnsupportedOperationException("VelocityCommandManager is not supported on Bukkit");
 	}
 }

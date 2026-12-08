@@ -1,15 +1,16 @@
 package me.whereareiam.socialismus.platform.bukkit.actor.sender;
 
 import lombok.Getter;
-import me.whereareiam.keystone.Actor;
-import net.kyori.adventure.audience.Audience;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.platform.bukkit.audience.SenderAudiences;
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -18,7 +19,7 @@ import java.util.UUID;
  * Permissions and messages go to the sender itself.
  */
 @Getter
-public class BukkitSocialismusCommandSender implements Actor {
+public class BukkitSocialismusCommandSender implements SocialismusSender {
 	/**
 	 * The original CommandSender used to create this actor
 	 */
@@ -68,10 +69,13 @@ public class BukkitSocialismusCommandSender implements Actor {
 		return commandSender.hasPermission(permission);
 	}
 
+	/**
+	 * A sender other than a player or the console, such as a command block, has no client.
+	 */
 	@Override
 	@NotNull
-	public Locale getLocale() {
-		return Locale.ENGLISH;
+	public Optional<Locale> getLanguage() {
+		return Optional.empty();
 	}
 
 	@Override

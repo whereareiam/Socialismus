@@ -93,7 +93,9 @@ class SocialismusConfigMigrationsTest {
 		assertEquals("global", chatSettings.path("fallback").path("chat").asText());
 		assertFalse(chatSettings.has("synchronization"));
 		assertTrue(read("chat/sync.yml").path("clearHistory").asBoolean());
-		assertEquals("none", read("chat/messages.yml").path("noChatMatch").asText());
+		// Its texts now live in the language files, so it stays behind.
+		assertTrue(Files.exists(dataPath.resolve("chats/messages.yml")));
+		assertFalse(Files.exists(dataPath.resolve("chat/messages.yml")));
 		assertTrue(Files.exists(dataPath.resolve("chat/list/chats-default.yml")));
 		assertTrue(Files.exists(dataPath.resolve("chat/list/staff.yml")));
 
@@ -105,17 +107,15 @@ class SocialismusConfigMigrationsTest {
 	@Test
 	void removesTheVersionsEarlierBuildsWroteAndKeepsItInTheSettings() throws IOException {
 		write("settings.yml", "_version: 1\nlevel: 2\n");
-		write("messages.yml", "_version: 1\nprefix: \"<gray>\"\n");
 		write("commands.yml", "_version: 1\nmain: socialismus\n");
 		write("chats/settings.yml", "_version: 1\nselection: first\n");
-		write("chats/messages.yml", "_version: 1\nnoChat: none\n");
 		write("chats/chats-default.yml", "_version: 1\nchats: []\n");
 
 		migrate();
 
 		assertEquals(LATEST, read("settings.yml").path("_version").asInt());
 		assertEquals(2, read("settings.yml").path("level").asInt());
-		for (String document : List.of("messages.yml", "commands.yml", "chat/settings.yml", "chat/messages.yml", "chat/list/chats-default.yml"))
+		for (String document : List.of("commands.yml", "chat/settings.yml", "chat/list/chats-default.yml"))
 			assertFalse(read(document).has("_version"), document + " still has _version");
 		assertEquals("socialismus", read("commands.yml").path("main").asText());
 		assertTrue(read("chat/list/chats-default.yml").path("chats").isArray());
@@ -124,13 +124,13 @@ class SocialismusConfigMigrationsTest {
 	@Test
 	void runsEveryMigrationOnSettingsWithoutAVersion() throws IOException {
 		write("settings.yml", "level: 2\n");
-		write("messages.yml", "_version: 1\nprefix: \"<gray>\"\n");
+		write("commands.yml", "_version: 1\nmain: socialismus\n");
 
 		MigrationReport report = migrate();
 
 		assertFalse(report.isEmpty());
 		assertEquals(LATEST, read("settings.yml").path("_version").asInt());
-		assertFalse(read("messages.yml").has("_version"));
+		assertFalse(read("commands.yml").has("_version"));
 	}
 
 	@Test

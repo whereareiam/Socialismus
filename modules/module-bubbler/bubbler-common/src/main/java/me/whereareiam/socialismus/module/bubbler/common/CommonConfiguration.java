@@ -10,11 +10,11 @@ import me.whereareiam.socialismus.module.bubbler.api.BubbleCoordinationService;
 import me.whereareiam.socialismus.module.bubbler.api.model.bubble.Bubble;
 import me.whereareiam.socialismus.module.bubbler.api.model.bubble.BubbleMessage;
 import me.whereareiam.socialismus.module.bubbler.api.model.config.BubblerCommands;
-import me.whereareiam.socialismus.module.bubbler.api.model.config.BubblerMessages;
 import me.whereareiam.socialismus.module.bubbler.api.model.config.BubblerSettings;
+import me.whereareiam.socialismus.module.bubbler.api.text.BubblerMessages;
+import me.whereareiam.socialismus.module.bubbler.api.text.GeneratedBubblerMessages;
 import me.whereareiam.socialismus.module.bubbler.common.condition.BubbleConditions;
 import me.whereareiam.socialismus.module.bubbler.common.config.provider.BubblerCommandsProvider;
-import me.whereareiam.socialismus.module.bubbler.common.config.provider.BubblerMessagesProvider;
 import me.whereareiam.socialismus.module.bubbler.common.config.provider.BubblerSettingsProvider;
 import me.whereareiam.socialismus.module.bubbler.common.config.provider.BubblesProvider;
 import me.whereareiam.socialismus.module.bubbler.common.processor.BubbleMessageProcessor;
@@ -43,8 +43,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(BubblerSettingsProvider.class).asEagerSingleton();
 		bind(BubblerSettings.class).toProvider(BubblerSettingsProvider.class);
 
-		bind(BubblerMessagesProvider.class).asEagerSingleton();
-		bind(BubblerMessages.class).toProvider(BubblerMessagesProvider.class);
+		bind(BubblerMessages.class).toInstance(new GeneratedBubblerMessages());
 
 		bind(BubblerCommandsProvider.class).asEagerSingleton();
 		bind(BubblerCommands.class).toProvider(BubblerCommandsProvider.class);

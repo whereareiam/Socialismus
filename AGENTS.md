@@ -34,11 +34,12 @@ A module's build file holds its role, dependencies and metadata; shared behaviou
 | `module-api` | a published API: `module-java` plus Maven publishing |
 | `packaging-shaded-jar` | a jar that bundles its dependencies, with the relocations of `packaging-relocations` |
 | `packaging-platform-jar` | a plugin jar; `platform { name.set("PAPER") }` names its classifier and `Plugin-Type` and it fills `plugin.yml` and `paper-plugin.yml` |
+| `packaging-launched-jar` | the BUKKIT jar, on top of `packaging-platform-jar`: Attache's launcher starts `launchedJar { entry }` from Socialismus's classes nested as built; `shadowJar` is the nested jar, `pluginJar` the jar a server loads, with `plugin.yml` naming the launcher (`${launcher}`), the launcher and Attache, and the nested jar at `META-INF/attache/plugin.jar` |
 | `packaging-bundle-jar` | the bundle jar: every platform whose `platform` block keeps `bundled`, with the descriptors it lists in `descriptors` |
 | `packaging-module-jar` | the jar of a Socialismus module; `socialismusModule { name.set("Chirper") }` names the jar and fills `module.yml` |
-| `packaging-downgraded-jar` | a shaded jar rewritten for an older Java with JvmDowngrader, `downgrade { java.set(11) }`; the BUKKIT jar and every module jar, so they run on Minecraft 1.16.5 |
+| `packaging-downgraded-jar` | a jar for servers on an older Java, `downgrade { java.set(11) }`: a launched jar's `pluginJar` is rewritten with JvmDowngrader and carries `attache-downgrade`, so its launcher downgrades the nested classes together with their libraries only where the server's Java is older; any other shaded jar, such as a module's, is rewritten itself. The BUKKIT jar and every module jar |
 
-The modules compile with Java 21 whichever Java runs Gradle; `platform-bukkit-paper` and `platform-proxy-velocity` use a Java 25 toolchain, because the Paper API of 26.x and the Velocity API of 4.x are built for Java 25.
+The modules compile with Java 21 whichever Java runs Gradle; `platform-bukkit-paper` and `platform-proxy-velocity` use a Java 25 toolchain, because the Paper API of 26.x and the Velocity API of 4.x are built for Java 25. `platform-bukkit-paper` still compiles for Java 21 (`options.release`), which Paper 1.20.6 runs on, so nothing in the PAPER and bundle jars is downgraded.
 
 ### Module Families
 

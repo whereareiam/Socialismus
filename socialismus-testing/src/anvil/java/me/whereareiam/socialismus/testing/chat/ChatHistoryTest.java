@@ -44,7 +44,7 @@ class ChatHistoryTest {
 		public void accept(ServerFiles files) {
 			files.chats(chat("global", 0, "", "{clear}[G] {playerName}: {message}"));
 			files.put(CHAT_SETTINGS, Map.of("history", Map.of("requires", world("world"))));
-			files.put(CHAT_MESSAGES, Map.of("clearFormat", Map.of("format", CLEAR + " ")));
+			files.texts(CHAT_TEXTS, Map.of("clear-button", CLEAR + " "));
 		}
 	}
 }

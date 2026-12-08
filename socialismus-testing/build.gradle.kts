@@ -24,6 +24,8 @@ dependencies {
     anvilImplementation(libs.conditia.adapter.configura)
     anvilImplementation(libs.conditia.api)
     anvilImplementation(libs.configura)
+    // Writes the texts of Socialismus's models, such as a chat's format, as Socialismus reads them.
+    anvilImplementation(libs.keystone.common)
 
     anvilCompileOnly(libs.lombok)
 
@@ -46,10 +48,17 @@ configurations.matching { it.name.startsWith("anvil") }.configureEach {
 }
 
 /**
- * The packaged jar of a plugin project, built before the journeys that install it.
+ * The packaged jar of a plugin or module project, built before the journeys that install it.
  */
-fun pluginJar(project: ProjectDependency): Configuration =
-    configurations.detachedConfiguration(dependencies.project(project.path, "shadowRuntimeElements"))
+fun shadedJar(project: ProjectDependency): Configuration = packagedJar(project, "shadowRuntimeElements")
+
+/**
+ * The jar a server loads of a plugin project that starts Socialismus through Attache's launcher, such as BUKKIT.
+ */
+fun launchedJar(project: ProjectDependency): Configuration = packagedJar(project, "pluginJarElements")
+
+fun packagedJar(project: ProjectDependency, configuration: String): Configuration =
+    configurations.detachedConfiguration(dependencies.project(project.path, configuration))
         .apply { isTransitive = false }
 
 /**
@@ -79,7 +88,7 @@ val journeySuites = listOf(
  * it. Each change names a field and its new value in YAML.
  */
 fun alteredChirper(artifact: String, vararg changes: Pair<String, String>): TaskProvider<Zip> {
-    val chirper = pluginJar(projects.moduleChirper)
+    val chirper = shadedJar(projects.moduleChirper)
     val descriptor = layout.buildDirectory.file("module-fixtures/$artifact/module.yml")
     val alterDescriptor = tasks.register("${artifact}Descriptor") {
         inputs.files(chirper)
@@ -121,24 +130,24 @@ anvil {
         if (!System.getProperty("os.name").lowercase().contains("win")) processPriority.set("low")
     }
 
-    artifact("paper", pluginJar(projects.platformBukkitPaper))
-    artifact("bukkit", pluginJar(projects.platformBukkitBukkit))
-    artifact("velocity", pluginJar(projects.platformProxyVelocity))
-    artifact("bundle", pluginJar(projects.socialismusPlatform.bundle))
-    artifact("chirper", pluginJar(projects.moduleChirper))
-    artifact("dialogue", pluginJar(projects.moduleDialogue))
-    artifact("mentionator", pluginJar(projects.moduleMentionator))
-    artifact("essentials", pluginJar(projects.moduleEssentials))
-    artifact("bubbler", pluginJar(projects.moduleBubbler))
-    artifact("redis", pluginJar(projects.moduleRedis))
-    artifact("channelizer", pluginJar(projects.moduleChannelizer))
-    artifact("database", pluginJar(projects.moduleDatabase))
-    artifact("network", pluginJar(projects.moduleNetwork))
-    artifact("link", pluginJar(projects.moduleLink))
+    artifact("paper", shadedJar(projects.platformBukkitPaper))
+    artifact("bukkit", launchedJar(projects.platformBukkitBukkit))
+    artifact("velocity", shadedJar(projects.platformProxyVelocity))
+    artifact("bundle", shadedJar(projects.socialismusPlatform.bundle))
+    artifact("chirper", shadedJar(projects.moduleChirper))
+    artifact("dialogue", shadedJar(projects.moduleDialogue))
+    artifact("mentionator", shadedJar(projects.moduleMentionator))
+    artifact("essentials", shadedJar(projects.moduleEssentials))
+    artifact("bubbler", shadedJar(projects.moduleBubbler))
+    artifact("redis", shadedJar(projects.moduleRedis))
+    artifact("channelizer", shadedJar(projects.moduleChannelizer))
+    artifact("database", shadedJar(projects.moduleDatabase))
+    artifact("network", shadedJar(projects.moduleNetwork))
+    artifact("link", shadedJar(projects.moduleLink))
     artifact("module-requires-another-version", files(moduleRequiringAnotherVersion))
     artifact("module-for-another-platform", files(moduleForAnotherPlatform))
-    artifact("module-journey-library", pluginJar(projects.fixtureModuleLibrary))
-    artifact("module-journey-consumer", pluginJar(projects.fixtureModuleConsumer))
+    artifact("module-journey-library", shadedJar(projects.fixtureModuleLibrary))
+    artifact("module-journey-consumer", shadedJar(projects.fixtureModuleConsumer))
     artifact("packetevents", thirdPartyPlugin(libs.journey.packetevents))
     artifact("placeholderapi", thirdPartyPlugin(libs.journey.placeholderapi))
 

@@ -7,11 +7,11 @@ import com.google.inject.name.Named;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.socialismus.module.essentials.api.feature.FeatureManager;
 import me.whereareiam.socialismus.module.essentials.api.model.config.EssentialsCommands;
-import me.whereareiam.socialismus.module.essentials.api.model.config.EssentialsMessages;
 import me.whereareiam.socialismus.module.essentials.api.model.config.EssentialsSettings;
 import me.whereareiam.socialismus.module.essentials.api.model.config.FeaturesConfig;
+import me.whereareiam.socialismus.module.essentials.api.text.EssentialsMessages;
+import me.whereareiam.socialismus.module.essentials.api.text.GeneratedEssentialsMessages;
 import me.whereareiam.socialismus.module.essentials.common.config.provider.EssentialsCommandsProvider;
-import me.whereareiam.socialismus.module.essentials.common.config.provider.EssentialsMessagesProvider;
 import me.whereareiam.socialismus.module.essentials.common.config.provider.EssentialsSettingsProvider;
 import me.whereareiam.socialismus.module.essentials.common.config.provider.FeaturesProvider;
 import me.whereareiam.socialismus.module.essentials.common.feature.DefaultFeatureManager;
@@ -32,8 +32,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(EssentialsSettingsProvider.class).asEagerSingleton();
 		bind(EssentialsSettings.class).toProvider(EssentialsSettingsProvider.class);
 
-		bind(EssentialsMessagesProvider.class).asEagerSingleton();
-		bind(EssentialsMessages.class).toProvider(EssentialsMessagesProvider.class);
+		bind(EssentialsMessages.class).toInstance(new GeneratedEssentialsMessages());
 
 		bind(EssentialsCommandsProvider.class).asEagerSingleton();
 		bind(EssentialsCommands.class).toProvider(EssentialsCommandsProvider.class);

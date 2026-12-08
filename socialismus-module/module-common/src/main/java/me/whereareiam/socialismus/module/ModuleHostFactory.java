@@ -40,6 +40,7 @@ public final class ModuleHostFactory {
 			"me.whereareiam.configura",
 			"me.whereareiam.strata",
 			"me.whereareiam.keystone",
+			"me.whereareiam.semantica",
 			"me.whereareiam.commandant",
 			"net.kyori",
 			"org.incendo.cloud",

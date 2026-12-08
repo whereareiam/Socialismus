@@ -2,10 +2,11 @@ package me.whereareiam.socialismus.service.condition;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.conditia.exception.ConditionException;
 import me.whereareiam.conditia.model.Wording;
+import me.whereareiam.conditia.Place;
 import me.whereareiam.conditia.result.Verdict;
-import me.whereareiam.socialismus.model.phrase.Phrase;
-import me.whereareiam.socialismus.service.phrase.PhraseScope;
+import me.whereareiam.keystone.model.Display;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
@@ -13,42 +14,51 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * What a player is told about a condition, from the texts its lines carry and the phrases. When a list refuses a
- * player, they read, in this order:
+ * What a player is told about a condition, from the texts its lines carry and the translated texts. When a list
+ * refuses a player, they read, in this order:
  * <ol>
  *   <li>the {@code denied} text of the failed line, or of the nearest line around it that has one;</li>
- *   <li>the phrase of the reason's key under {@code denied.}, for the part the condition was about first, such as
+ *   <li>the text of the reason's key under {@code denied.}, for the part the condition was about first, such as
  *       {@code denied.recipient.permission.missing}, then for anyone, such as {@code denied.permission.missing};
- *       each looked up in the feature's scope first, such as {@code chat.denied.permission.missing};</li>
+ *       looked up under the feature's prefix first, such as {@code chat.denied.permission.missing}, then under
+ *       {@code conditions.}, Socialismus's own; a module's condition, {@code <module id>:<name>}, has its id as a
+ *       segment, such as {@code conditions.denied.greeter.playtime.short};</li>
  * </ol>
- * followed by the {@code hint} text of the failed line or the nearest around it. Both may refer to phrases as
- * {@code <ref:key>}; a blank phrase leaves the reason to the next.
+ * followed by the {@code hint} text of the failed line or the nearest around it. Both may pull in translated texts
+ * as {@code {@key}}, such as {@code {@conditions.denied.world.outside}}.
  *
  * <pre>{@code
  * if (verdict instanceof Verdict.Failed failed)
- *     conditionTexts.denied(failed, phrasebook.scope("chat"), Map.of("chat", chat.getId()))
- *             .ifPresent(phrase -> sender.sendMessage(Serializer.serialize(phrase.toContent(sender))));
+ *     conditionTexts.denied(failed, "chat", Map.of("chat", chat.getId()))
+ *             .ifPresent(text -> messenger.send(sender, text));
  * }</pre>
- *
- * A failure nothing words, such as a failed {@code any} without a {@code denied} text, is told by the feature's own
- * generic notice, such as that no chat took the message.
  */
 public interface ConditionTexts {
 	/**
 	 * Words a failed condition for the player it refused.
 	 *
-	 * @param failed       the verdict of the place
-	 * @param scope        the feature's scope of phrases, such as {@code chat} or {@code dialogue}, which also renders
-	 *                     the texts' references
-	 * @param placeholders the feature's own placeholders, such as {@code {chat}}; the reason's values keep their
-	 *                     meaning and are not replaced by them
-	 * @return the phrase the player is told, empty when nothing words the failure
+	 * @param failed the verdict of the place
+	 * @param prefix the feature's key prefix, such as {@code chat} or {@code dialogue}, whose {@code denied.} texts
+	 *               come before Socialismus's own
+	 * @param values the feature's own values, such as {@code {chat}}; the reason's values keep their meaning and are
+	 *               not replaced by them
+	 * @return the text the player is told, empty when nothing words the failure
 	 */
-	@NotNull Optional<Phrase> denied(
+	@NotNull Optional<Display> denied(
 			@NotNull Verdict.Failed failed,
-			@NotNull PhraseScope scope,
-			@NotNull Map<String, String> placeholders
+			@NotNull String prefix,
+			@NotNull Map<String, String> values
 	);
+
+	/**
+	 * Refuses a place whose lines carry a text with a syntax error or one that pulls in a text no language has, so a
+	 * typo in {@code {@key}} is found when the place is bound, with its config path, not in front of a player.
+	 *
+	 * @param place the place; closed when one of its texts is refused
+	 * @return the place
+	 * @throws ConditionException when a text is refused, naming its path
+	 */
+	@NotNull Place checked(@NotNull Place place);
 
 	/**
 	 * The words a line of a {@code requires:} list may carry a text under, beside its condition:
@@ -56,7 +66,7 @@ public interface ConditionTexts {
 	 * <pre>{@code
 	 * requires:
 	 *   - permission: socialismus.chat.staff
-	 *     denied: "<ref:staff-only>"
+	 *     denied: "{@chat.staff-only}"
 	 *     hint: "<gray>Ask a moderator for access."
 	 * }</pre>
 	 */
@@ -64,7 +74,7 @@ public interface ConditionTexts {
 	@RequiredArgsConstructor
 	enum Word {
 		/**
-		 * What the player is told when the line refuses them, instead of the {@code denied.*} phrase of the reason.
+		 * What the player is told when the line refuses them, instead of the {@code denied.*} text of the reason.
 		 */
 		DENIED(Wording.When.FAILURE),
 

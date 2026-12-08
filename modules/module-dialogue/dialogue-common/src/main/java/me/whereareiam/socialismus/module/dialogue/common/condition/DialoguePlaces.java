@@ -8,7 +8,7 @@ import me.whereareiam.conditia.Place;
 import me.whereareiam.conditia.model.Requirements;
 import me.whereareiam.socialismus.module.dialogue.api.model.DialogueFormat;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
-import me.whereareiam.socialismus.service.phrase.PhraseScope;
+import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.style.StylePlace;
 import me.whereareiam.socialismus.service.style.Styles;
 
@@ -40,7 +40,7 @@ final class DialoguePlaces implements AutoCloseable {
 	 * Binds the places of Dialogue's settings and formats.
 	 *
 	 * @param conditions binds the places
-	 * @param phrases    checks the phrases the lists' texts refer to
+	 * @param texts      checks the texts the lists carry
 	 * @param styles     binds the styles senders write with
 	 * @param settings   Dialogue's settings
 	 * @param formats    the lists of formats by their path, such as {@code formats.messaging.sent}
@@ -52,12 +52,12 @@ final class DialoguePlaces implements AutoCloseable {
 	 */
 	static DialoguePlaces bind(
 			Conditions conditions,
-			PhraseScope phrases,
+			ConditionTexts texts,
 			Styles styles,
 			DialogueSettings settings,
 			Map<String, List<DialogueFormat>> formats
 	) {
-		Binding binding = new Binding(conditions, phrases);
+		Binding binding = new Binding(conditions, texts);
 		try {
 			Requirements reaches = listOf(settings.getMessaging().getReaches());
 			DialoguePlaces places = new DialoguePlaces(
@@ -98,9 +98,9 @@ final class DialoguePlaces implements AutoCloseable {
 		styles.close();
 	}
 
-	private record Binding(Conditions conditions, PhraseScope phrases, List<Place> bound, List<StylePlace> styled) {
-		Binding(Conditions conditions, PhraseScope phrases) {
-			this(conditions, phrases, new ArrayList<>(), new ArrayList<>());
+	private record Binding(Conditions conditions, ConditionTexts texts, List<Place> bound, List<StylePlace> styled) {
+		Binding(Conditions conditions, ConditionTexts texts) {
+			this(conditions, texts, new ArrayList<>(), new ArrayList<>());
 		}
 
 		StylePlace styles(Styles styles, List<String> accepted) {
@@ -114,7 +114,7 @@ final class DialoguePlaces implements AutoCloseable {
 			Place place = aboutRecipient
 					? conditions.place(path, listOf(requires), RECIPIENT, SENDER)
 					: conditions.place(path, listOf(requires), SENDER);
-			bound.add(phrases.checked(place));
+			bound.add(texts.checked(place));
 
 			return place;
 		}

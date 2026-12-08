@@ -37,12 +37,13 @@ class ReleaseCandidateUpgradeTest {
 
 		Matcher version = VERSION.matcher(ServerFiles.read(anvil, "settings.yml"));
 		assertTrue(version.find() && Integer.parseInt(version.group(1)) > 0, "settings.yml does not record the version of its migrations");
-		for (String document : List.of("messages.yml", "commands.yml", "sync.yml", "updater.yml", "chat/settings.yml", "chat/messages.yml", "chat/sync.yml", "chat/list/chats-default.yml"))
+		for (String document : List.of("commands.yml", "sync.yml", "updater.yml", "chat/settings.yml", "chat/sync.yml", "chat/list/chats-default.yml"))
 			assertFalse(VERSION.matcher(ServerFiles.read(anvil, document)).find(), document + " carries a _version");
-		assertTrue(ServerFiles.read(anvil, "messages.yml").contains("<gold>Kept <dark_gray>| "), "The edited message prefix was lost");
-
-		// RC6 kept its chats in chats/ and its sync, updater and command behaviour in settings.yml.
-		assertFalse(Network.of(anvil).files(anvil).exists(Network.of(anvil).dataPath("chats")), "chats/ was left behind");
+		// RC6 kept its chats in chats/ and its sync, updater and command behaviour in settings.yml. Its chats move to
+		// chat/list/; chats/messages.yml, whose texts are no longer read, stays where it is for the admin to copy from.
+		assertFalse(Network.of(anvil).files(anvil).exists(Network.of(anvil).dataPath("chats/chats-default.yml")), "The chat stayed in chats/");
+		assertFalse(Network.of(anvil).files(anvil).exists(Network.of(anvil).dataPath("chats/settings.yml")), "The chat settings stayed in chats/");
+		assertTrue(Network.of(anvil).files(anvil).exists(Network.of(anvil).dataPath("chats/messages.yml")), "chats/messages.yml was not left as it was");
 		assertTrue(ServerFiles.read(anvil, "chat/list/chats-default.yml").contains("[Before upgrade]"), "The edited chat did not move to chat/list");
 		String settings = ServerFiles.read(anvil, "settings.yml");
 		assertFalse(settings.contains("synchronization:") || settings.contains("updater:") || settings.contains("misc:"), "settings.yml still holds what moved out: " + settings);

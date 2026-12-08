@@ -3,16 +3,16 @@ package me.whereareiam.socialismus.module.bubbler.common.worker.recipient;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import me.whereareiam.socialismus.Serializer;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.model.Worker;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.bubbler.api.model.bubble.Bubble;
 import me.whereareiam.socialismus.module.bubbler.api.model.bubble.BubbleMessage;
-import me.whereareiam.socialismus.module.bubbler.api.model.config.BubblerMessages;
 import me.whereareiam.socialismus.module.bubbler.api.model.config.BubblerSettings;
+import me.whereareiam.socialismus.module.bubbler.api.text.BubblerMessages;
 import me.whereareiam.socialismus.module.bubbler.common.condition.BubbleConditions;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
+import me.whereareiam.socialismus.service.text.TextService;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -22,17 +22,20 @@ import java.util.stream.Collectors;
 public class RecipientSelector {
 	private final BubbleConditions conditions;
 	private final Provider<BubblerSettings> settings;
-	private final Provider<BubblerMessages> messages;
+	private final TextService texts;
+	private final BubblerMessages messages;
 
 	@Inject
 	public RecipientSelector(
 			WorkerProcessor<BubbleMessage> workerProcessor,
 			BubbleConditions conditions,
 			Provider<BubblerSettings> settings,
-			Provider<BubblerMessages> messages
+			TextService texts,
+			BubblerMessages messages
 	) {
 		this.conditions = conditions;
 		this.settings = settings;
+		this.texts = texts;
 		this.messages = messages;
 
 		workerProcessor.addWorker(new Worker<>(this::selectRecipients, 100, true, false));
@@ -58,7 +61,7 @@ public class RecipientSelector {
 
 		if (recipients.size() < minimumRecipients) bubbleMessage.setCancelled(true);
 		if (recipients.size() < minimumRecipients && settings.get().getNotifications().isNoNearbyPlayers()) {
-			sender.sendMessage(Serializer.serialize(sender, messages.get().getNoNearbyPlayers()));
+			texts.messenger().send(sender, messages.noNearbyPlayers());
 			return bubbleMessage;
 		}
 
@@ -66,7 +69,7 @@ public class RecipientSelector {
 		Logger.debug("Recipients before: " + oldRecipients + ", after: " + bubbleMessage.getRecipients().size());
 
 		if (recipients.size() < minimumRecipients && settings.get().getNotifications().isNoPlayers())
-			sender.sendMessage(Serializer.serialize(sender, messages.get().getNoPlayers()));
+			texts.messenger().send(sender, messages.noPlayers());
 
 		return bubbleMessage;
 	}

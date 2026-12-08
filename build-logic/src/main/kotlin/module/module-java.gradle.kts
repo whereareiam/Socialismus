@@ -27,7 +27,9 @@ dependencies {
     add("compileOnly", libs.findLibrary("configura-feature-postprocess").get())
     add("compileOnly", libs.findLibrary("configura-feature-polymorphic").get())
     add("compileOnly", libs.findLibrary("commandant").get())
-    add("compileOnly", libs.findLibrary("keystone").get())
+    add("compileOnly", libs.findLibrary("keystone-api").get())
+    add("compileOnly", libs.findLibrary("semantica-api").get())
+    add("annotationProcessor", libs.findLibrary("semantica-processor").get())
     add("compileOnly", libs.findLibrary("strata").get())
     add("compileOnly", libs.findLibrary("strata-adapter-configura").get())
     add("compileOnly", libs.findBundle("adventure").get())
@@ -43,7 +45,10 @@ dependencies {
     add("testImplementation", libs.findLibrary("configura-feature-postprocess").get())
     add("testImplementation", libs.findLibrary("configura-feature-polymorphic").get())
     add("testImplementation", libs.findLibrary("commandant").get())
-    add("testImplementation", libs.findLibrary("keystone").get())
+    add("testImplementation", libs.findLibrary("keystone-api").get())
+    add("testImplementation", libs.findLibrary("keystone-common").get())
+    add("testImplementation", libs.findLibrary("semantica-common").get())
+    add("testImplementation", libs.findLibrary("semantica-syntax-icu").get())
     add("testImplementation", libs.findLibrary("strata").get())
     add("testImplementation", libs.findLibrary("strata-adapter-configura").get())
     add("testImplementation", libs.findBundle("adventure").get())
@@ -52,6 +57,9 @@ dependencies {
         add("compileOnly", project(":socialismus-api"))
         add("testImplementation", project(":socialismus-api"))
     }
+
+    if (path != ":socialismus-api" && path != ":socialismus-common")
+        add("testImplementation", testFixtures(project(":socialismus-common")))
 }
 
 // Constructors keep their parameters' names, so Configura reads a settings record through its constructor also where

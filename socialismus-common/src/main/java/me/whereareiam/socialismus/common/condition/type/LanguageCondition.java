@@ -39,7 +39,8 @@ public final class LanguageCondition implements ConditionType.Single<Socialismus
 
 	@Override
 	public @NotNull Outcome holds(@NotNull SocialismusPlayer player, @NotNull Settings settings) {
-		Locale locale = player.getLocale();
+		// A client that reports no language speaks none of the listed ones.
+		Locale locale = player.getLanguage().orElse(Locale.ROOT);
 		String language = normalized(locale.getLanguage());
 		String variant = normalized(locale.toString());
 

@@ -9,7 +9,6 @@ import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.event.base.SocialisticEvent;
 import me.whereareiam.socialismus.event.plugin.PluginReloadedEvent;
 import me.whereareiam.socialismus.logging.Logger;
-import me.whereareiam.socialismus.model.config.Settings;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.model.style.StylesConfig;
 import me.whereareiam.socialismus.service.style.StylePlace;
@@ -31,7 +30,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class DefaultStyles implements Styles, EventListener {
 	private final Conditions conditions;
 	private final Provider<StylesConfig> file;
-	private final Provider<Settings> settings;
 
 	private final Set<OpenPlace> places = ConcurrentHashMap.newKeySet();
 	private volatile StyleBook book;
@@ -40,12 +38,10 @@ public class DefaultStyles implements Styles, EventListener {
 	public DefaultStyles(
 			@NotNull Conditions conditions,
 			@NotNull Provider<StylesConfig> file,
-			@NotNull Provider<Settings> settings,
 			@NotNull EventManager eventManager
 	) {
 		this.conditions = conditions;
 		this.file = file;
-		this.settings = settings;
 
 		eventManager.register(this);
 	}
@@ -108,9 +104,9 @@ public class DefaultStyles implements Styles, EventListener {
 	}
 
 	private StyleBook bind() {
-		Settings.Serialization serialization = settings.get().getSerialization();
+		StylesConfig styles = file.get();
 
-		return StyleBook.bind(conditions, file.get(), serialization != null && serialization.isEnableLegacyColors());
+		return StyleBook.bind(conditions, styles, styles.isLegacyColors());
 	}
 
 	private final class OpenPlace implements StylePlace {

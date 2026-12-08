@@ -1,0 +1,73 @@
+---
+title: Texts
+description: Where Socialismus's texts live, how to change them, translate them, and pull one into another.
+---
+
+Every text Socialismus and its modules tell players, such as the notice that no chat matched or why a chat refused a player, has a key and an English default in the jar.
+To change one, write it under its key into a language file; the texts a file leaves out stay their defaults.
+
+```text
+plugins/Socialismus/
+├── languages/
+│   ├── en/
+│   │   ├── messages.yml      messages.prefix, which the other texts pull in
+│   │   ├── chat.yml          chat.*: what chats tell players
+│   │   ├── conditions.yml    conditions.*: why a condition refused a player
+│   │   ├── commands.yml      commands.*: Socialismus's own commands
+│   │   └── commandant.yml    commandant.*: the help, and refused or mistyped commands
+│   └── de/                   the same files in German
+└── modules/dialogue/languages/en/dialogue.yml    dialogue.*, and so on for each module
+```
+
+The file's name is the first part of each key in it, and nested sections are the further parts:
+
+```yaml
+# languages/en/chat.yml
+no-chat-match: "{@messages.prefix}<white>No chat takes this message."    # chat.no-chat-match
+toggle:
+  off: "{@messages.prefix}<white>You no longer hear <gray>{chat}</gray>."  # chat.toggle.off
+```
+
+## Writing a text
+
+A text is MiniMessage with arguments in braces, such as `{chat}`, which Socialismus fills in.
+What a player wrote, such as their message, is never read as MiniMessage.
+`{@key}` pulls in another text, in the reader's language, and sees the same arguments:
+
+```yaml
+# languages/en/chat.yml
+staff-only: "{@messages.prefix}<white>Only the staff write in <gray>{chat}</gray>."
+```
+
+```yaml
+# chat/list/staff.yml
+requires:
+  - permission: socialismus.chat.staff
+    denied: "{@chat.staff-only}"
+```
+
+A text with a syntax error, or one that pulls in a key no language has, stops the start with the path of the text that names it.
+
+## Languages
+
+Each player reads the language their game is set to, then the fallback of [`language`](../settings/index.mdx#language) in `settings.yml`; the console reads the fallback.
+A language is a folder of its own, such as `languages/de/`, with the same files; a text it lacks is taken from the fallback.
+
+## Why a condition refused a player
+
+When a `requires:` list refuses a player, they read the `denied` text of the failed line if it has one; otherwise the text of the condition's reason, looked up under the feature first and then under `conditions.`:
+
+```yaml
+# languages/en/chat.yml
+denied:
+  world:
+    inside: "{@messages.prefix}<gray>{chat}</gray> <white>is closed in <gray>{world}</gray>."   # chat.denied.world.inside
+
+# languages/en/conditions.yml
+denied:
+  world:
+    outside: "{@messages.prefix}<white>This only works in <gray>{worlds}</gray>."              # conditions.denied.world.outside
+```
+
+A blank text leaves its place to the next, so `chat.denied.world.outside: ""` lets chats use `conditions.denied.world.outside`.
+A line's `hint` is told after why it refused them.

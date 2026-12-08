@@ -24,6 +24,7 @@ import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.PlatformInteractor;
 import me.whereareiam.socialismus.service.Scheduler;
 import me.whereareiam.socialismus.service.style.Styles;
+import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.strata.Strata;
 import org.jetbrains.annotations.NotNull;
 
@@ -41,6 +42,8 @@ public class Bubbler implements SocialisticModule {
 	@Override
 	public void enable(@NotNull ModuleContext context) {
 		Path dataFolder = context.dataFolder();
+		TextService texts = parentInjector.getInstance(TextService.class);
+		context.onClose(texts.add(context.descriptor().getId(), Bubbler.class, dataFolder));
 		new Strata(List.of(BubblerConfigMigrations.on(Config.configured(), dataFolder))).migrate();
 
 		EventManager eventManager = parentInjector.getInstance(EventManager.class);
@@ -57,7 +60,8 @@ public class Bubbler implements SocialisticModule {
 								parentInjector.getInstance(CommandService.class),
 								parentInjector.getInstance(PlayerRegistry.class),
 								eventManager,
-								parentInjector.getInstance(Styles.class)
+								parentInjector.getInstance(Styles.class),
+								texts
 						),
 						new CommonConfiguration(dataFolder));
 

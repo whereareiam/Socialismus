@@ -2,8 +2,8 @@ package me.whereareiam.socialismus.command.suggestion;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.whereareiam.keystone.Actor;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import org.incendo.cloud.annotations.suggestion.Suggestions;
 import org.incendo.cloud.context.CommandContext;
@@ -36,7 +36,7 @@ public class PlayerSuggestionProvider {
 	 */
 	@Suggestions("players")
 	public @NotNull List<@NotNull Suggestion> suggestPlayers(
-			@NotNull CommandContext<Actor> context,
+			@NotNull CommandContext<SocialismusSender> context,
 			@NotNull String input
 	) {
 		String lowerInput = input.toLowerCase();

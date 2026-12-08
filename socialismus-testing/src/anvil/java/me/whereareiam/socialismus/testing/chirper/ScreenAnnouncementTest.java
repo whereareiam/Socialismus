@@ -29,7 +29,6 @@ class ScreenAnnouncementTest {
 
 		Title title = alice.seesTitle("Event started");
 		assertEquals("Gather at spawn", title.subtitle());
-		// Chirper's times are milliseconds; the client counts ticks of 50 milliseconds.
 		assertEquals(4, title.fadeInTicks());
 		assertEquals(40, title.stayTicks());
 		assertEquals(10, title.fadeOutTicks());
@@ -43,6 +42,20 @@ class ScreenAnnouncementTest {
 		assertEquals(0.5F, sound.pitch(), 0.01F);
 	}
 
+	@Test
+	@Socialismus(modules = Module.CHIRPER, configure = VipBonus.class)
+	void aPartWithRequirementsReachesOnlyThePlayersWhoMeetThem(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice").op();
+		Player bob = Player.joins(anvil, "Bob");
+
+		alice.command("socialismus announce vote");
+
+		alice.sees("VIP bonus on vote");
+		alice.seesActionBar("Vote for the server");
+		bob.seesActionBar("Vote for the server");
+		bob.neverSees("VIP bonus on vote");
+	}
+
 	/**
 	 * An announcement with a title, an action bar, a boss bar of two seconds and a sound, sent only by command.
 	 */
@@ -51,10 +64,23 @@ class ScreenAnnouncementTest {
 		public void accept(ServerFiles files) {
 			announcers(files, disabledAnnouncer("event"));
 			announcements(files, announcement("event", everyone(),
-					title("<gold>Event started", "<gray>Gather at spawn", 200, 2000, 500),
+					title("<gold>Event started", "<gray>Gather at spawn", 4, 40, 10),
 					actionBar("<green>Doors open"),
-					bossBar("<red>Event countdown", "RED", "PROGRESS", 2),
+					bossBar("<red>Event countdown", "red", "progress", 2),
 					sound("entity.player.levelup", 1.0F, 0.5F)));
+		}
+	}
+
+	/**
+	 * An announcement whose action bar everyone sees and whose chat line only the holders of a permission do.
+	 */
+	static final class VipBonus implements Consumer<ServerFiles> {
+		@Override
+		public void accept(ServerFiles files) {
+			announcers(files, disabledAnnouncer("vote"));
+			announcements(files, announcement("vote", everyone(),
+					only(ServerFiles.permission("journey.vip"), chat("<gold>VIP bonus on vote")),
+					actionBar("<green>Vote for the server")));
 		}
 	}
 }

@@ -5,10 +5,11 @@ import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.Multibinder;
 import com.google.inject.name.Names;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.keystone.Actor;
+import me.whereareiam.socialismus.common.text.MessengerFactory;
 import me.whereareiam.socialismus.integration.Integration;
 import me.whereareiam.socialismus.integration.placeholderapi.PlaceholderAPIIntegration;
 import me.whereareiam.socialismus.listener.ListenerRegistrar;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.platform.paper.listener.PaperListenerRegistrar;
 import me.whereareiam.socialismus.service.PlatformInteractor;
 import me.whereareiam.socialismus.service.Scheduler;
@@ -25,10 +26,11 @@ public class PaperInjectorConfiguration extends AbstractModule {
 		bind(Plugin.class).toInstance(plugin);
 		bind(PluginManager.class).toInstance(plugin.getServer().getPluginManager());
 
+		bind(MessengerFactory.class).to(PaperMessengerFactory.class);
 		bind(Scheduler.class).to(PaperScheduler.class);
 		bind(ListenerRegistrar.class).to(PaperListenerRegistrar.class);
 		bind(PlatformInteractor.class).to(PaperPlatformInteractor.class);
-		bind(new TypeLiteral<CommandManager<Actor>>() {}).toProvider(PaperCommandManagerProvider.class);
+		bind(new TypeLiteral<CommandManager<SocialismusSender>>() {}).toProvider(PaperCommandManagerProvider.class);
 
 		Multibinder<Integration> integrations = Multibinder.newSetBinder(binder(), Integration.class, Names.named("integrationCandidates"));
 		integrations.addBinding().to(PlaceholderAPIIntegration.class);

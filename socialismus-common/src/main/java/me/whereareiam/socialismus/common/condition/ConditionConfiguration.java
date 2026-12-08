@@ -23,11 +23,9 @@ import me.whereareiam.socialismus.common.condition.type.recording.Cooldowns;
 import me.whereareiam.socialismus.common.condition.type.relation.NearbyCondition;
 import me.whereareiam.socialismus.common.condition.type.relation.SameCondition;
 import me.whereareiam.socialismus.common.condition.type.relation.SeesCondition;
-import me.whereareiam.socialismus.common.phrase.DefaultPhrasebook;
 import me.whereareiam.socialismus.integration.Integration;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
-import me.whereareiam.socialismus.service.phrase.Phrasebook;
 import me.whereareiam.socialismus.store.Stores;
 import me.whereareiam.socialismus.type.PlatformType;
 
@@ -43,7 +41,6 @@ public final class ConditionConfiguration extends AbstractModule {
 	@Override
 	protected void configure() {
 		bind(ConditionTexts.class).to(DefaultConditionTexts.class);
-		bind(Phrasebook.class).to(DefaultPhrasebook.class);
 	}
 
 	@Provides

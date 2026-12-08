@@ -19,7 +19,7 @@ public class MentionatorCommandsDefaults implements DefaultsProvider<Mentionator
 				.description("Choose which tags notify you, and see the tags you may use.")
 				.usage("{command} {alias} [mode]")
 				.cooldown(CommandDefinition.Cooldown.builder()
-						.enabled(true)
+						.enabled(false)
 						.duration(2)
 						.group("global")
 						.build())

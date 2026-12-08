@@ -5,16 +5,12 @@ import com.google.inject.Injector;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.commandant.Commandant;
-import me.whereareiam.commandant.CommandantKeys;
-import me.whereareiam.commandant.CommandantSyntaxFormatter;
+import me.whereareiam.commandant.cooldown.CommandCooldowns;
+import me.whereareiam.commandant.key.CommandantKeys;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.commandant.exception.ExceptionHandlerRegistrar;
-import me.whereareiam.commandant.exception.format.CloudPermissionFormatters;
+import me.whereareiam.commandant.exception.CloudPermissionFormatters;
 import me.whereareiam.commandant.exception.format.ExceptionFormatting;
-import me.whereareiam.commandant.model.message.ExceptionMessages;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import me.whereareiam.socialismus.Serializer;
 import me.whereareiam.socialismus.command.definition.CommandDefinitionAdapter;
 import me.whereareiam.socialismus.command.executor.*;
 import me.whereareiam.socialismus.command.suggestion.ChatSuggestionProvider;
@@ -24,7 +20,8 @@ import me.whereareiam.socialismus.lifecycle.RuntimeLifecycle;
 import me.whereareiam.socialismus.lifecycle.StartupPhase;
 import me.whereareiam.socialismus.model.CommandDefinition;
 import me.whereareiam.socialismus.model.config.Commands;
-import me.whereareiam.socialismus.model.config.message.Messages;
+import me.whereareiam.socialismus.service.text.TextService;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.service.CommandService;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.CommandManager;
@@ -39,31 +36,29 @@ import java.util.*;
 
 /**
  * Implementation of DefaultCommandService for managing and registering commands.
- * Registers the commands of the core and their exception handlers when the runtime starts, after the integrations,
- * so the messages of the commands take their placeholders.
+ * Registers the commands of the core, their cooldowns and their exception handlers when the runtime starts; Commandant
+ * tells senders about refused commands and cooldowns through Socialismus's messenger.
  */
 @Singleton
 public class DefaultCommandService implements CommandService, RuntimeLifecycle {
-	private final Provider<SerializerEngine> serializer;
-	private final Provider<Messages> messagesProvider;
+	private final TextService texts;
 	private final Provider<Commands> commandsProvider;
-	private final Provider<CommandManager<Actor>> commandManagerProvider;
+	private final Provider<CommandManager<SocialismusSender>> commandManagerProvider;
 	private final Injector injector;
 
 	private final Map<String, CommandDefinition> registeredDefinitions = new HashMap<>();
-	private AnnotationParser<Actor> annotationParser;
+	private CommandCooldowns<SocialismusSender> cooldowns;
+	private AnnotationParser<SocialismusSender> annotationParser;
 
 	@Inject
 	public DefaultCommandService(
-			@NotNull Provider<SerializerEngine> serializer,
-			@NotNull Provider<Messages> messagesProvider,
+			@NotNull TextService texts,
 			@NotNull Provider<Commands> commandsProvider,
-			@NotNull Provider<CommandManager<Actor>> commandManagerProvider,
+			@NotNull Provider<CommandManager<SocialismusSender>> commandManagerProvider,
 			@NotNull Injector injector
 	) {
-		this.messagesProvider = messagesProvider;
+		this.texts = texts;
 		this.commandsProvider = commandsProvider;
-		this.serializer = serializer;
 		this.commandManagerProvider = commandManagerProvider;
 		this.injector = injector;
 	}
@@ -118,9 +113,9 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 
 	@Override
 	public void initialize() {
-		CommandManager<Actor> commandManager = commandManagerProvider.get();
+		CommandManager<SocialismusSender> commandManager = commandManagerProvider.get();
 
-		registerSyntaxFormatter(commandManager);
+		cooldowns = CommandCooldowns.register(commandManager, texts.messenger());
 		registerSuggestionProviders(commandManager);
 		registerInternal(
 				injector.getInstance(MainCommand.class),
@@ -138,26 +133,28 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 	 */
 	@Override
 	public void shutdown() {
+		if (cooldowns != null) cooldowns.close();
+		cooldowns = null;
 	}
 
 	private void registerInternal(@NotNull Object @NotNull ... commandInstances) {
-		CommandManager<Actor> commandManager = commandManagerProvider.get();
+		CommandManager<SocialismusSender> commandManager = commandManagerProvider.get();
 		if (annotationParser == null) {
 			annotationParser = createAnnotationParser(commandManager);
 		}
 
-		Collection<Command<Actor>> parsed = annotationParser.parse(commandInstances);
+		Collection<Command<SocialismusSender>> parsed = annotationParser.parse(commandInstances);
 		processParsedCommands(parsed, commandManager);
 	}
 
 	private void processParsedCommands(
-			@NotNull Collection<Command<Actor>> parsedCommands,
-			@NotNull CommandManager<Actor> commandManager
+			@NotNull Collection<Command<SocialismusSender>> parsedCommands,
+			@NotNull CommandManager<SocialismusSender> commandManager
 	) {
 		CommandDefinitionAdapter adapter = new CommandDefinitionAdapter();
 		List<String> rootAliases = resolveRootAliases(lookupDefinition("main"));
 
-		for (Command<Actor> command : parsedCommands) {
+		for (Command<SocialismusSender> command : parsedCommands) {
 			String definitionId = command.commandMeta().optional(CommandantKeys.DEFINITION_ID).orElse(null);
 			CommandDefinition definition = definitionId != null ? lookupDefinition(definitionId) : null;
 			boolean sharedRootCommand = definition != null
@@ -169,10 +166,10 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 		}
 	}
 
-	private @NotNull AnnotationParser<Actor> createAnnotationParser(@NotNull CommandManager<Actor> commandManager) {
-		AnnotationParser<Actor> parser = new AnnotationParser<>(
+	private @NotNull AnnotationParser<SocialismusSender> createAnnotationParser(@NotNull CommandManager<SocialismusSender> commandManager) {
+		AnnotationParser<SocialismusSender> parser = new AnnotationParser<>(
 				new RecordingCommandManager(commandManager),
-				Actor.class
+				SocialismusSender.class
 		);
 		parser.registerBuilderModifier(
 				Definition.class,
@@ -193,7 +190,7 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 
 	private boolean isSubcommand(@NotNull CommandDefinition definition) {
 		String usage = definition.getUsage();
-		return usage != null && usage.contains(Serializer.placeholder("command"));
+		return usage != null && usage.contains("{command}");
 	}
 
 	private @NotNull List<String> resolveRootAliases(@Nullable CommandDefinition definition) {
@@ -214,8 +211,8 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 	 * Registers suggestion providers using Cloud's AnnotationParser with the real command manager.
 	 * This ensures suggestions are registered before commands that reference them.
 	 */
-	private void registerSuggestionProviders(@NotNull CommandManager<Actor> commandManager) {
-		AnnotationParser<Actor> parser = new AnnotationParser<>(commandManager, Actor.class);
+	private void registerSuggestionProviders(@NotNull CommandManager<SocialismusSender> commandManager) {
+		AnnotationParser<SocialismusSender> parser = new AnnotationParser<>(commandManager, SocialismusSender.class);
 		parser.parse(
 				injector.getInstance(PlayerSuggestionProvider.class),
 				injector.getInstance(CrossPlayerProvider.class),
@@ -223,64 +220,31 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 		);
 	}
 
-	private void registerSyntaxFormatter(@NotNull CommandManager<Actor> commandManager) {
-		Messages messages = messagesProvider.get();
-		if (messages == null || messages.getCommands() == null || messages.getCommands().getFormat() == null) return;
-
-		commandManager.commandSyntaxFormatter(new CommandantSyntaxFormatter<>(
-				commandManager,
-				collectArgumentDescriptions(),
-				messages.getCommands().getFormat().getArgument(),
-				messages.getCommands().getFormat().getOptionalArgument(),
-				serializer.get().getPlaceholderFormat()
-		));
-	}
-
-	private @NotNull Map<String, String> collectArgumentDescriptions() {
-		Map<String, String> argumentDescriptions = new HashMap<>();
-		Commands commands = commandsProvider.get();
-		if (commands == null || commands.getCommands() == null) return argumentDescriptions;
-
-		for (CommandDefinition definition : commands.getCommands().values()) {
-			Map<String, String> arguments = definition.getArguments();
-			if (arguments == null || arguments.isEmpty()) continue;
-			argumentDescriptions.putAll(arguments);
-		}
-
-		return argumentDescriptions;
-	}
-
-	private void registerExceptionHandlers(@NotNull CommandManager<Actor> commandManager) {
-		ExceptionMessages exceptionMessages = messagesProvider.get().getCommands() != null
-				? messagesProvider.get().getCommands().getExceptions()
-				: new ExceptionMessages();
-
+	private void registerExceptionHandlers(@NotNull CommandManager<SocialismusSender> commandManager) {
 		ExceptionHandlerRegistrar.register(
 				commandManager,
-				exceptionMessages,
-				serializer.get(),
-				Actor::getAudience,
+				texts.messenger(),
 				ExceptionFormatting.builder()
 						.format(Permission.class, CloudPermissionFormatters.minimal())
 						.build()
 		);
 	}
 
-	private static final class RecordingCommandManager extends CommandManager<Actor> {
-		private final CommandManager<Actor> realManager;
+	private static final class RecordingCommandManager extends CommandManager<SocialismusSender> {
+		private final CommandManager<SocialismusSender> realManager;
 
-		private RecordingCommandManager(@NotNull CommandManager<Actor> realManager) {
+		private RecordingCommandManager(@NotNull CommandManager<SocialismusSender> realManager) {
 			super(ExecutionCoordinator.simpleCoordinator(), CommandRegistrationHandler.nullCommandRegistrationHandler());
 			this.realManager = realManager;
 		}
 
 		@Override
-		public boolean hasPermission(@NotNull Actor sender, @NotNull String permission) {
+		public boolean hasPermission(@NotNull SocialismusSender sender, @NotNull String permission) {
 			return true;
 		}
 
 		@Override
-		public @NotNull org.incendo.cloud.parser.ParserRegistry<Actor> parserRegistry() {
+		public @NotNull org.incendo.cloud.parser.ParserRegistry<SocialismusSender> parserRegistry() {
 			return realManager.parserRegistry();
 		}
 	}

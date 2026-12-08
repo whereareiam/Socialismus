@@ -3,18 +3,18 @@ package me.whereareiam.socialismus.module.chirper.common.broadcast;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.keystone.model.Display;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.model.scheduler.DelayedRunnableTask;
 import me.whereareiam.socialismus.module.chirper.api.AnnouncementBroadcaster;
 import me.whereareiam.socialismus.module.chirper.api.model.announcement.Announcement;
-import me.whereareiam.socialismus.module.chirper.api.model.announcement.AnnouncementContent;
-import me.whereareiam.socialismus.module.chirper.api.type.AnnouncementType;
 import me.whereareiam.socialismus.module.chirper.common.condition.AnnouncementConditions;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.service.Scheduler;
+import me.whereareiam.socialismus.service.text.TextService;
 
 import java.util.Collection;
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 public class BroadcastCoordinator implements AnnouncementBroadcaster {
     private final Scheduler scheduler;
     private final PlayerRegistry playerRegistry;
-    private final BroadcastSender broadcastSender;
+    private final TextService texts;
     private final AnnouncementConditions conditions;
 
 	private final Random random = new Random();
@@ -65,13 +65,9 @@ public class BroadcastCoordinator implements AnnouncementBroadcaster {
     }
 
 	private void sendAnnouncement(Announcement announcement, Collection<SocialismusPlayer> recipients) {
-		Optional<AnnouncementConditions.Places> places = conditions.of(announcement);
-		if (places.isEmpty()) return;
+		Display display = announcement.getDisplay();
+		if (conditions.of(announcement).isEmpty() || display == null || display.isEmpty() || recipients.isEmpty()) return;
 
-		for (SocialismusPlayer recipient : recipients) {
-			for (Map.Entry<AnnouncementType, ? extends AnnouncementContent> entry : announcement.getContents().entrySet())
-				if (places.get().reaches(entry.getKey(), recipient))
-					broadcastSender.sendContent(entry.getKey(), entry.getValue(), recipient);
-		}
+		texts.messenger().send(List.copyOf(recipients), display);
 	}
 }

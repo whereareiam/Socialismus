@@ -6,15 +6,19 @@ import me.whereareiam.conditia.common.ConditionsOptions;
 import me.whereareiam.conditia.common.DefaultConditions;
 import me.whereareiam.conditia.result.Outcome;
 import me.whereareiam.conditia.testing.TestSettings;
+import me.whereareiam.keystone.Condition;
+import me.whereareiam.keystone.Recipient;
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.keystone.type.part.Chat;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.chirper.api.model.announcement.Announcement;
-import me.whereareiam.socialismus.module.chirper.api.model.announcement.variant.MessageAnnouncement;
-import me.whereareiam.socialismus.module.chirper.api.type.AnnouncementType;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static me.whereareiam.conditia.testing.TestRequirements.yaml;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -27,24 +31,61 @@ class AnnouncementConditionsTest {
 	private final SocialismusPlayer bob = mock(SocialismusPlayer.class);
 
 	@Test
-	void anAnnouncementAndEachOfItsContentsReachThePlayersWhoMeetThem() {
-		when(alice.hasPermission("vip")).thenReturn(true);
+	void anAnnouncementReachesThePlayersWhoMeetItsRequirements() {
 		when(bob.hasPermission("vip")).thenReturn(true);
-		when(alice.hasPermission("staff")).thenReturn(true);
-		MessageAnnouncement content = MessageAnnouncement.builder().requires(yaml("- permission: staff")).build();
-		Announcement announcement = Announcement.builder()
-				.id("vip")
-				.requires(yaml("- permission: vip"))
-				.contents(Map.of(AnnouncementType.MESSAGE, content))
-				.build();
+		Announcement announcement = announcement("vip", Display.of(Chat.of(Content.of("Hello"))));
 		AnnouncementConditions announcementConditions = new AnnouncementConditions(conditions(), () -> List.of(announcement));
 		announcementConditions.bind();
 
-		AnnouncementConditions.Places places = announcementConditions.of(announcement).orElseThrow();
-		assertTrue(places.reaches(bob));
-		assertTrue(places.reaches(AnnouncementType.MESSAGE, alice));
-		assertFalse(places.reaches(AnnouncementType.MESSAGE, bob));
-		assertFalse(places.reaches(mock(SocialismusPlayer.class)));
+		AnnouncementConditions.Reach reach = announcementConditions.of(announcement).orElseThrow();
+		assertTrue(reach.reaches(bob));
+		assertFalse(reach.reaches(alice));
+		assertTrue(announcementConditions.of(announcement("unknown", Display.of())).isEmpty());
+	}
+
+	@Test
+	void bindingAgainClosesTheConditionsOfTheDisplaysItReplacedAndKeepsTheOthers() {
+		ClosingCondition replaced = new ClosingCondition();
+		ClosingCondition kept = new ClosingCondition();
+		Announcement keptAnnouncement = announcement("kept", Display.of(Chat.of(Content.of("Kept")).when(kept)));
+		List<Announcement> announcements = new ArrayList<>(List.of(
+				announcement("replaced", Display.of(Chat.of(Content.of("Old")).when(replaced))),
+				keptAnnouncement
+		));
+		AnnouncementConditions announcementConditions = new AnnouncementConditions(conditions(), () -> announcements);
+		announcementConditions.bind();
+
+		announcements.set(0, announcement("replaced", Display.of(Chat.of(Content.of("New")))));
+		announcementConditions.bind();
+
+		assertTrue(replaced.closed.get());
+		assertFalse(kept.closed.get());
+
+		announcementConditions.close();
+
+		assertTrue(kept.closed.get());
+	}
+
+	private static Announcement announcement(String id, Display display) {
+		return Announcement.builder()
+				.id(id)
+				.requires(yaml("- permission: vip"))
+				.display(display)
+				.build();
+	}
+
+	private static final class ClosingCondition implements Condition {
+		private final AtomicBoolean closed = new AtomicBoolean();
+
+		@Override
+		public boolean holds(@NotNull Recipient recipient) {
+			return true;
+		}
+
+		@Override
+		public void close() {
+			closed.set(true);
+		}
 	}
 
 	private static Conditions conditions() {

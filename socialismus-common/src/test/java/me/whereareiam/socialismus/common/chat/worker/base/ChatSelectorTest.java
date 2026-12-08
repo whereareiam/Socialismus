@@ -2,24 +2,20 @@ package me.whereareiam.socialismus.common.chat.worker.base;
 
 import me.whereareiam.conditia.result.Reason;
 import me.whereareiam.conditia.result.Verdict;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.model.SerializerOptions;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import me.whereareiam.socialismus.Serializer;
 import me.whereareiam.socialismus.common.chat.processor.ChatMessageProcessor;
 import me.whereareiam.socialismus.common.condition.DefaultConditionTexts;
-import me.whereareiam.socialismus.common.phrase.DefaultPhrasebook;
+import me.whereareiam.socialismus.common.text.GeneratedChatMessages;
+import me.whereareiam.socialismus.common.text.RecordingAudience;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.model.chat.Chat;
-import me.whereareiam.socialismus.model.chat.ChatMessages;
 import me.whereareiam.socialismus.model.chat.ChatSettings;
 import me.whereareiam.socialismus.model.chat.InternalChat;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.model.chat.trigger.SymbolChatTrigger;
 import me.whereareiam.socialismus.model.condition.ConditionParts;
-import me.whereareiam.socialismus.model.phrase.Phrases;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.chat.ChatPlaces;
@@ -38,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -51,7 +48,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ChatSelectorTest {
-	private static final String NO_CHAT = "No chat takes this message";
+	private static final String NO_CHAT = "ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | No chat matching criteria found.";
+	private static final String EMPTY = "ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | You need to write a message.";
 
 	@Mock
 	private ChatContainerService containerService;
@@ -59,8 +57,8 @@ class ChatSelectorTest {
 	private ChatConditions conditions;
 	@Mock
 	private SocialismusPlayer sender;
-	@Mock
-	private SerializerEngine serializerEngine;
+	private final TestTexts texts = TestTexts.of();
+	private final RecordingAudience audience = new RecordingAudience();
 
 	private final Map<String, Verdict> verdicts = new HashMap<>();
 
@@ -77,12 +75,9 @@ class ChatSelectorTest {
 		});
 		Logger.init(mock(LoggingHelper.class));
 		EventUtil.initialize(mock(EventManager.class));
-		Serializer.initialize(() -> serializerEngine);
-		// The serializer stays initialized for the tests after these, which format placeholders through it.
-		when(serializerEngine.getPlaceholderFormat()).thenReturn(SerializerOptions.PlaceholderFormat.CURLY_BRACES);
 		when(sender.getUsername()).thenReturn("TestPlayer");
-		when(serializerEngine.serialize(any(me.whereareiam.keystone.Actor.class), anyString()))
-				.thenReturn(Component.text("You need to write a message."));
+		when(sender.getAudience()).thenReturn(audience);
+		when(sender.getUniqueId()).thenReturn(UUID.randomUUID());
 	}
 
 	@Test
@@ -92,7 +87,7 @@ class ChatSelectorTest {
 		assertTrue(result.isCancelled());
 		assertNull(result.getChat());
 		assertTrue(ComponentUtil.toPlain(result.getContent()).isEmpty());
-		verify(sender).sendMessage(Component.text("You need to write a message."));
+		assertEquals(List.of(EMPTY), audience.shown());
 	}
 
 	@Test
@@ -102,7 +97,7 @@ class ChatSelectorTest {
 		assertTrue(result.isCancelled());
 		assertNull(result.getChat());
 		assertTrue(ComponentUtil.toPlain(result.getContent()).isEmpty());
-		verify(sender, never()).sendMessage(any());
+		assertEquals(List.of(), audience.shown());
 	}
 
 	@Test
@@ -112,8 +107,7 @@ class ChatSelectorTest {
 		ChatMessage result = createSelector(symbolChat("staff", "#"), false).selectChat(createTriggeredMessage("#hello"));
 
 		assertTrue(result.isCancelled());
-		verify(sender).sendMessage(Component.text("Only staff write in staff chat."));
-		verify(sender, never()).sendMessage(Component.text(NO_CHAT));
+		assertEquals(List.of("Only staff write in staff chat."), audience.shown());
 	}
 
 	@Test
@@ -123,7 +117,7 @@ class ChatSelectorTest {
 		ChatMessage result = createSelector(symbolChat("staff", "#"), false).selectChat(createTriggeredMessage("#hello"));
 
 		assertTrue(result.isCancelled());
-		verify(sender).sendMessage(Component.text(NO_CHAT));
+		assertEquals(List.of(NO_CHAT), audience.shown());
 	}
 
 	@Test
@@ -136,7 +130,7 @@ class ChatSelectorTest {
 
 		assertFalse(result.isCancelled());
 		assertEquals(fallback, result.getChat());
-		verify(sender, never()).sendMessage(any());
+		assertEquals(List.of(), audience.shown());
 	}
 
 	@Test
@@ -147,7 +141,7 @@ class ChatSelectorTest {
 		ChatMessage result = createSelector(symbolChat("staff", "#"), true).selectChat(createTriggeredMessage("hello"));
 
 		assertTrue(result.isCancelled());
-		verify(sender).sendMessage(Component.text("fallback chat only works in the overworld."));
+		assertEquals(List.of("fallback chat only works in the overworld."), audience.shown());
 	}
 
 	private ChatSelector createSelector(InternalChat chat, boolean fallbackEnabled) {
@@ -155,10 +149,6 @@ class ChatSelectorTest {
 		when(containerService.hasChatBySymbol(symbol)).thenReturn(true);
 		when(containerService.getChatBySymbol(symbol)).thenReturn(List.of(chat));
 		when(containerService.getChats()).thenReturn(Set.of(chat));
-		when(serializerEngine.serialize(any(SerializerContent.class)))
-				.thenAnswer(invocation -> Component.text(render(invocation.getArgument(0))));
-		when(serializerEngine.serialize(any(me.whereareiam.keystone.Actor.class), anyString()))
-				.thenAnswer(invocation -> Component.text(invocation.<String>getArgument(1)));
 
 		ChatSettings settings = new ChatSettings();
 		ChatSettings.Notifications notifications = new ChatSettings.Notifications();
@@ -169,37 +159,25 @@ class ChatSelectorTest {
 		fallback.setChat("fallback");
 		settings.setFallback(fallback);
 
-		ChatMessages messages = new ChatMessages();
-		messages.setNoChatMatch(NO_CHAT);
-		Phrases phrases = Phrases.builder()
-				.section("chat", scope -> scope.section("denied", denied -> denied
-						.text("staff.refusal", "Only staff write in {chat} chat.")
-						.text("overworld.refusal", "{chat} chat only works in the overworld.")))
-				.build();
-		DefaultPhrasebook phrasebook = new DefaultPhrasebook(() -> phrases);
-		when(conditions.phrases()).thenReturn(phrasebook.scope("chat"));
-
 		return new ChatSelector(
 				containerService,
 				conditions,
-				new DefaultConditionTexts(phrasebook),
-				() -> messages,
+				new DefaultConditionTexts(texts),
+				texts,
+				new GeneratedChatMessages(),
 				() -> settings,
 				new ChatMessageProcessor()
 		);
 	}
 
-	// A failure whose reason's key is "<type>.refusal".
 	private static Verdict failedBy(String type) {
-		return new Verdict.Failed("chats.test.requires[0]." + type, type, List.of(ConditionParts.SENDER), Optional.of(new Refusal()));
-	}
+		String denied = switch (type) {
+			case "staff" -> "Only staff write in {chat} chat.";
+			default -> "{chat} chat only works in the overworld.";
+		};
 
-	private static String render(SerializerContent content) {
-		String message = content.getMessage();
-		for (Map.Entry<String, String> placeholder : content.getPlaceholders().entrySet())
-			message = message.replace("{" + placeholder.getKey() + "}", placeholder.getValue());
-
-		return message;
+		return new Verdict.Failed("chats.test.requires[0]." + type, type, List.of(ConditionParts.SENDER), Optional.of(new Refusal()),
+				Map.of("denied", denied));
 	}
 
 	private static InternalChat symbolChat(String id, String symbol) {
@@ -242,17 +220,12 @@ class ChatSelectorTest {
 		fallback.setEnabled(false);
 		settings.setFallback(fallback);
 
-		ChatMessages messages = new ChatMessages();
-		messages.setEmptyMessage("{prefix}<white>You need to write a message.");
-
-		DefaultPhrasebook phrasebook = new DefaultPhrasebook(Phrases::none);
-		when(conditions.phrases()).thenReturn(phrasebook.scope("chat"));
-
 		return new ChatSelector(
 				containerService,
 				conditions,
-				new DefaultConditionTexts(phrasebook),
-				() -> messages,
+				new DefaultConditionTexts(texts),
+				texts,
+				new GeneratedChatMessages(),
 				() -> settings,
 				new ChatMessageProcessor()
 		);

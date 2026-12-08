@@ -20,7 +20,7 @@ import java.util.stream.Stream;
  * <pre>{@code
  * .migration(1, "initial-layout", files -> {})
  * .migration(2, DocumentVersionsMigration.NAME,
- *         new DocumentVersionsMigration(workingPath, extension, List.of("messages", "commands"), List.of("announcements")))
+ *         new DocumentVersionsMigration(workingPath, extension, List.of("commands"), List.of("announcements")))
  * }</pre>
  */
 public final class DocumentVersionsMigration implements MigrationAction<ConfigContext> {

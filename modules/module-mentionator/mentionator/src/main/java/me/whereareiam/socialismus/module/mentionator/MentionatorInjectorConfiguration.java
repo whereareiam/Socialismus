@@ -15,7 +15,7 @@ import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.Scheduler;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
-import me.whereareiam.socialismus.service.phrase.Phrasebook;
+import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.store.Stores;
 
 import java.util.Set;
@@ -31,7 +31,7 @@ public class MentionatorInjectorConfiguration extends AbstractModule {
 	private final PlayerRegistry playerRegistry;
 	private final Conditions conditions;
 	private final ConditionTexts conditionTexts;
-	private final Phrasebook phrases;
+	private final TextService texts;
 	private final EventManager eventManager;
 	private final Stores stores;
 	private final WorkerProcessor<ChatMessage> workers;
@@ -49,7 +49,7 @@ public class MentionatorInjectorConfiguration extends AbstractModule {
 		bind(PlayerRegistry.class).toInstance(playerRegistry);
 		bind(Conditions.class).toInstance(conditions);
 		bind(ConditionTexts.class).toInstance(conditionTexts);
-		bind(Phrasebook.class).toInstance(phrases);
+		bind(TextService.class).toInstance(texts);
 		bind(EventManager.class).toInstance(eventManager);
 		bind(Stores.class).toInstance(stores);
 		bind(ChatConditions.class).toInstance(chatConditions);

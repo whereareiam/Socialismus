@@ -13,7 +13,7 @@ import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.model.condition.Recordings;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.service.chat.ChatPlaces;
-import me.whereareiam.socialismus.service.phrase.PhraseScope;
+import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.style.StylePlace;
 import me.whereareiam.socialismus.service.style.Styles;
 import me.whereareiam.socialismus.service.style.TextStyle;
@@ -43,28 +43,28 @@ final class BoundChatPlaces implements ChatPlaces, AutoCloseable {
 	 * Binds the places of a chat.
 	 *
 	 * @param conditions binds the places
-	 * @param phrases    checks the phrases the lists' texts refer to
+	 * @param texts      checks the texts the lists carry
 	 * @param styles     binds the styles the chat accepts
 	 * @param chat       the chat
 	 * @return the chat's places
 	 * @throws me.whereareiam.conditia.exception.ConditionException when one of its lists cannot be bound, or refers to
-	 *                                                              a phrase no file has; the places bound before are
+	 *                                                              a text no language has; the places bound before are
 	 *                                                              closed
 	 * @throws me.whereareiam.socialismus.exception.StyleException when the chat accepts a style no one defines
 	 */
-	static BoundChatPlaces bind(Conditions conditions, PhraseScope phrases, Styles styles, Chat chat) {
+	static BoundChatPlaces bind(Conditions conditions, ConditionTexts texts, Styles styles, Chat chat) {
 		String path = "chats." + chat.getId();
 		List<Place> bound = new ArrayList<>();
 		try {
-			Place requires = open(bound, phrases, conditions.place(path + ".requires", listOf(chat.getRequires()), SENDER, MESSAGE));
-			Place reaches = open(bound, phrases, conditions.place(path + ".reaches", listOf(chat.getReaches()), RECIPIENT, SENDER, MESSAGE));
+			Place requires = open(bound, texts, conditions.place(path + ".requires", listOf(chat.getRequires()), SENDER, MESSAGE));
+			Place reaches = open(bound, texts, conditions.place(path + ".reaches", listOf(chat.getReaches()), RECIPIENT, SENDER, MESSAGE));
 
 			List<Format> formats = new ArrayList<>();
 			List<ChatFormat> chatFormats = chat.getFormats() == null ? List.of() : chat.getFormats();
 			for (int index = 0; index < chatFormats.size(); index++) {
 				String at = path + ".formats[" + index + "].requires";
 				ChatFormat format = chatFormats.get(index);
-				formats.add(new Format(format, open(bound, phrases, conditions.place(at, listOf(format.getRequires()), SENDER, MESSAGE))));
+				formats.add(new Format(format, open(bound, texts, conditions.place(at, listOf(format.getRequires()), SENDER, MESSAGE))));
 			}
 
 			StylePlace accepted = styles.place(path + ".parameters.styles", chat.getParameters().getStyles());
@@ -80,8 +80,8 @@ final class BoundChatPlaces implements ChatPlaces, AutoCloseable {
 		return requires == null ? Requirements.none() : requires;
 	}
 
-	private static Place open(List<Place> bound, PhraseScope phrases, Place place) {
-		bound.add(phrases.checked(place));
+	private static Place open(List<Place> bound, ConditionTexts texts, Place place) {
+		bound.add(texts.checked(place));
 
 		return place;
 	}

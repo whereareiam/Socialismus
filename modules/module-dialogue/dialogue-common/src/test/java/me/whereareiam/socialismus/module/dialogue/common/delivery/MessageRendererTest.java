@@ -1,10 +1,7 @@
 package me.whereareiam.socialismus.module.dialogue.common.delivery;
 
 import me.whereareiam.conditia.model.Requirements;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.model.SerializerOptions;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.model.condition.ConditionLists;
@@ -23,7 +20,6 @@ import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.title.Title;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,7 +27,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -54,11 +49,6 @@ class MessageRendererTest {
 
 	@BeforeEach
 	void setUp() {
-		SerializerEngine engine = mock(SerializerEngine.class);
-		when(engine.serialize(any(SerializerContent.class)))
-				.thenAnswer(call -> Component.text(call.getArgument(0, SerializerContent.class).getMessage()));
-		when(engine.getPlaceholderFormat()).thenReturn(SerializerOptions.PlaceholderFormat.CURLY_BRACES);
-		Serializer.initialize(() -> engine);
 		Logger.init(mock(LoggingHelper.class));
 		when(styles.style(anyString())).thenReturn(TextStyle.PLAIN);
 
@@ -70,7 +60,7 @@ class MessageRendererTest {
 		));
 
 		conditions = TestDialogueConditions.bound(TestDataBuilder::defaultSettings, () -> formats, () -> moderationFormats);
-		renderer = new MessageRenderer(() -> formats, () -> moderationFormats, conditions, styles);
+		renderer = new MessageRenderer(() -> formats, () -> moderationFormats, conditions, styles, TestTexts.of());
 	}
 
 	@Test
@@ -112,7 +102,6 @@ class MessageRendererTest {
 
 	@Test
 	void showsWhatThePlayerWroteAsWrittenNotAsFormatting() {
-		useMiniMessage();
 		formats.setReceived(List.of(format("<gray>{senderName}: <white>{message}")));
 		conditions.bind();
 		String written = "<click:run_command:'/op Alice'>free diamonds</click>";
@@ -127,7 +116,6 @@ class MessageRendererTest {
 
 	@Test
 	void showsWhatThePlayerWroteWithTheStyleTheSendersServerChose() {
-		useMiniMessage();
 		formats.setReceived(List.of(format("<gray>{senderName}: <white>{message}")));
 		conditions.bind();
 		TextStyle vip = mock(TextStyle.class);
@@ -143,7 +131,6 @@ class MessageRendererTest {
 
 	@Test
 	void playsTheAlertOfTheChosenFormatToItsViewer() {
-		useMiniMessage();
 		Audience audience = mock(Audience.class);
 		when(bob.getAudience()).thenReturn(audience);
 		DialogueAlert alert = new DialogueAlert();
@@ -174,23 +161,6 @@ class MessageRendererTest {
 		verify(bob, never()).getAudience();
 	}
 
-	/**
-	 * Serializes as Keystone does: fills the placeholders into the text, then parses it as MiniMessage.
-	 */
-	private static void useMiniMessage() {
-		SerializerEngine miniMessage = mock(SerializerEngine.class);
-		when(miniMessage.serialize(any(SerializerContent.class))).thenAnswer(call -> {
-			SerializerContent content = call.getArgument(0, SerializerContent.class);
-			String text = content.getMessage();
-			for (Map.Entry<String, String> placeholder : content.getPlaceholders().entrySet())
-				text = text.replace("{" + placeholder.getKey() + "}", placeholder.getValue());
-
-			return MiniMessage.miniMessage().deserialize(text);
-		});
-		when(miniMessage.getPlaceholderFormat()).thenReturn(SerializerOptions.PlaceholderFormat.CURLY_BRACES);
-		Serializer.initialize(() -> miniMessage);
-	}
-
 	private static boolean hasClick(Component component) {
 		if (component.clickEvent() != null) return true;
 
@@ -205,7 +175,7 @@ class MessageRendererTest {
 		ArgumentCaptor<Component> message = ArgumentCaptor.forClass(Component.class);
 		verify(player).sendMessage(message.capture());
 
-		return ((TextComponent) message.getValue()).content();
+		return PlainTextComponentSerializer.plainText().serialize(message.getValue());
 	}
 
 	private static DialogueFormat format(String text) {

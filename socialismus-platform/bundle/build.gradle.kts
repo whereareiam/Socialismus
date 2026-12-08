@@ -1,9 +1,6 @@
 plugins {
     id("packaging-bundle-jar")
-    id("packaging-downgraded-jar")
 }
 
-downgrade {
-    // Its Paper side runs from Paper 1.20.6, which runs on Java 21; Velocity 4 runs on Java 25 anyway.
-    java.set(21)
-}
+// Nothing is downgraded: its Paper side is built for Java 21, which Paper 1.20.6 runs on, and its Velocity side for
+// Java 25, which Velocity 4 runs on.

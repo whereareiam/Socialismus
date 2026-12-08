@@ -1,20 +1,19 @@
 package me.whereareiam.socialismus.platform.velocity.actor.console;
 
+import com.velocitypowered.api.proxy.ConsoleCommandSource;
 import lombok.Getter;
-import me.whereareiam.commandant.model.Console;
+import me.whereareiam.socialismus.model.sender.SocialismusConsole;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
-import com.velocitypowered.api.proxy.ConsoleCommandSource;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Locale;
 
 /**
  * Abstract base class for all Velocity Console implementations.
  * Provides common functionality for wrapping Velocity ConsoleCommandSource.
  */
 @Getter
-public abstract class AbstractVelocitySocialismusConsole implements Console {
+public abstract class AbstractVelocitySocialismusConsole implements SocialismusConsole {
 	/**
 	 * The underlying Velocity console command source
 	 */
@@ -33,12 +32,6 @@ public abstract class AbstractVelocitySocialismusConsole implements Console {
 	@Override
 	public void sendMessage(@NotNull Component message) {
 		consoleCommandSource.sendMessage(message);
-	}
-
-	@Override
-	@NotNull
-	public Locale getLocale() {
-		return Locale.ENGLISH;
 	}
 
 	@Override

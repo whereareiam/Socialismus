@@ -2,7 +2,7 @@ import me.whereareiam.attache.plugin.gradle.extension.AttacheExtension
 
 plugins {
     id("module-java")
-    alias(libs.plugins.attache)
+    id("me.whereareiam.attache")
 }
 
 dependencies {

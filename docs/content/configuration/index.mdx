@@ -27,14 +27,13 @@ Because of that, this documentation describes:
 
 ```text
 plugins/Socialismus/
-├── settings.yml          level, serialization, vanilla, listeners
-├── messages.yml          prefix, command messages
+├── settings.yml          level, language, vanilla, listeners
 ├── commands.yml          behavior, commands
 ├── updater.yml           update checks
 ├── styles.yml            what players may format in what they write
+├── languages/<language>/ the texts you change, such as en/chat.yml
 ├── chat/
 │   ├── settings.yml      notifications, fallback chat, history
-│   ├── messages.yml      what players are told about their chat messages
 │   └── list/             every file here holds chats, under any name
 └── modules/<id>/         each module's own documents, such as socialismus-network/ for SocialismusNetwork
 ```

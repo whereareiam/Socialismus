@@ -1,7 +1,8 @@
 package me.whereareiam.socialismus.common.chat.render;
 
 import com.google.inject.Provider;
-import me.whereareiam.socialismus.model.chat.ChatMessages;
+import me.whereareiam.socialismus.common.text.GeneratedChatMessages;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.model.chat.ChatSettings;
 import me.whereareiam.socialismus.model.chat.message.FormattedChatMessage;
 import me.whereareiam.socialismus.model.chat.render.ChatRenderContext;
@@ -31,8 +32,6 @@ class ClearPlaceholderResolverTest {
 	@Mock
 	private Provider<ChatSettings> chatSettings;
 	@Mock
-	private Provider<ChatMessages> chatMessages;
-	@Mock
 	private Provider<Commands> commands;
 	@Mock
 	private ChatHistoryConditions conditions;
@@ -43,7 +42,8 @@ class ClearPlaceholderResolverTest {
 	void resolveReturnsEmptyWhenRecipientMissing() {
 		ClearPlaceholderResolver resolver = new ClearPlaceholderResolver(
 				chatSettings,
-				chatMessages,
+				TestTexts.of(),
+				new GeneratedChatMessages(),
 				commands,
 				conditions,
 				registry
@@ -61,13 +61,7 @@ class ClearPlaceholderResolverTest {
 		ChatSettings.ChatHistorySettings history = new ChatSettings.ChatHistorySettings();
 		settings.setHistory(history);
 
-		ChatMessages messages = new ChatMessages();
-		ChatMessages.ClearFormat clearFormat = new ChatMessages.ClearFormat();
-		clearFormat.setFormat("<gray>[clear]</gray>");
-		messages.setClearFormat(clearFormat);
-
 		when(chatSettings.get()).thenReturn(settings);
-		when(chatMessages.get()).thenReturn(messages);
 
 		SocialismusPlayer recipient = mock(SocialismusPlayer.class,
 				withSettings().useConstructor(UUID.randomUUID(), "recipient").defaultAnswer(CALLS_REAL_METHODS));
@@ -75,7 +69,8 @@ class ClearPlaceholderResolverTest {
 
 		ClearPlaceholderResolver resolver = new ClearPlaceholderResolver(
 				chatSettings,
-				chatMessages,
+				TestTexts.of(),
+				new GeneratedChatMessages(),
 				commands,
 				conditions,
 				registry
@@ -93,13 +88,7 @@ class ClearPlaceholderResolverTest {
 		ChatSettings.ChatHistorySettings history = new ChatSettings.ChatHistorySettings();
 		settings.setHistory(history);
 
-		ChatMessages messages = new ChatMessages();
-		ChatMessages.ClearFormat clearFormat = new ChatMessages.ClearFormat();
-		clearFormat.setFormat("<gray>[clear]</gray>");
-		messages.setClearFormat(clearFormat);
-
 		when(chatSettings.get()).thenReturn(settings);
-		when(chatMessages.get()).thenReturn(messages);
 
 		SocialismusPlayer recipient = mock(SocialismusPlayer.class,
 				withSettings().useConstructor(UUID.randomUUID(), "recipient").defaultAnswer(CALLS_REAL_METHODS));
@@ -110,7 +99,8 @@ class ClearPlaceholderResolverTest {
 
 		ClearPlaceholderResolver resolver = new ClearPlaceholderResolver(
 				chatSettings,
-				chatMessages,
+				TestTexts.of(),
+				new GeneratedChatMessages(),
 				commands,
 				conditions,
 				registry

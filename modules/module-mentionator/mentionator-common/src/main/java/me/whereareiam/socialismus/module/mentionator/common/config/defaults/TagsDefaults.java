@@ -90,8 +90,8 @@ public final class TagsDefaults {
 				.notify(List.of("everyone"))
 				.requires(denied(
 						configura,
-						new String[]{"permission", "socialismus.mentionator.tag.everyone", "<ref:everyone-denied>"},
-						new String[]{"cooldown", "5m", "<ref:everyone-cooldown>"}
+						new String[]{"permission", "socialismus.mentionator.tag.everyone", "{@mentionator.everyone-denied}"},
+						new String[]{"cooldown", "5m", "{@mentionator.everyone-cooldown}"}
 				))
 				.targets(targets(dialogue))
 				.build();

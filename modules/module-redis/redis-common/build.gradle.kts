@@ -1,6 +1,6 @@
 plugins {
     id("module-java")
-    alias(libs.plugins.attache)
+    id("me.whereareiam.attache")
 }
 
 dependencies {

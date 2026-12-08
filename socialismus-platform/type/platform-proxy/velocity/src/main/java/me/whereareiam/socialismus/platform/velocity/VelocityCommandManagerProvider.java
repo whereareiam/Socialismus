@@ -5,9 +5,9 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import com.velocitypowered.api.plugin.PluginContainer;
 import com.velocitypowered.api.proxy.ProxyServer;
-import me.whereareiam.keystone.Actor;
 import me.whereareiam.socialismus.command.CommandManagerProvider;
 import me.whereareiam.socialismus.model.config.Commands;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.platform.velocity.mapper.CommandSourceMapper;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.execution.ExecutionCoordinator;
@@ -35,17 +35,17 @@ public class VelocityCommandManagerProvider extends CommandManagerProvider {
 	}
 
 	@Override
-	protected CommandManager<Actor> createLegacyCommandManager() {
+	protected CommandManager<SocialismusSender> createLegacyCommandManager() {
 		throw new UnsupportedOperationException("LegacyCommandManager is not supported on Velocity");
 	}
 
 	@Override
-	protected CommandManager<Actor> createPaperCommandManager() {
+	protected CommandManager<SocialismusSender> createPaperCommandManager() {
 		throw new UnsupportedOperationException("PaperCommandManager is not supported on Velocity");
 	}
 
 	@Override
-	protected CommandManager<Actor> createVelocityCommandManager() {
+	protected CommandManager<SocialismusSender> createVelocityCommandManager() {
 		return new VelocityCommandManager<>(
 				plugin,
 				proxyServer,

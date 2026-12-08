@@ -1,6 +1,6 @@
 plugins {
     id("packaging-platform-jar")
-    alias(libs.plugins.attache)
+    id("me.whereareiam.attache")
 }
 
 platform {
@@ -25,5 +25,9 @@ dependencies {
     implementation(libs.chassis.platform.velocity)
     implementation(libs.bundles.bStats.velocity)
 
+    compileOnly(libs.keystone.platform.velocity)
+    attache(libs.keystone.platform.velocity)
+    attache(libs.keystone.integration.papiproxybridge)
+    attache(libs.keystone.integration.miniplaceholders)
     attache(libs.cloud.velocity)
 }

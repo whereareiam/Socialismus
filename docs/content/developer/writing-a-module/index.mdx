@@ -123,7 +123,7 @@ context.conditions().register(new PlaytimeCondition(playtimes));
 
 A condition answers at once from what the module holds in memory, such as playtime loaded when the player joins: chats check their lists on the server's chat thread, which never waits. A condition that has to ask a database implements `ConditionType.Deferred.Single` and can only be named where a check may wait.
 
-A condition that fails with a reason declares it, so administrators can word it: a record nested in the type, listed in `reasons()`, keyed by the condition and the record's name, such as `greeter:playtime.short`. Ship its text in your own `phrases.yml` under `denied.`, and Socialismus logs at startup each reason of a registered condition that no phrase words.
+A condition that fails with a reason declares it, so administrators can word it: a record nested in the type, listed in `reasons()`, keyed by the condition and the record's name, such as `greeter:playtime.below`. Its text is `conditions.denied.greeter.playtime.below`, your id a segment of its own; ship it among your [texts](#texts), and Socialismus logs at startup each reason of a registered condition that no text words.
 
 A module checks lists of its own files through Socialismus's `Conditions`: `conditions.place("greeter.requires", settings.getRequires(), ConditionParts.SENDER)` binds a list once, so a mistake stops `enable` with its path, and `place.check(Situation.of(ConditionParts.SENDER, player))` checks it. Close the places of a file you reload. The [Conditions](../../configuration/conditions/index.mdx) page lists what administrators write.
 
@@ -135,29 +135,46 @@ greet(player);
 passed.record();
 ```
 
-## Phrases
+## Texts
 
-A module that tells players texts administrators refer to, such as why a list refused them, ships a `phrases.yml` in its folder and adds it to Socialismus's phrases while it runs. Keep your keys under your id, and the texts of your conditions' reasons under `denied.`:
+A module declares what it tells players as a Semantica `@Messages` interface, keyed under its id: each method is a text with its English default, its parameters the text's arguments. Semantica's processor checks every default when the module compiles and writes the implementation, `GeneratedGreeterMessages`, and the defaults into the jar:
 
-```java
-public final class GreeterPhrases extends PhrasesConfigProvider {
-    static final Phrases DEFAULTS = Phrases.builder()
-            .section("greeter", greeter -> greeter
-                    .text("welcome-back", "<gray>Welcome back, {playerName}."))
-            .section("denied", denied -> denied
-                    .text("greeter:playtime.short", "{prefix}<white>You need {hours} of playtime."))
-            .build();
-
-    public GreeterPhrases(Path dataFolder, Registry<Reloadable> reloadables) {
-        super(dataFolder, reloadables, DEFAULTS);           // modules/greeter/phrases.yml
-    }
+```kotlin
+dependencies {
+    compileOnly("me.whereareiam.semantica:semantica-api:<version>")
+    annotationProcessor("me.whereareiam.semantica:semantica-processor:<version>")
 }
-
-PhraseSource source = phrasebook.add("greeter", greeterPhrases::get);   // in enable
-source.close();                                                        // in disable
 ```
 
-Get Socialismus's `Phrasebook` from its injector and bind your scope once, `PhraseScope greeter = phrasebook.scope("greeter")`. `greeter.phrase("welcome-back", placeholders)` gives a phrase ready to send, looking under `greeter.` first, `greeter.find("welcome-back")` the text as written, and `greeter.render(text)` puts the phrases into a text with `<ref:key>`. To tell a refused player why, pass a failed verdict to `ConditionTexts.denied(failed, greeter, placeholders)`: it takes the line's `denied` text or the `greeter.denied.*` and `denied.*` phrases of the reason, and adds the line's `hint`. `greeter.checked(place)` refuses a place whose texts refer to a phrase no file has, naming the text's path.
+```java
+@Messages("greeter")
+public interface GreeterMessages {
+    @Default("{@messages.prefix}<gray>Welcome back, {player}.")
+    Message welcomeBack(String player);                         // greeter.welcome-back
+}
+
+@Messages("conditions.denied.greeter")
+public interface GreeterReasons {
+    PlaytimeTexts playtime();                                   // conditions.denied.greeter.playtime.*
+}
+
+public interface PlaytimeTexts {
+    @Default("{@messages.prefix}<white>You need {hours} of playtime.")
+    Message below(String hours);                                // conditions.denied.greeter.playtime.below
+}
+```
+
+Add your texts while the module runs, and send them through Socialismus's messenger, which words each in its reader's language. Administrators change them in `modules/greeter/languages/<language>/greeter.yml`:
+
+```java
+TextService texts = parentInjector.getInstance(TextService.class);
+context.onClose(texts.add(context.descriptor().getId(), Greeter.class, context.dataFolder()));   // in enable
+
+GreeterMessages messages = new GeneratedGreeterMessages();
+texts.messenger().send(player, messages.welcomeBack(player.getUsername()));
+```
+
+To tell a refused player why, pass a failed verdict to `ConditionTexts.denied(failed, "greeter", values)`: it takes the line's `denied` text, or the `greeter.denied.*` and then `conditions.denied.*` text of the reason, adds the line's `hint`, and returns a Keystone `Display` to send. `ConditionTexts.checked(place)` refuses a place whose texts have a syntax error or pull in a text no language has, naming the text's path.
 
 ## Keeping data
 

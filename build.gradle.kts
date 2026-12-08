@@ -1,8 +1,7 @@
-import me.whereareiam.attache.plugin.gradle.extension.AttacheExtension
 import me.whereareiam.toolkit.versioning.extension.ToolkitVersioningExtension
 
 plugins {
-    alias(libs.plugins.attache)
+    id("attache-defaults")
     alias(libs.plugins.toolkit.distribution)
     alias(libs.plugins.toolkit.versioning)
 }
@@ -32,24 +31,17 @@ allprojects {
     extra["socialismusModuleVersion"] = moduleVersion
 }
 
-extensions.configure<AttacheExtension>("attache") {
-    transitive.set(true)
-
-    mavenLocal()
-    repository("https://registry.whereareiam.me/maven/packages")
-}
-
 defaultTasks("pluginJars")
 
 tasks.register("pluginJars") {
     group = "build"
-    description = "Builds the shaded Socialismus jars for all supported platforms."
+    description = "Builds the Socialismus jars a server loads, for all supported platforms."
 
     dependsOn(
         ":socialismus-api:jar",
         ":socialismus-platform:bundle:shadowJar",
         ":platform-proxy-velocity:shadowJar",
-        ":platform-bukkit-bukkit:shadowJar",
+        ":platform-bukkit-bukkit:pluginJar",
         ":platform-bukkit-paper:shadowJar"
     )
 }
@@ -60,7 +52,7 @@ toolkitDistribution {
     // The bundle runs on Paper and Velocity; Modrinth takes each platform's jar on its own.
     file("BUNDLE", ":socialismus-platform:bundle", "shadowJar")
     file("PAPER", ":platform-bukkit-paper", "shadowJar")
-    file("BUKKIT", ":platform-bukkit-bukkit", "shadowJar")
+    file("BUKKIT", ":platform-bukkit-bukkit", "pluginJar")
     file("VELOCITY", ":platform-proxy-velocity", "shadowJar")
     file("Chirper", ":module-chirper", "shadowJar")
     file("Bubbler", ":module-bubbler", "shadowJar")

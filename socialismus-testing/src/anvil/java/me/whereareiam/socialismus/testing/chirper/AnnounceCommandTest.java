@@ -47,7 +47,7 @@ class AnnounceCommandTest {
 		@Override
 		public void accept(ServerFiles files) {
 			announcers(files, disabledAnnouncer("news"));
-			announcements(files, announcement("news", everyone(), message("breaking news")));
+			announcements(files, announcement("news", everyone(), chat("breaking news")));
 		}
 	}
 }

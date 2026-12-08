@@ -2,12 +2,12 @@ package me.whereareiam.socialismus.platform.bukkit.mapper;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.whereareiam.keystone.Actor;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.platform.bukkit.actor.console.BukkitSocialismusCommandConsole;
 import me.whereareiam.socialismus.platform.bukkit.actor.player.BukkitSocialismusCommandPlayer;
 import me.whereareiam.socialismus.platform.bukkit.actor.sender.BukkitSocialismusCommandSender;
-import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.platform.bukkit.audience.SenderAudiences;
+import me.whereareiam.socialismus.registry.PlayerRegistry;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
@@ -15,7 +15,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.incendo.cloud.SenderMapper;
 
 @Singleton
-public class CommandSenderMapper implements SenderMapper<CommandSender, Actor> {
+public class CommandSenderMapper implements SenderMapper<CommandSender, SocialismusSender> {
 	private final SenderAudiences audiences;
 	private final PlayerRegistry playerRegistry;
 
@@ -26,7 +26,7 @@ public class CommandSenderMapper implements SenderMapper<CommandSender, Actor> {
 	}
 
 	@Override
-	public @NonNull Actor map(@NonNull CommandSender source) {
+	public @NonNull SocialismusSender map(@NonNull CommandSender source) {
 		if (source instanceof ConsoleCommandSender consoleSender)
 			return new BukkitSocialismusCommandConsole(consoleSender, source, audiences);
 
@@ -40,7 +40,7 @@ public class CommandSenderMapper implements SenderMapper<CommandSender, Actor> {
 	}
 
 	@Override
-	public @NonNull CommandSender reverse(@NonNull Actor actor) {
+	public @NonNull CommandSender reverse(@NonNull SocialismusSender actor) {
 		// Only command-context types are supported for reverse mapping
 		if (actor instanceof BukkitSocialismusCommandPlayer commandPlayer)
 			return commandPlayer.getCommandSender();
@@ -53,9 +53,9 @@ public class CommandSenderMapper implements SenderMapper<CommandSender, Actor> {
 
 		// If base types are passed, it means they were created outside command context
 		throw new UnsupportedOperationException(
-				"Cannot reverse map base Actor types to CommandSender. " +
-						"Base Actor types are for non-command contexts only. " +
-						"Actor was not created by CommandSenderMapper."
+				"Cannot reverse map base SocialismusSender types to CommandSender. " +
+						"Base SocialismusSender types are for non-command contexts only. " +
+						"SocialismusSender was not created by CommandSenderMapper."
 		);
 	}
 }

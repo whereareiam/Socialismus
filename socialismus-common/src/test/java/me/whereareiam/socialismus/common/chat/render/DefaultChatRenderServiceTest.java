@@ -1,7 +1,11 @@
 package me.whereareiam.socialismus.common.chat.render;
 
+import me.whereareiam.semantica.Content;
+import me.whereareiam.socialismus.common.text.RecordingAudience;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.model.chat.message.FormattedChatMessage;
 import me.whereareiam.socialismus.model.chat.render.ChatRenderContext;
+import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.service.chat.render.ChatMessageTransformer;
 import me.whereareiam.socialismus.service.chat.render.ChatPlaceholderResolver;
 import me.whereareiam.socialismus.util.ComponentUtil;
@@ -9,34 +13,37 @@ import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class DefaultChatRenderServiceTest {
+	private final TestTexts texts = TestTexts.of();
+	private final SocialismusPlayer alice = player("Alice");
+	private final SocialismusPlayer bob = player("Bob");
+
 	@Test
 	void renderMessageAppliesTransformersInPriorityOrder() {
-		FormattedChatMessage message = FormattedChatMessage.builder()
-				.content(Component.text("base"))
-				.format(Component.text("{message}"))
-				.build();
+		FormattedChatMessage message = message("{message}", "base");
 
 		DefaultChatRenderService service = new DefaultChatRenderService(
 				() -> Set.of(
 						new SuffixTransformer("-low", -10),
 						new SuffixTransformer("-high", 10)
 				),
-				Set::of
+				Set::of,
+				texts
 		);
 
-		Component rendered = service.renderMessage(message, null);
+		Component rendered = service.renderMessage(message, bob);
 		assertEquals("base-low-high", ComponentUtil.toPlain(rendered));
 	}
 
 	@Test
 	void renderFormatUsesHighestPriorityResolver() {
-		FormattedChatMessage message = FormattedChatMessage.builder()
-				.format(Component.text("hello {foo} {bar} {message}"))
-				.build();
+		FormattedChatMessage message = message("hello {foo} {bar} {message}", "ignored");
 
 		DefaultChatRenderService service = new DefaultChatRenderService(
 				Set::of,
@@ -44,27 +51,52 @@ class DefaultChatRenderServiceTest {
 						new SimpleResolver("foo", Component.text("low"), 1),
 						new SimpleResolver("foo", Component.text("high"), 5),
 						new SimpleResolver("bar", Component.text("bar"), 0)
-				)
+				),
+				texts
 		);
 
-		Component rendered = service.renderFormat(message, null);
-		assertEquals("hello high bar {message}", ComponentUtil.toPlain(rendered));
+		Component rendered = service.renderFormat(message, bob, Component.text("%2$s"));
+		assertEquals("hello high bar %2$s", ComponentUtil.toPlain(rendered));
 	}
 
 	@Test
 	void renderCombinesFormatAndTransformedMessage() {
-		FormattedChatMessage message = FormattedChatMessage.builder()
-				.content(Component.text("msg"))
-				.format(Component.text(">> {message} <<"))
-				.build();
+		FormattedChatMessage message = message(">> {message} <<", "msg");
 
 		DefaultChatRenderService service = new DefaultChatRenderService(
 				() -> Set.of(new SuffixTransformer("X", 0)),
-				Set::of
+				Set::of,
+				texts
 		);
 
-		Component rendered = service.render(message, null);
+		Component rendered = service.render(message, bob);
 		assertEquals(">> msgX <<", ComponentUtil.toPlain(rendered));
+	}
+
+	@Test
+	void aFormatNamesItsWriter_AndNeverReadsWhatTheyWroteAsMarkup() {
+		FormattedChatMessage message = message("<gray>{playerName}:</gray> {message}", "<red>hi");
+
+		DefaultChatRenderService service = new DefaultChatRenderService(Set::of, Set::of, texts);
+
+		assertEquals("Alice: <red>hi", ComponentUtil.toPlain(service.render(message, bob)));
+	}
+
+	private FormattedChatMessage message(String format, String content) {
+		return FormattedChatMessage.builder()
+				.sender(alice)
+				.content(Component.text(content))
+				.format(Content.of(format))
+				.build();
+	}
+
+	private static SocialismusPlayer player(String name) {
+		SocialismusPlayer player = mock(SocialismusPlayer.class);
+		when(player.getUsername()).thenReturn(name);
+		when(player.getUniqueId()).thenReturn(UUID.randomUUID());
+		when(player.getAudience()).thenReturn(new RecordingAudience());
+
+		return player;
 	}
 
 	private static final class SuffixTransformer implements ChatMessageTransformer {

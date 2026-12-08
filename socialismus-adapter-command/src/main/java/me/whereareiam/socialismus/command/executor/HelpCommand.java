@@ -7,16 +7,16 @@ import me.whereareiam.commandant.Help;
 import me.whereareiam.commandant.Pagination;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.commandant.builder.HelpBuilder;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.socialismus.command.help.HelpRenderer;
+import me.whereareiam.semantica.Message;
 import me.whereareiam.socialismus.event.EventListener;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.event.base.SocialisticEvent;
 import me.whereareiam.socialismus.event.plugin.PluginReloadedEvent;
 import me.whereareiam.socialismus.model.CommandDefinition;
 import me.whereareiam.socialismus.model.config.Commands;
-import me.whereareiam.socialismus.model.config.message.Messages;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.service.CommandService;
+import me.whereareiam.socialismus.service.text.TextService;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.annotation.specifier.Range;
 import org.incendo.cloud.annotations.Argument;
@@ -35,24 +35,23 @@ public class HelpCommand implements EventListener {
 	private static final String HOST = "Socialismus";
 
 	private final Provider<Commands> commandsProvider;
-	private final Provider<Messages> messagesProvider;
-	private final Provider<CommandManager<Actor>> commandManagerProvider;
+	private final TextService texts;
+	private final Provider<CommandManager<SocialismusSender>> commandManagerProvider;
 	private final CommandService commandService;
 
-	private HelpBuilder<Actor> helpBuilder;
-	private HelpRenderer helpRenderer;
+	private HelpBuilder<SocialismusSender> helpBuilder;
 	private Map<String, String> cachedArgumentDescriptions;
 
 	@Inject
 	public HelpCommand(
 			@NotNull Provider<Commands> commandsProvider,
-			@NotNull Provider<Messages> messagesProvider,
-			@NotNull Provider<CommandManager<Actor>> commandManagerProvider,
+			@NotNull TextService texts,
+			@NotNull Provider<CommandManager<SocialismusSender>> commandManagerProvider,
 			@NotNull CommandService commandService,
 			@NotNull EventManager eventManager
 	) {
 		this.commandsProvider = commandsProvider;
-		this.messagesProvider = messagesProvider;
+		this.texts = texts;
 		this.commandManagerProvider = commandManagerProvider;
 		this.commandService = commandService;
 		eventManager.register(this);
@@ -60,8 +59,8 @@ public class HelpCommand implements EventListener {
 
 	@Definition("help")
 	@Command("socialismus help [page]")
-	public void command(@NotNull Actor sender, @Argument("page") @Default("1") @Range(min = "1") int page) {
-		sender.sendMessage(getHelpRenderer().render(sender, getHelpBuilder().build(getFilteredCommands(sender), page)));
+	public void command(@NotNull SocialismusSender sender, @Argument("page") @Default("1") @Range(min = "1") int page) {
+		for (Message line : getHelpBuilder().build(getFilteredCommands(sender), page)) texts.messenger().send(sender, line);
 	}
 
 	/**
@@ -70,15 +69,15 @@ public class HelpCommand implements EventListener {
 	 * @return The help builder instance
 	 */
 	@NotNull
-	private HelpBuilder<Actor> getHelpBuilder() {
+	private HelpBuilder<SocialismusSender> getHelpBuilder() {
 		if (helpBuilder == null) {
 			Commands.Behavior behavior = commandsProvider.get().getBehavior();
 			String pageCommand = pageCommand();
 
-			helpBuilder = Help.<Actor>builder(HelpRenderer.PREFIX, HelpRenderer.ARGUMENTS)
+			helpBuilder = Help.<SocialismusSender>builder()
 					.host(HOST)
 					.argumentNames(getArgumentDescriptions())
-					.pagination(Pagination.builder(HelpRenderer.PREFIX + '.' + HelpBuilder.PAGINATION, HelpRenderer.ARGUMENTS)
+					.pagination(Pagination.builder()
 							.pageCommand(page -> pageCommand + page)
 							.showIfOnePage(behavior.getPagination().isShowIfOnePage())
 							.showPreviousOnFirst(behavior.getPagination().isShowPreviousOnFirst())
@@ -89,15 +88,6 @@ public class HelpCommand implements EventListener {
 					.build();
 		}
 		return helpBuilder;
-	}
-
-	@NotNull
-	private HelpRenderer getHelpRenderer() {
-		if (helpRenderer == null) {
-			Messages messages = messagesProvider.get();
-			helpRenderer = HelpRenderer.of(messages.getCommands().getHelp(), messages.getCommands().getPagination());
-		}
-		return helpRenderer;
 	}
 
 	// The command that opens a page of help, by the first alias of the main command and of help.
@@ -145,8 +135,8 @@ public class HelpCommand implements EventListener {
 	 * @return Collection of commands the sender has permission to see
 	 */
 	@NotNull
-	private Collection<org.incendo.cloud.Command<Actor>> getFilteredCommands(@NotNull Actor sender) {
-		CommandManager<Actor> commandManager = commandManagerProvider.get();
+	private Collection<org.incendo.cloud.Command<SocialismusSender>> getFilteredCommands(@NotNull SocialismusSender sender) {
+		CommandManager<SocialismusSender> commandManager = commandManagerProvider.get();
 
 		return commandManager.commands()
 				.stream()
@@ -157,7 +147,6 @@ public class HelpCommand implements EventListener {
 	@SocialisticEvent
 	public void onReloaded(PluginReloadedEvent event) {
 		helpBuilder = null;
-		helpRenderer = null;
 		cachedArgumentDescriptions = null;
 	}
 }

@@ -9,13 +9,12 @@ import com.google.inject.name.Names;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.socialismus.module.mentionator.api.MentionatorService;
 import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorCommands;
-import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorMessages;
 import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorSettings;
 import me.whereareiam.socialismus.module.mentionator.api.model.notification.Notification;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.Tag;
+import me.whereareiam.socialismus.module.mentionator.api.text.GeneratedMentionatorMessages;
+import me.whereareiam.socialismus.module.mentionator.api.text.MentionatorMessages;
 import me.whereareiam.socialismus.module.mentionator.common.config.provider.MentionatorCommandsProvider;
-import me.whereareiam.socialismus.module.mentionator.common.config.provider.MentionatorMessagesProvider;
-import me.whereareiam.socialismus.module.mentionator.common.config.provider.MentionatorPhrasesProvider;
 import me.whereareiam.socialismus.module.mentionator.common.config.provider.MentionatorSettingsProvider;
 import me.whereareiam.socialismus.module.mentionator.common.config.provider.NotificationsProvider;
 import me.whereareiam.socialismus.module.mentionator.common.config.provider.TagsProvider;
@@ -44,13 +43,10 @@ public class CommonConfiguration extends AbstractModule {
 		bind(MentionatorSettingsProvider.class).asEagerSingleton();
 		bind(MentionatorSettings.class).toProvider(MentionatorSettingsProvider.class);
 
-		bind(MentionatorMessagesProvider.class).asEagerSingleton();
-		bind(MentionatorMessages.class).toProvider(MentionatorMessagesProvider.class);
+		bind(MentionatorMessages.class).toInstance(new GeneratedMentionatorMessages());
 
 		bind(MentionatorCommandsProvider.class).asEagerSingleton();
 		bind(MentionatorCommands.class).toProvider(MentionatorCommandsProvider.class);
-
-		bind(MentionatorPhrasesProvider.class).asEagerSingleton();
 
 		bind(TagsProvider.class).asEagerSingleton();
 		bind(new TypeLiteral<List<Tag>>() {}).toProvider(TagsProvider.class);

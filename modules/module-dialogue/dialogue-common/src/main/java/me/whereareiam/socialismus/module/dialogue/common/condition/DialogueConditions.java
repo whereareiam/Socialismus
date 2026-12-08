@@ -20,8 +20,7 @@ import me.whereareiam.socialismus.module.dialogue.api.model.DialogueFormat;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.MessagingFormats;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.ModerationFormats;
-import me.whereareiam.socialismus.service.phrase.PhraseScope;
-import me.whereareiam.socialismus.service.phrase.Phrasebook;
+import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.style.Styles;
 import me.whereareiam.socialismus.service.style.TextStyle;
 import org.jetbrains.annotations.NotNull;
@@ -43,10 +42,8 @@ import static me.whereareiam.socialismus.model.condition.ConditionParts.SENDER;
  */
 @Singleton
 public class DialogueConditions implements EventListener {
-	private static final String PHRASE_SCOPE = "dialogue";
-
 	private final Conditions conditions;
-	private final PhraseScope phrases;
+	private final ConditionTexts texts;
 	private final Styles styles;
 	private final Provider<DialogueSettings> settings;
 	private final Provider<MessagingFormats> messagingFormats;
@@ -56,14 +53,14 @@ public class DialogueConditions implements EventListener {
 	@Inject
 	public DialogueConditions(
 			@NotNull Conditions conditions,
-			@NotNull Phrasebook phrases,
+			@NotNull ConditionTexts texts,
 			@NotNull Styles styles,
 			@NotNull Provider<DialogueSettings> settings,
 			@NotNull Provider<MessagingFormats> messagingFormats,
 			@NotNull Provider<ModerationFormats> moderationFormats
 	) {
 		this.conditions = conditions;
-		this.phrases = phrases.scope(PHRASE_SCOPE);
+		this.texts = texts;
 		this.styles = styles;
 		this.settings = settings;
 		this.messagingFormats = messagingFormats;
@@ -73,7 +70,7 @@ public class DialogueConditions implements EventListener {
 	/**
 	 * Binds the places of the settings and the formats, replacing those bound before.
 	 *
-	 * @throws ConditionException when a list cannot be bound or refers to a phrase no file has; it names the path,
+	 * @throws ConditionException when a list cannot be bound or carries a text with a syntax error or one no language has; it names the path,
 	 *                            and the previous places stay
 	 */
 	public synchronized void bind() {
@@ -83,7 +80,7 @@ public class DialogueConditions implements EventListener {
 		formats.put("formats.moderation.spy", moderationFormats.get().getSpy());
 
 		DialoguePlaces previous = places;
-		places = DialoguePlaces.bind(conditions, phrases, styles, settings.get(), formats);
+		places = DialoguePlaces.bind(conditions, texts, styles, settings.get(), formats);
 		if (previous != null) previous.close();
 	}
 
@@ -94,16 +91,6 @@ public class DialogueConditions implements EventListener {
 		if (places != null) places.close();
 
 		places = null;
-	}
-
-	/**
-	 * The phrases Dialogue tells, in the scope {@code dialogue}, such as
-	 * {@code dialogue.denied.sender.permission.missing}.
-	 *
-	 * @return the scope of Dialogue's phrases
-	 */
-	public @NotNull PhraseScope phrases() {
-		return phrases;
 	}
 
 	@SocialisticEvent

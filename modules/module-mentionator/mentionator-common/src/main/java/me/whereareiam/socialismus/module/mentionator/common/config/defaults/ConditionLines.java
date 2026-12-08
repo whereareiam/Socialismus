@@ -41,7 +41,7 @@ final class ConditionLines {
 
 	/**
 	 * A list whose lines carry the text a refused sender is told, such as {@code cooldown: 5m} with
-	 * {@code denied: "<ref:everyone-cooldown>"}, read as Configura reads the file. Building a line of two entries
+	 * {@code denied: "{@mentionator.everyone-cooldown}"}, read as Configura reads the file. Building a line of two entries
 	 * ourselves would call Conditia with the map types of Java 21, which the jar rewritten for Java 11 no longer
 	 * names.
 	 *

@@ -1,6 +1,6 @@
 plugins {
     id("module-java")
-    alias(libs.plugins.attache)
+    id("me.whereareiam.attache")
 }
 
 dependencies {
@@ -10,7 +10,6 @@ dependencies {
     attache(libs.cloud.annotations)
     attache(libs.cloud.cooldowns)
     attache(libs.cloud.minecraft.extras)
-    attache(libs.commandant.common)
 
     testImplementation(libs.cloud.core)
 }

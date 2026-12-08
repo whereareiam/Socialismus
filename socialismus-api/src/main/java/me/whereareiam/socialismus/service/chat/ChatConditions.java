@@ -1,7 +1,6 @@
 package me.whereareiam.socialismus.service.chat;
 
 import me.whereareiam.socialismus.model.chat.Chat;
-import me.whereareiam.socialismus.service.phrase.PhraseScope;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -20,14 +19,6 @@ import java.util.Optional;
  * where it checks them, not once for good.</p>
  */
 public interface ChatConditions {
-	/**
-	 * The phrases chats tell, in the scope {@code chat}, such as {@code chat.denied.world.outside} or
-	 * {@code chat.staff-only}.
-	 *
-	 * @return the scope of the chats' phrases
-	 */
-	@NotNull PhraseScope phrases();
-
 	/**
 	 * Finds the places of a chat.
 	 *

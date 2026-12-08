@@ -1,23 +1,19 @@
 package me.whereareiam.socialismus.common.chat.toggle;
 
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import me.whereareiam.socialismus.Serializer;
 import me.whereareiam.socialismus.common.config.SerializationServiceAdapter;
-import me.whereareiam.socialismus.common.config.defaults.chat.ChatMessagesDefaults;
 import me.whereareiam.socialismus.common.config.defaults.chat.ChatSettingsDefaults;
 import me.whereareiam.socialismus.common.store.DefaultStores;
+import me.whereareiam.socialismus.common.text.GeneratedChatMessages;
+import me.whereareiam.socialismus.common.text.RecordingAudience;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.model.chat.Chat;
-import me.whereareiam.socialismus.model.chat.ChatMessages;
 import me.whereareiam.socialismus.model.chat.ChatParameters;
 import me.whereareiam.socialismus.model.chat.ChatSettings;
 import me.whereareiam.socialismus.model.chat.InternalChat;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.service.container.ChatContainerService;
-import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,19 +25,16 @@ import static org.mockito.Mockito.*;
 
 class DefaultChatToggleServiceTest {
 	private final ChatSettings settings = new ChatSettingsDefaults().supply(new ChatSettings());
-	private final ChatMessages messages = new ChatMessagesDefaults().supply(new ChatMessages());
+	private final RecordingAudience audience = new RecordingAudience();
 	private final ChatContainerService chats = mock(ChatContainerService.class);
 	private final ChatToggles toggles = new ChatToggles(new DefaultStores(new SerializationServiceAdapter()));
-	private final DefaultChatToggleService service = new DefaultChatToggleService(() -> settings, () -> messages, chats, toggles);
+	private final DefaultChatToggleService service = new DefaultChatToggleService(() -> settings, TestTexts.of(), new GeneratedChatMessages(), chats, toggles);
 	private final SocialismusPlayer bob = mock(SocialismusPlayer.class);
 	private final UUID bobId = UUID.randomUUID();
 
 	@BeforeEach
 	void setUp() {
-		SerializerEngine engine = mock(SerializerEngine.class);
-		when(engine.serialize(any(SerializerContent.class)))
-				.thenAnswer(call -> Component.text(call.getArgument(0, SerializerContent.class).getMessage()));
-		Serializer.initialize(() -> engine);
+		when(bob.getAudience()).thenReturn(audience);
 		when(bob.getUniqueId()).thenReturn(bobId);
 		when(chats.getChat(any())).thenReturn(Optional.empty());
 		when(chats.getChat("global")).thenReturn(Optional.of(chat("global", true)));
@@ -52,7 +45,7 @@ class DefaultChatToggleServiceTest {
 	void turnsAChatOffAndBackOn() {
 		service.toggle(bob, "global");
 		assertTrue(toggles.isOff(bobId, "global"));
-		assertEquals(messages.getToggle().getOff(), told());
+		assertEquals("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | You no longer see global chat.", told());
 
 		service.toggle(bob, "global");
 		assertFalse(toggles.isOff(bobId, "global"));
@@ -63,14 +56,14 @@ class DefaultChatToggleServiceTest {
 		service.toggle(bob, "staff");
 
 		assertFalse(toggles.isOff(bobId, "staff"));
-		assertEquals(messages.getToggle().getNotToggleable(), told());
+		assertEquals("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | staff chat cannot be turned off.", told());
 	}
 
 	@Test
 	void refusesAnUnknownChat() {
 		service.toggle(bob, "nope");
 
-		assertEquals(messages.getToggle().getUnknown(), told());
+		assertEquals("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | There is no chat nope.", told());
 	}
 
 	@Test
@@ -80,14 +73,11 @@ class DefaultChatToggleServiceTest {
 		service.toggle(bob, "global");
 
 		assertFalse(toggles.isOff(bobId, "global"));
-		assertEquals(messages.getToggle().getUnavailable(), told());
+		assertEquals("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | Chats cannot be turned off here.", told());
 	}
 
 	private String told() {
-		ArgumentCaptor<Component> notice = ArgumentCaptor.forClass(Component.class);
-		verify(bob, atLeastOnce()).sendMessage(notice.capture());
-
-		return ((net.kyori.adventure.text.TextComponent) notice.getValue()).content();
+		return audience.shown().getLast();
 	}
 
 	private static InternalChat chat(String id, boolean toggleable) {

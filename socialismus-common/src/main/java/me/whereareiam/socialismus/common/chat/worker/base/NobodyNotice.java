@@ -4,13 +4,12 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.conditia.result.Verdict;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.socialismus.common.text.ChatMessages;
 import me.whereareiam.socialismus.model.chat.Chat;
-import me.whereareiam.socialismus.model.phrase.Phrase;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
-import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
-import me.whereareiam.socialismus.service.phrase.PhraseScope;
+import me.whereareiam.socialismus.service.text.TextService;
 
 import java.util.Comparator;
 import java.util.List;
@@ -27,10 +26,11 @@ import java.util.stream.Collectors;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class NobodyNotice {
-	private static final String NOBODY = "nobody";
+	private static final String PREFIX = "chat";
 
 	private final ConditionTexts texts;
-	private final ChatConditions conditions;
+	private final TextService textService;
+	private final ChatMessages messages;
 
 	/**
 	 * Tells the sender why the message reached nobody.
@@ -40,13 +40,11 @@ public class NobodyNotice {
 	 * @param refusals the refusals of the players the chat's {@code reaches} did not let through
 	 */
 	public void tell(SocialismusPlayer sender, Chat chat, List<Verdict.Failed> refusals) {
-		Map<String, String> placeholders = Map.of("chat", chat.getId());
-		PhraseScope phrases = conditions.phrases();
-		Optional<Phrase> phrase = mostCommon(refusals)
-				.flatMap(refusal -> texts.denied(refusal, phrases, placeholders))
-				.or(() -> phrases.phrase(NOBODY, placeholders));
+		Optional<Display> reason = mostCommon(refusals)
+				.flatMap(refusal -> texts.denied(refusal, PREFIX, Map.of("chat", chat.getId())));
 
-		phrase.ifPresent(found -> sender.sendMessage(Serializer.serialize(found.toContent(sender))));
+		if (reason.isPresent()) textService.messenger().send(sender, reason.get());
+		else textService.messenger().send(sender, messages.nobody());
 	}
 
 	static Optional<Verdict.Failed> mostCommon(List<Verdict.Failed> refusals) {

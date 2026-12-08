@@ -18,7 +18,6 @@ import me.whereareiam.socialismus.model.scheduler.PeriodicalRunnableTask;
 import me.whereareiam.socialismus.module.ModuleContext;
 import me.whereareiam.socialismus.module.SocialisticModule;
 import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorCommands;
-import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorMessages;
 import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorSettings;
 import me.whereareiam.socialismus.module.mentionator.command.CommandRegistrar;
 import me.whereareiam.socialismus.module.mentionator.common.CommonConfiguration;
@@ -27,8 +26,6 @@ import me.whereareiam.socialismus.module.mentionator.common.condition.Mentionato
 import me.whereareiam.socialismus.module.mentionator.common.condition.ReachedCondition;
 import me.whereareiam.socialismus.module.mentionator.common.condition.TargetedCondition;
 import me.whereareiam.socialismus.module.mentionator.common.config.provider.MentionatorCommandsProvider;
-import me.whereareiam.socialismus.module.mentionator.common.config.provider.MentionatorMessagesProvider;
-import me.whereareiam.socialismus.module.mentionator.common.config.provider.MentionatorPhrasesProvider;
 import me.whereareiam.socialismus.module.mentionator.common.config.provider.MentionatorSettingsProvider;
 import me.whereareiam.socialismus.module.mentionator.common.config.provider.NotificationsProvider;
 import me.whereareiam.socialismus.module.mentionator.common.config.provider.TagsProvider;
@@ -46,8 +43,7 @@ import me.whereareiam.socialismus.service.Scheduler;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.chat.render.ChatMessageTransformer;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
-import me.whereareiam.socialismus.service.phrase.PhraseSource;
-import me.whereareiam.socialismus.service.phrase.Phrasebook;
+import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.store.Stores;
 import org.jetbrains.annotations.NotNull;
 
@@ -70,12 +66,14 @@ public class Mentionator implements SocialisticModule {
 	private final Injector parentInjector;
 	private final Registry<Reloadable> reloadableRegistry;
 	private Injector injector;
-	private PhraseSource phraseSource;
 	// Set only while SocialismusNetwork is enabled, so its classes load only then.
 	private MentionatorNetwork network;
 
 	@Override
 	public void enable(@NotNull ModuleContext context) {
+		TextService texts = parentInjector.getInstance(TextService.class);
+		context.onClose(texts.add(context.descriptor().getId(), Mentionator.class, context.dataFolder()));
+
 		injector = Guice.createInjector(
 				new MentionatorInjectorConfiguration(
 						reloadableRegistry,
@@ -84,7 +82,7 @@ public class Mentionator implements SocialisticModule {
 						parentInjector.getInstance(PlayerRegistry.class),
 						parentInjector.getInstance(Conditions.class),
 						parentInjector.getInstance(ConditionTexts.class),
-						parentInjector.getInstance(Phrasebook.class),
+						texts,
 						parentInjector.getInstance(EventManager.class),
 						parentInjector.getInstance(Stores.class),
 						parentInjector.getInstance(Key.get(new TypeLiteral<WorkerProcessor<ChatMessage>>() {})),
@@ -95,10 +93,7 @@ public class Mentionator implements SocialisticModule {
 		);
 
 		// Writes every document, so an administrator finds them all after the first start.
-		Stream.of(MentionatorSettings.class, MentionatorMessages.class, MentionatorCommands.class).forEach(injector::getInstance);
-		MentionatorPhrasesProvider phrases = injector.getInstance(MentionatorPhrasesProvider.class);
-		phrases.get();
-		phraseSource = injector.getInstance(Phrasebook.class).add(ID, phrases::get);
+		Stream.of(MentionatorSettings.class, MentionatorCommands.class).forEach(injector::getInstance);
 
 		context.conditions().register(new TargetedCondition());
 		context.conditions().register(injector.getInstance(ReachedCondition.class));
@@ -133,15 +128,9 @@ public class Mentionator implements SocialisticModule {
 		}
 		injector.getInstance(ChatCompletions.class).clear();
 		injector.getInstance(MentionatorConditions.class).close();
-		if (phraseSource != null) {
-			phraseSource.close();
-			phraseSource = null;
-		}
 		Stream.of(
 				MentionatorSettingsProvider.class,
-				MentionatorMessagesProvider.class,
 				MentionatorCommandsProvider.class,
-				MentionatorPhrasesProvider.class,
 				TagsProvider.class,
 				NotificationsProvider.class
 		).map(injector::getInstance).forEach(reloadableRegistry::unregister);

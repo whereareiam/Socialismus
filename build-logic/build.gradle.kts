@@ -23,4 +23,5 @@ dependencies {
     implementation(libs.lombok.plugin)
     implementation(libs.toolkit.publish.maven)
     implementation(libs.jvmdowngrader)
+    implementation(libs.attache.gradle.plugin)
 }

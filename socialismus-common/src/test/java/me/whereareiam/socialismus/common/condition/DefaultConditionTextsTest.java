@@ -2,10 +2,11 @@ package me.whereareiam.socialismus.common.condition;
 
 import me.whereareiam.conditia.result.Reason;
 import me.whereareiam.conditia.result.Verdict;
-import me.whereareiam.socialismus.common.phrase.DefaultPhrasebook;
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.keystone.type.part.Chat;
+import me.whereareiam.semantica.Value;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.model.condition.ConditionParts;
-import me.whereareiam.socialismus.model.phrase.Phrase;
-import me.whereareiam.socialismus.model.phrase.Phrases;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
@@ -17,66 +18,67 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DefaultConditionTextsTest {
-	private static final Verdict.Failed OUTSIDE = outside(Map.of());
+	private static final Verdict.Failed OUTSIDE = failed(ConditionParts.SENDER, Map.of());
 
-	private Phrases phrases = Phrases.builder()
-			.section("denied", denied -> denied
-					.text("world.outside", "Not in {world}")
-					.text("recipient.world.outside", "{recipientName} is not here"))
-			.section("chat", chat -> chat
-					.text("staff-only", "Only staff write in {chat}.")
-					.section("denied", denied -> denied.text("world.outside", "{chat} is not for {world}")))
-			.build();
-	private final DefaultPhrasebook phrasebook = new DefaultPhrasebook(() -> phrases);
-	private final DefaultConditionTexts texts = new DefaultConditionTexts(phrasebook);
+	private final DefaultConditionTexts texts = new DefaultConditionTexts(TestTexts.of());
 
 	@Test
-	void wordsAReasonWithThePhraseOfTheFeaturesScopeFirst() {
-		Phrase reason = texts.denied(OUTSIDE, phrasebook.scope("chat"), Map.of("chat", "local")).orElseThrow();
+	void wordsAReasonWithTheTextOfTheFeaturesPrefixFirst() {
+		Display reason = texts.denied(OUTSIDE, "chat", Map.of("chat", "local")).orElseThrow();
 
-		assertEquals("{chat} is not for {world}", reason.getMessage());
-		assertEquals(Map.of("chat", "local", "world", "world_nether"), reason.getPlaceholders());
+		assertEquals("{@chat.denied.world.outside}", source(reason));
+		assertEquals(Map.of("chat", Value.text("local"), "world", Value.text("world_nether")), reason.getValues());
 	}
 
 	@Test
-	void wordsAReasonTheScopeLeavesWithTheRootPhrase() {
-		assertEquals("Not in {world}", texts.denied(OUTSIDE, phrasebook.scope("dialogue"), Map.of()).orElseThrow().getMessage());
+	void wordsAReasonThePrefixLeavesWithSocialismussOwnText() {
+		assertEquals("{@conditions.denied.world.outside}", source(texts.denied(OUTSIDE, "dialogue", Map.of()).orElseThrow()));
 	}
 
 	@Test
-	void wordsAReasonAboutAPartWithThePartsPhraseFirst() {
-		Verdict.Failed recipient = new Verdict.Failed("messaging.reaches[0].world", "world", List.of(ConditionParts.RECIPIENT),
-				Optional.of(new Outside("world_nether")));
+	void wordsAReasonAboutAPartWithThePartsTextFirst() {
+		Verdict.Failed recipient = failed(ConditionParts.RECIPIENT, Map.of());
 
-		assertEquals("{recipientName} is not here", texts.denied(recipient, phrasebook.scope(""), Map.of()).orElseThrow().getMessage());
+		assertEquals("{@chat.denied.recipient.world.outside}", source(texts.denied(recipient, "chat", Map.of()).orElseThrow()));
 	}
 
 	@Test
-	void prefersTheLinesDeniedText_AndRendersItsReferences() {
-		Verdict.Failed failed = outside(Map.of("denied", "<red><ref:staff-only>"));
+	void prefersTheLinesDeniedText() {
+		Verdict.Failed failed = failed(ConditionParts.SENDER, Map.of("denied", "<red>{@chat.shout-unheard}"));
 
-		assertEquals("<red>Only staff write in {chat}.", texts.denied(failed, phrasebook.scope("chat"), Map.of()).orElseThrow().getMessage());
+		assertEquals("<red>{@chat.shout-unheard}", source(texts.denied(failed, "chat", Map.of()).orElseThrow()));
 	}
 
 	@Test
 	void addsTheLinesHint_AfterWhyItDenied() {
-		Verdict.Failed failed = outside(Map.of("hint", "Use /spawn."));
+		Verdict.Failed failed = failed(ConditionParts.SENDER, Map.of("hint", "Use /spawn."));
 
-		assertEquals("{chat} is not for {world}\nUse /spawn.", texts.denied(failed, phrasebook.scope("chat"), Map.of()).orElseThrow().getMessage());
+		assertEquals("{@chat.denied.world.outside}\nUse /spawn.", source(texts.denied(failed, "chat", Map.of()).orElseThrow()));
 	}
 
 	@Test
 	void wordsNothingWithoutAReasonOrAText() {
-		Verdict.Failed any = new Verdict.Failed("chats.local.requires[0].any", "any", List.of(), Optional.empty());
-		phrases = Phrases.builder().section("denied", denied -> denied.text("world.outside", " ")).build();
+		Verdict.Failed unworded = new Verdict.Failed("chats.local.requires[0].unknown", "unknown", List.of(ConditionParts.SENDER),
+				Optional.of(new Outside("world_nether")), Map.of());
+		Verdict.Failed nothing = new Verdict.Failed("chats.local.requires[0].world", "world", List.of(ConditionParts.SENDER),
+				Optional.empty(), Map.of());
 
-		assertTrue(texts.denied(any, phrasebook.scope("chat"), Map.of()).isEmpty());
-		assertTrue(texts.denied(OUTSIDE, phrasebook.scope(""), Map.of()).isEmpty());
+		assertTrue(texts.denied(unworded, "chat", Map.of()).isEmpty());
+		assertTrue(texts.denied(nothing, "chat", Map.of()).isEmpty());
 	}
 
-	private static Verdict.Failed outside(Map<String, String> wording) {
-		return new Verdict.Failed("chats.local.requires[0].world", "world", List.of(ConditionParts.SENDER),
-				Optional.of(new Outside("world_nether")), wording);
+	@Test
+	void aModulesConditionIsWordedUnderItsIdAsASegment() {
+		assertEquals("greeter.playtime.short", DefaultConditionTexts.segments("greeter:playtime.short"));
+		assertEquals("world.outside", DefaultConditionTexts.segments("world.outside"));
+	}
+
+	private static String source(Display display) {
+		return ((Chat) display.getParts().getFirst()).getText().getSource();
+	}
+
+	private static Verdict.Failed failed(me.whereareiam.conditia.model.Part<?> part, Map<String, String> wording) {
+		return new Verdict.Failed("chats.local.requires[0].world", "world", List.of(part), Optional.of(new Outside("world_nether")), wording);
 	}
 
 	private record Outside(String world) implements Reason {

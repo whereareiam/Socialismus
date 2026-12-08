@@ -9,6 +9,8 @@ import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -33,6 +35,14 @@ public final class NetworkPlayer extends SocialismusPlayer {
 	@Override
 	public void sendMessage(@NotNull Component message) {
 		// Reaches the player only through the node that hosts them.
+	}
+
+	/**
+	 * A player of another node: its server words the texts that reach it, in its client's language.
+	 */
+	@Override
+	public @NotNull Optional<Locale> getLanguage() {
+		return Optional.empty();
 	}
 
 	@Override

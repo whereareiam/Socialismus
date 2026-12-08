@@ -4,6 +4,7 @@ import com.google.inject.Singleton;
 import me.whereareiam.conditia.model.Node;
 import me.whereareiam.conditia.model.Requirements;
 import me.whereareiam.configura.merge.defaults.DefaultsProvider;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.common.config.dynamic.ChatsConfig;
 import me.whereareiam.socialismus.model.chat.Chat;
 import me.whereareiam.socialismus.model.chat.ChatFormat;
@@ -33,7 +34,7 @@ public class ChatDefaults implements DefaultsProvider<ChatsConfig> {
 								.strip(true)
 								.build()
 				),
-				List.of(new ChatFormat("{clear}<gray>[F] {playerName}: <white>{message}", Requirements.none())),
+				List.of(new ChatFormat(Content.of("{clear}<gray>[F] {playerName}: <white>{message}"), Requirements.none())),
 				Requirements.none(),
 				Requirements.none()
 		);
@@ -51,8 +52,8 @@ public class ChatDefaults implements DefaultsProvider<ChatsConfig> {
 								.build()
 				),
 				List.of(
-						new ChatFormat("{clear}<gray>[L] {playerName}: <white>{message}", Requirements.none()),
-						new ChatFormat("{clear}<gray>[L] {playerName}: <gold>{message}", ConditionLists.permission("socialismus.admin"))
+						new ChatFormat(Content.of("{clear}<gray>[L] {playerName}: <white>{message}"), Requirements.none()),
+						new ChatFormat(Content.of("{clear}<gray>[L] {playerName}: <gold>{message}"), ConditionLists.permission("socialismus.admin"))
 				),
 				ConditionLists.permission("socialismus.chat.local"),
 				ConditionLines.of(
@@ -74,8 +75,8 @@ public class ChatDefaults implements DefaultsProvider<ChatsConfig> {
 								.build()
 				),
 				List.of(
-						new ChatFormat("{clear}<gray>[G] {playerName}: <white>{message}", Requirements.none()),
-						new ChatFormat("{clear}<gray>[G] {playerName}: <gold>{message}", ConditionLists.permission("socialismus.admin"))
+						new ChatFormat(Content.of("{clear}<gray>[G] {playerName}: <white>{message}"), Requirements.none()),
+						new ChatFormat(Content.of("{clear}<gray>[G] {playerName}: <gold>{message}"), ConditionLists.permission("socialismus.admin"))
 				),
 				Requirements.none(),
 				Requirements.none()

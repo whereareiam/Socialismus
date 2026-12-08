@@ -3,6 +3,7 @@ package me.whereareiam.socialismus.common.config.defaults.chat;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.conditia.model.Requirements;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.model.chat.Chat;
 import me.whereareiam.socialismus.model.chat.ChatFormat;
 import me.whereareiam.socialismus.model.chat.trigger.SymbolChatTrigger;
@@ -21,7 +22,7 @@ import static me.whereareiam.socialismus.common.config.defaults.chat.ConditionLi
 /**
  * Chats written into the defaults to show what {@code requires} and {@code reaches} can say, each turned off: a
  * chat that is not enabled is neither loaded nor checked, so a placeholder plugin it names need not be installed.
- * Their texts are phrases of {@code phrases.yml} they refer to with {@code <ref:...>}.
+ * Their texts are texts of {@code languages/<language>/chat.yml} they pull in as {@code {@chat.shout-unheard}}.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class ShowcaseChats {
@@ -41,7 +42,7 @@ final class ShowcaseChats {
 				"?",
 				"{clear}<gray>[Shout] {playerName}: <yellow>{message}",
 				Requirements.none(),
-				ConditionLines.of(denied(line("nearby", "500"), "<ref:shout-unheard>"))
+				ConditionLines.of(denied(line("nearby", "500"), "{@chat.shout-unheard}"))
 		);
 	}
 
@@ -62,7 +63,7 @@ final class ShowcaseChats {
 				"town",
 				"+",
 				"{clear}<green>[Town] {playerName}: <white>{message}",
-				ConditionLines.of(denied(not(line("placeholder", block("text", town, "is", ""))), "<ref:town-needed>")),
+				ConditionLines.of(denied(not(line("placeholder", block("text", town, "is", ""))), "{@chat.town-needed}")),
 				ConditionLines.of(line("same", block("placeholder", town)))
 		);
 	}
@@ -97,7 +98,7 @@ final class ShowcaseChats {
 						.symbol(symbol)
 						.strip(true)
 						.build()))
-				.formats(List.of(new ChatFormat(format, Requirements.none())))
+				.formats(List.of(new ChatFormat(Content.of(format), Requirements.none())))
 				.requires(requires)
 				.reaches(reaches)
 				.build();

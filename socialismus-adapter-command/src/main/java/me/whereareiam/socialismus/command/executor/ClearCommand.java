@@ -5,17 +5,16 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.annotation.Definition;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.semantica.Message;
+import me.whereareiam.socialismus.command.text.CommandMessages;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.model.chat.ChatSettings;
-import me.whereareiam.socialismus.model.config.message.Messages;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.service.chat.ChatHistoryConditions;
 import me.whereareiam.socialismus.service.chat.ChatHistoryService;
 import me.whereareiam.socialismus.service.container.ChatHistoryContainerService;
-import net.kyori.adventure.text.Component;
+import me.whereareiam.socialismus.service.text.TextService;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
@@ -23,7 +22,8 @@ import org.jetbrains.annotations.NotNull;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class ClearCommand {
-	private final Provider<Messages> messages;
+	private final TextService texts;
+	private final CommandMessages messages;
 	private final Provider<ChatSettings> chatSettings;
 
 	private final ChatHistoryService chatHistory;
@@ -33,7 +33,7 @@ public class ClearCommand {
 
 	@Definition("clear")
 	@Command("socialismus clear [context]")
-	public void command(@NotNull Actor actor, @Argument("context") String context) {
+	public void command(@NotNull SocialismusSender actor, @Argument("context") String context) {
 		if (context == null) {
 			handleNumericContext(actor, chatSettings.get().getHistory().getHistorySize());
 			return;
@@ -46,7 +46,7 @@ public class ClearCommand {
 		}
 	}
 
-	private void handleCommand(@NotNull Actor actor, String context) {
+	private void handleCommand(@NotNull SocialismusSender actor, String context) {
 		try {
 			int number = Integer.parseInt(context);
 			if (number >= 1 && number <= chatSettings.get().getHistory().getHistorySize()) {
@@ -60,43 +60,40 @@ public class ClearCommand {
 		}
 	}
 
-	private void handleNumericContext(@NotNull Actor actor, int number) {
+	private void handleNumericContext(@NotNull SocialismusSender actor, int number) {
 		if (hasMinimumMessages()) {
-			actor.sendMessage(Serializer.serialize(actor, messages.get().getCommands().getClearCommand().getNotEnoughHistory()));
+			texts.messenger().send(actor, messages.clear().notEnoughHistory());
 			return;
 		}
 
 		int count = chatHistory.removeMessages(number);
-		sendResponse(actor, count, messages.get().getCommands().getClearCommand().getClearedAmount(), messages.get().getCommands().getClearCommand().getNoHistory());
+		tell(actor, count, messages.clear().noHistory());
 	}
 
-	private void handleInvalidNumber(@NotNull Actor actor, int number) {
+	private void handleInvalidNumber(@NotNull SocialismusSender actor, int number) {
 		if (hasMinimumMessages()) {
-			actor.sendMessage(Serializer.serialize(actor, messages.get().getCommands().getClearCommand().getNotEnoughHistory()));
+			texts.messenger().send(actor, messages.clear().notEnoughHistory());
 			return;
 		}
 
 		boolean removed = chatHistory.removeMessage(number);
-		sendResponse(actor, removed, messages.get().getCommands().getClearCommand().getCleared(), messages.get().getCommands().getClearCommand().getNoIdHistory(), number);
+		if (removed) Logger.info("Deleted message from chat history by %s", actor.getUsername());
+		texts.messenger().send(actor, removed ? messages.clear().cleared() : messages.clear().noIdHistory(number));
 	}
 
-	private void handleNonNumericContext(@NotNull Actor actor, String context) {
+	private void handleNonNumericContext(@NotNull SocialismusSender actor, String context) {
 		if (hasMinimumMessages()) {
-			actor.sendMessage(Serializer.serialize(actor, messages.get().getCommands().getClearCommand().getNotEnoughHistory()));
+			texts.messenger().send(actor, messages.clear().notEnoughHistory());
 			return;
 		}
 
 		if (bypasses(context)) {
-			actor.sendMessage(Serializer.serialize(actor, messages.get().getCommands().getClearCommand().getBypassUser()));
+			texts.messenger().send(actor, messages.clear().bypassUser());
 			return;
 		}
 
 		int count = chatHistory.removeMessages(context);
-		sendResponse(
-				actor, count,
-				messages.get().getCommands().getClearCommand().getClearedAmount(),
-				messages.get().getCommands().getClearCommand().getNoUserHistory()
-		);
+		tell(actor, count, messages.clear().noUserHistory(context));
 	}
 
 	/**
@@ -113,33 +110,8 @@ public class ClearCommand {
 		return containerService.getMessages().size() < 5;
 	}
 
-	private void sendResponse(@NotNull Actor actor, int count, String successMessage, String failureMessage) {
-		if (count > 0) {
-			Logger.info("Deleted %s messages from chat history by %s", count, actor.getUsername());
-			actor.sendMessage(Serializer.serialize(SerializerContent.builder()
-					.receiver(actor)
-					.message(successMessage)
-					.placeholder("amount", String.valueOf(count))
-					.build())
-			);
-		} else {
-			Component component = Serializer.serialize(actor, failureMessage);
-			actor.sendMessage(component);
-		}
-	}
-
-	private void sendResponse(@NotNull Actor actor, boolean removed, String successMessage, String failureMessage, int id) {
-		if (removed) {
-			Logger.info("Deleted message from chat history by %s", actor.getUsername());
-			actor.sendMessage(Serializer.serialize(actor, successMessage));
-			return;
-		}
-
-		actor.sendMessage(Serializer.serialize(SerializerContent.builder()
-				.receiver(actor)
-				.message(failureMessage)
-				.placeholder("id", String.valueOf(id))
-				.build())
-		);
+	private void tell(@NotNull SocialismusSender actor, int count, @NotNull Message nothing) {
+		if (count > 0) Logger.info("Deleted %s messages from chat history by %s", count, actor.getUsername());
+		texts.messenger().send(actor, count > 0 ? messages.clear().clearedAmount(count) : nothing);
 	}
 }

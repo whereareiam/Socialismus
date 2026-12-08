@@ -9,12 +9,12 @@ import me.whereareiam.socialismus.module.chirper.api.AnnouncementBroadcaster;
 import me.whereareiam.socialismus.module.chirper.api.model.announcement.Announcement;
 import me.whereareiam.socialismus.module.chirper.api.model.announcer.Announcer;
 import me.whereareiam.socialismus.module.chirper.api.model.config.ChirperCommands;
-import me.whereareiam.socialismus.module.chirper.api.model.config.ChirperMessages;
+import me.whereareiam.socialismus.module.chirper.api.text.ChirperMessages;
+import me.whereareiam.socialismus.module.chirper.api.text.GeneratedChirperMessages;
 import me.whereareiam.socialismus.module.chirper.common.broadcast.BroadcastCoordinator;
 import me.whereareiam.socialismus.module.chirper.common.config.provider.AnnouncementsProvider;
 import me.whereareiam.socialismus.module.chirper.common.config.provider.AnnouncersProvider;
 import me.whereareiam.socialismus.module.chirper.common.config.provider.ChirperCommandsProvider;
-import me.whereareiam.socialismus.module.chirper.common.config.provider.ChirperMessagesProvider;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -46,8 +46,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(ChirperCommandsProvider.class).asEagerSingleton();
 		bind(ChirperCommands.class).toProvider(ChirperCommandsProvider.class);
 
-		bind(ChirperMessagesProvider.class).asEagerSingleton();
-		bind(ChirperMessages.class).toProvider(ChirperMessagesProvider.class);
+		bind(ChirperMessages.class).toInstance(new GeneratedChirperMessages());
 
 		bind(AnnouncementBroadcaster.class).to(BroadcastCoordinator.class);
 	}

@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.keystone.Actor;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.platform.paper.actor.console.PaperSocialismusBrigadierConsole;
 import me.whereareiam.socialismus.platform.paper.actor.console.PaperSocialismusConsole;
 import me.whereareiam.socialismus.platform.paper.actor.player.PaperSocialismusBrigadierPlayer;
@@ -17,11 +17,11 @@ import org.incendo.cloud.SenderMapper;
 
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
-public class CommandSourceStackMapper implements SenderMapper<CommandSourceStack, Actor> {
+public class CommandSourceStackMapper implements SenderMapper<CommandSourceStack, SocialismusSender> {
 	private final PlayerRegistry playerRegistry;
 
 	@Override
-	public @NonNull Actor map(@NonNull CommandSourceStack source) {
+	public @NonNull SocialismusSender map(@NonNull CommandSourceStack source) {
 		// Handle console sender
 		if (source.getSender() instanceof ConsoleCommandSender consoleSender) {
 			return new PaperSocialismusBrigadierConsole(consoleSender, source);
@@ -45,7 +45,7 @@ public class CommandSourceStackMapper implements SenderMapper<CommandSourceStack
 	}
 
 	@Override
-	public @NonNull CommandSourceStack reverse(@NonNull Actor actor) {
+	public @NonNull CommandSourceStack reverse(@NonNull SocialismusSender actor) {
 		// Only brigadier-context types are supported for reverse mapping
 		if (actor instanceof PaperSocialismusBrigadierPlayer brigadierPlayer) {
 			return brigadierPlayer.getCommandSourceStack();
@@ -58,12 +58,12 @@ public class CommandSourceStackMapper implements SenderMapper<CommandSourceStack
 		// If base types are passed, it means they were created outside command context
 		if (actor instanceof PaperSocialismusPlayer || actor instanceof PaperSocialismusConsole) {
 			throw new UnsupportedOperationException(
-					"Cannot reverse map base Actor types to CommandSourceStack. " +
+					"Cannot reverse map base SocialismusSender types to CommandSourceStack. " +
 							"Base PaperInterceptPlayer/Console are for non-command contexts only. " +
-							"Actor was not created by CommandSourceStackMapper."
+							"SocialismusSender was not created by CommandSourceStackMapper."
 			);
 		}
 
-		throw new UnsupportedOperationException("Cannot reverse map Actor to CommandSourceStack - unknown actor type: " + actor.getClass().getName());
+		throw new UnsupportedOperationException("Cannot reverse map SocialismusSender to CommandSourceStack - unknown actor type: " + actor.getClass().getName());
 	}
 }

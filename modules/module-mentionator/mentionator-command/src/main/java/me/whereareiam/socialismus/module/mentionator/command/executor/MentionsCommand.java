@@ -1,24 +1,24 @@
 package me.whereareiam.socialismus.module.mentionator.command.executor;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.annotation.Definition;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.mentionator.api.MentionatorService;
-import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorMessages;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.Tag;
+import me.whereareiam.socialismus.module.mentionator.api.text.MentionatorMessages;
 import me.whereareiam.socialismus.module.mentionator.api.type.Mode;
+import me.whereareiam.socialismus.service.text.TextService;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * {@code /socialismus mentions}: shows a player which tags notify them and which tags they may use, or with a mode
@@ -28,41 +28,42 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class MentionsCommand {
 	private final MentionatorService service;
-	private final Provider<MentionatorMessages> messages;
+	private final TextService texts;
+	private final MentionatorMessages messages;
 
 	@Definition("mentions")
 	@Command("socialismus mentions [mode]")
 	public void command(@NotNull SocialismusPlayer player, @Argument("mode") @Nullable Mode mode) {
-		MentionatorMessages.Mentions texts = messages.get().getMentions();
+		MentionatorMessages.Mentions mentions = messages.mentions();
 		if (mode == null) {
-			player.sendMessage(Serializer.serialize(SerializerContent.builder()
-					.receiver(player)
-					.message(texts.getOverview())
-					.placeholder("mode", named(texts, service.getMode(player.getUniqueId())))
-					.placeholder("tags", tags(texts, service.usableTags(player)))
-					.build()));
+			texts.messenger().send(player, mentions.overview(
+					Value.nested(named(mentions, service.getMode(player.getUniqueId()))),
+					tags(mentions, service.usableTags(player))
+			));
 			return;
 		}
 
 		service.setMode(player.getUniqueId(), mode);
-		player.sendMessage(Serializer.serialize(SerializerContent.builder()
-				.receiver(player)
-				.message(texts.getChanged())
-				.placeholder("mode", named(texts, mode))
-				.build()));
+		texts.messenger().send(player, mentions.changed(Value.nested(named(mentions, mode))));
 	}
 
-	private static String named(MentionatorMessages.Mentions texts, Mode mode) {
-		return texts.getModes() == null ? mode.name().toLowerCase() : texts.getModes().getOrDefault(mode, mode.name().toLowerCase());
+	private static Message named(MentionatorMessages.Mentions mentions, Mode mode) {
+		return switch (mode) {
+			case ALL -> mentions.modes().all();
+			case DIRECT -> mentions.modes().direct();
+			case NONE -> mentions.modes().none();
+		};
 	}
 
-	private static String tags(MentionatorMessages.Mentions texts, List<Tag> tags) {
-		if (tags.isEmpty()) return texts.getNoTags();
+	private static Value tags(MentionatorMessages.Mentions mentions, List<Tag> tags) {
+		if (tags.isEmpty()) return Value.nested(mentions.noTags());
 
-		return tags.stream()
-				.map(tag -> texts.getTag()
-						.replace("{tag}", tag.getId())
-						.replace("{written}", String.join(", ", tag.getWritten())))
-				.collect(Collectors.joining(texts.getSeparator()));
+		List<Value> listed = new ArrayList<>();
+		for (Tag tag : tags) {
+			if (!listed.isEmpty()) listed.add(Value.nested(mentions.separator()));
+			listed.add(Value.nested(mentions.tag(tag.getId(), String.join(", ", tag.getWritten()))));
+		}
+
+		return Value.joined(listed);
 	}
 }

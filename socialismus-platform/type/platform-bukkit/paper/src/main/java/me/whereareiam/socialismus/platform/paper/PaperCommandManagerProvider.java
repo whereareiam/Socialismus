@@ -3,9 +3,9 @@ package me.whereareiam.socialismus.platform.paper;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import me.whereareiam.keystone.Actor;
 import me.whereareiam.socialismus.command.CommandManagerProvider;
 import me.whereareiam.socialismus.model.config.Commands;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.platform.paper.mapper.CommandSenderMapper;
 import me.whereareiam.socialismus.platform.paper.mapper.CommandSourceStackMapper;
 import org.bukkit.plugin.Plugin;
@@ -35,8 +35,8 @@ public class PaperCommandManagerProvider extends CommandManagerProvider {
 	}
 
 	@Override
-	protected CommandManager<Actor> createLegacyCommandManager() {
-		LegacyPaperCommandManager<Actor> commandManager = new LegacyPaperCommandManager<>(
+	protected CommandManager<SocialismusSender> createLegacyCommandManager() {
+		LegacyPaperCommandManager<SocialismusSender> commandManager = new LegacyPaperCommandManager<>(
 				plugin,
 				ExecutionCoordinator.asyncCoordinator(),
 				commandSenderMapper
@@ -52,7 +52,7 @@ public class PaperCommandManagerProvider extends CommandManagerProvider {
 	}
 
 	@Override
-	protected CommandManager<Actor> createPaperCommandManager() {
+	protected CommandManager<SocialismusSender> createPaperCommandManager() {
 		return PaperCommandManager
 				.builder(commandSourceStackMapper)
 				.executionCoordinator(ExecutionCoordinator.asyncCoordinator())
@@ -60,7 +60,7 @@ public class PaperCommandManagerProvider extends CommandManagerProvider {
 	}
 
 	@Override
-	protected CommandManager<Actor> createVelocityCommandManager() {
+	protected CommandManager<SocialismusSender> createVelocityCommandManager() {
 		throw new UnsupportedOperationException("VelocityCommandManager is not supported on Paper");
 	}
 }

@@ -2,7 +2,8 @@ package me.whereareiam.socialismus.module.bubbler.common.worker.container;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.whereareiam.socialismus.Serializer;
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.model.Worker;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
@@ -12,9 +13,9 @@ import me.whereareiam.socialismus.module.bubbler.api.model.bubble.BubbleLine;
 import me.whereareiam.socialismus.module.bubbler.api.model.bubble.BubbleMessage;
 import me.whereareiam.socialismus.module.bubbler.api.type.AnimationType;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
+import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.util.ComponentUtil;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextReplacementConfig;
 
 import java.util.*;
 
@@ -24,8 +25,11 @@ public class ContentArranger {
 			AnimationType.POPOUT, AnimationType.EXPANSION, AnimationType.CONTRACTION
 	);
 
+	private final TextService texts;
+
 	@Inject
-	public ContentArranger(WorkerProcessor<BubbleMessage> workerProcessor) {
+	public ContentArranger(WorkerProcessor<BubbleMessage> workerProcessor, TextService texts) {
+		this.texts = texts;
 		workerProcessor.addWorker(new Worker<>(this::arrangeContent, 150, false, false));
 	}
 
@@ -104,7 +108,7 @@ public class ContentArranger {
 		BubbleLine updatedLine = BubbleLine.builder()
 				.content(
 						lastLine.getContent().append(
-								Serializer.serialize(bubbleMessage.getSender(), queuedFormat)
+								word(bubbleMessage.getSender(), queuedFormat)
 						)
 				)
 				.build();
@@ -134,7 +138,7 @@ public class ContentArranger {
 			List<BubbleLine> newLines = new ArrayList<>();
 			for (String part : parts) {
 				newLines.add(BubbleLine.builder()
-						.content(Serializer.serialize(sender, part))
+						.content(word(sender, part))
 						.build());
 			}
 			if (isInitial) newLines.addAll(lines);
@@ -148,8 +152,8 @@ public class ContentArranger {
 			lines.set(idx,
 					BubbleLine.builder()
 							.content(isInitial
-									? Serializer.serialize(sender, format).append(old.getContent())
-									: old.getContent().append(Serializer.serialize(sender, format)))
+									? word(sender, format).append(old.getContent())
+									: old.getContent().append(word(sender, format)))
 							.build()
 			);
 		}
@@ -159,14 +163,23 @@ public class ContentArranger {
 	 * Puts a line of what the sender wrote into the bubble's format. The line goes in after the format is parsed, so
 	 * it shows as its chat or style read it and is never read as formatting or placeholders again.
 	 */
-	private static Component line(BubbleMessage bubbleMessage, String text) {
+	private Component line(BubbleMessage bubbleMessage, String text) {
 		Component content = ComponentUtil.getLEGACY_SECTION_SERIALIZER().deserialize(text);
 
-		return Serializer.serialize(bubbleMessage.getSender(), bubbleMessage.getBubble().getFormat().getFormat())
-				.replaceText(TextReplacementConfig.builder()
-						.matchLiteral(Serializer.placeholder("message"))
-						.replacement(content)
-						.build());
+		return texts.word(bubbleMessage.getSender(), display(bubbleMessage.getSender(), bubbleMessage.getBubble().getFormat().getFormat())
+				.with("message", texts.value(content)));
+	}
+
+	// A part of the bubble's format, worded once for the speaker and about them, since every nearby player sees the
+	// same bubble.
+	private Component word(SocialismusPlayer speaker, String format) {
+		return texts.word(speaker, display(speaker, format));
+	}
+
+	private Display display(SocialismusPlayer speaker, String format) {
+		return Display.chat(Content.of(format))
+				.about(texts.recipient(speaker))
+				.with("playerName", speaker.getUsername());
 	}
 
 	private List<String> formatContent(BubbleMessage bubbleMessage, String content) {
