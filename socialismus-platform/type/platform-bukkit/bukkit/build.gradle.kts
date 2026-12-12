@@ -1,7 +1,8 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 
 plugins {
-    id("packaging-launched-jar")
+    id("packaging-platform-jar")
+    id("me.whereareiam.attache.bootstrap")
     id("packaging-downgraded-jar")
 }
 
@@ -13,6 +14,10 @@ platform {
 }
 
 dependencies {
+    bootstrap(libs.attache.bukkit)
+    // Downgrades Socialismus and its libraries together on a server whose Java is older than they are built for.
+    bootstrap(libs.attache.downgrade)
+
     implementation(projects.platformBukkitCommon)
     implementation(projects.integrationPlaceholderapi)
 
@@ -42,8 +47,15 @@ val adventureRelocations = mapOf(
     "net.kyori.option" to "me.whereareiam.socialismus.library.option"
 )
 
-launchedJar {
-    entry.set("me.whereareiam.socialismus.platform.bukkit.BukkitSocialismus")
+bootstrap {
+    main.set("me.whereareiam.socialismus.platform.bukkit.BukkitSocialismus")
+    libraries.set(".libraries")
+    plugin.set(tasks.shadowJar.flatMap { it.archiveFile })
+}
+
+// The jar a server loads takes the platform's name; Socialismus's own jar, which it carries, is built aside.
+tasks.shadowJar {
+    destinationDirectory.set(layout.buildDirectory.dir("plugin"))
 }
 
 downgrade {

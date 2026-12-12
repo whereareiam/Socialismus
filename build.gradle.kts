@@ -41,7 +41,7 @@ tasks.register("pluginJars") {
         ":socialismus-api:jar",
         ":socialismus-platform:bundle:shadowJar",
         ":platform-proxy-velocity:shadowJar",
-        ":platform-bukkit-bukkit:pluginJar",
+        ":platform-bukkit-bukkit:bootstrapJar",
         ":platform-bukkit-paper:shadowJar"
     )
 }
@@ -52,7 +52,7 @@ toolkitDistribution {
     // The bundle runs on Paper and Velocity; Modrinth takes each platform's jar on its own.
     file("BUNDLE", ":socialismus-platform:bundle", "shadowJar")
     file("PAPER", ":platform-bukkit-paper", "shadowJar")
-    file("BUKKIT", ":platform-bukkit-bukkit", "pluginJar")
+    file("BUKKIT", ":platform-bukkit-bukkit", "bootstrapJar")
     file("VELOCITY", ":platform-proxy-velocity", "shadowJar")
     file("Chirper", ":module-chirper", "shadowJar")
     file("Bubbler", ":module-bubbler", "shadowJar")

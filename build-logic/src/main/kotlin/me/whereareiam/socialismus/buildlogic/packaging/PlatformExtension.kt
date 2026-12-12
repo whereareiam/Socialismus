@@ -2,7 +2,6 @@ package me.whereareiam.socialismus.buildlogic.packaging
 
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty
-import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import javax.inject.Inject
 
@@ -21,8 +20,4 @@ abstract class PlatformExtension @Inject constructor(
     /** The descriptor files the platform reads, such as `paper-plugin.yml`, which the bundle jar carries. */
     val descriptors: ListProperty<String> = objects.listProperty(String::class.java)
         .convention(emptyList())
-
-    /** Further values the descriptors are filled with, beside `projectName` and `projectVersion`. */
-    val descriptorValues: MapProperty<String, String> = objects.mapProperty(String::class.java, String::class.java)
-        .convention(emptyMap())
 }
