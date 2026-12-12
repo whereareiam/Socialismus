@@ -1,13 +1,12 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
-import me.whereareiam.attache.plugin.gradle.extension.AttacheExtension
 import me.whereareiam.socialismus.buildlogic.packaging.DowngradeExtension
 import me.whereareiam.socialismus.buildlogic.packaging.JarDowngrade
 
 // For a jar whose servers run an older Java than Socialismus is built for.
-// - A jar Attache's launcher starts (packaging-launched-jar): the jar a server loads is downgraded here, since the
-//   launcher must start on that Java; Socialismus's nested classes stay as built and the launcher downgrades them
-//   together with their libraries, only on a server whose Java is older, so the two always agree on the types of a
-//   call between them.
+// - A jar with Attache's bootstrap (me.whereareiam.attache.bootstrap): the jar a server loads is downgraded here,
+//   since the bootstrap must start on that Java; Socialismus's own jar inside it stays as built and the bootstrap
+//   downgrades it together with its libraries, only on a server whose Java is older, so the two always agree on the
+//   types of a call between them.
 // - Any other shaded jar, such as a module's: the jar itself is downgraded here.
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
@@ -40,35 +39,29 @@ fun downgradeAtBuild(task: String) {
     }
 }
 
-var launched = false
-pluginManager.withPlugin("packaging-launched-jar") {
-    launched = true
+var bootstrapped = false
+pluginManager.withPlugin("me.whereareiam.attache.bootstrap") {
+    bootstrapped = true
 
     // JvmDowngrader and its ASM already run on the oldest Java, and JvmDowngrader finds its own classes by their names.
     downgrade.untouched.addAll("xyz/wagyourtail/jvmdg/", "me/whereareiam/socialismus/library/asm/")
 
+    // JvmDowngrader's ASM never meets the one some servers ship. It is the one ASM the jar carries, so Socialismus's
+    // classes that rewrite classes, such as the Bukkit platform's ModuleAdventureRelocation, compile against it and
+    // use it too.
     dependencies {
-        add("launcher", libs.findLibrary("attache-downgrade").get())
-        add("launcher", libs.findLibrary("jvmdowngrader").get())
+        add("bootstrap", libs.findLibrary("jvmdowngrader").get())
     }
 
-    extensions.configure<AttacheExtension>("attache") {
-        launch {
-            this.downgrade.set(true)
-        }
-    }
-
-    // JvmDowngrader's ASM never meets the one some servers ship. It is the one ASM the jar carries, so the nested
-    // classes that rewrite classes, such as the Bukkit platform's ModuleAdventureRelocation, use it too.
-    listOf("pluginJar", "shadowJar").forEach { task ->
+    listOf("bootstrapJar", "shadowJar").forEach { task ->
         tasks.named<ShadowJar>(task).configure {
             relocate("org.objectweb.asm", "me.whereareiam.socialismus.library.asm")
         }
     }
 
-    downgradeAtBuild("pluginJar")
+    downgradeAtBuild("bootstrapJar")
 }
 
 afterEvaluate {
-    if (!launched) downgradeAtBuild("shadowJar")
+    if (!bootstrapped) downgradeAtBuild("shadowJar")
 }

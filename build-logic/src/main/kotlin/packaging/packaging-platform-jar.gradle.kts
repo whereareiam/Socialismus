@@ -30,16 +30,15 @@ tasks.withType<ShadowJar>().configureEach {
 }
 
 // Velocity reads its descriptor from an annotation; the Bukkit family reads these files.
-tasks.named<ProcessResources>("processResources").configure {
+tasks.withType<ProcessResources>().configureEach {
     inputs.property("projectVersion", project.version)
-    inputs.property("descriptorValues", platform.descriptorValues)
 
     filesMatching(listOf("plugin.yml", "paper-plugin.yml")) {
         expand(
             mapOf(
                 "projectName" to rootProject.name,
                 "projectVersion" to project.version
-            ) + platform.descriptorValues.get()
+            )
         )
     }
 }

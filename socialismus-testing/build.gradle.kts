@@ -55,7 +55,7 @@ fun shadedJar(project: ProjectDependency): Configuration = packagedJar(project, 
 /**
  * The jar a server loads of a plugin project that starts Socialismus through Attache's launcher, such as BUKKIT.
  */
-fun launchedJar(project: ProjectDependency): Configuration = packagedJar(project, "pluginJarElements")
+fun bootstrapJar(project: ProjectDependency): Configuration = packagedJar(project, "bootstrapElements")
 
 fun packagedJar(project: ProjectDependency, configuration: String): Configuration =
     configurations.detachedConfiguration(dependencies.project(project.path, configuration))
@@ -131,7 +131,7 @@ anvil {
     }
 
     artifact("paper", shadedJar(projects.platformBukkitPaper))
-    artifact("bukkit", launchedJar(projects.platformBukkitBukkit))
+    artifact("bukkit", bootstrapJar(projects.platformBukkitBukkit))
     artifact("velocity", shadedJar(projects.platformProxyVelocity))
     artifact("bundle", shadedJar(projects.socialismusPlatform.bundle))
     artifact("chirper", shadedJar(projects.moduleChirper))

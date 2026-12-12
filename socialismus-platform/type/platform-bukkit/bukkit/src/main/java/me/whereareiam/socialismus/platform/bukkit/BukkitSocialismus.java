@@ -2,7 +2,7 @@ package me.whereareiam.socialismus.platform.bukkit;
 
 import com.google.inject.Injector;
 import me.whereareiam.attache.platform.bukkit.BukkitLibraryManager;
-import me.whereareiam.attache.platform.bukkit.nested.BukkitEntry;
+import me.whereareiam.attache.platform.bukkit.BukkitPlugin;
 import me.whereareiam.attache.type.VerbosityMode;
 import me.whereareiam.socialismus.Constants;
 import me.whereareiam.socialismus.common.Socialismus;
@@ -18,11 +18,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Starts Socialismus on Bukkit, from Attache's launcher, which Bukkit loads as the plugin. The launcher downgrades
+ * Socialismus on Bukkit, started by Attache's bootstrap, which Bukkit loads as the plugin. The bootstrap downgrades
  * these classes and their libraries together where the server's Java is older than they are built for.
  */
 @SuppressWarnings("unused")
-public final class BukkitSocialismus implements BukkitEntry {
+public final class BukkitSocialismus implements BukkitPlugin {
 	private JavaPlugin plugin;
 	private Injector injector;
 

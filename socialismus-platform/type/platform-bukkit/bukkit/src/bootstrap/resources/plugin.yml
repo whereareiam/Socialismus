@@ -1,5 +1,5 @@
 name: ${projectName}
-main: ${launcher}
+main: me.whereareiam.socialismus.library.attache.platform.bukkit.BukkitBootstrap
 version: '${projectVersion}'
 api-version: '1.16'
 author: whereareiam
