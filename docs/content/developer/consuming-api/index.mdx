@@ -139,14 +139,14 @@ If you intentionally target development builds instead of releases, use the matc
 
 Socialismus currently publishes two main version streams:
 
-- release versions such as `1.0.0`
-- development versions such as `dev-91e1b65`
+- release versions such as `2.0.0`
+- development versions such as `2.0.0-dev.508+3293b6e`
 
 Both kinds of version are published to the public `packages` repository:
 
 - release versions are built from GitHub release tags
-- development versions are built from branch builds
-- development versions usually use `<branch>-<short-commit-sha>`, so the `dev` branch produces versions like `dev-91e1b65`
+- development versions are built from `dev` and named after the release they lead to: `2.0.0-dev.508+3293b6e` is the
+  508th commit since the last release on the way to `2.0.0`, at commit `3293b6e`; a later build has a higher number
 
 If you are writing a normal addon plugin or module for production, prefer release versions.
 Use development versions only when you intentionally depend on unreleased changes.
