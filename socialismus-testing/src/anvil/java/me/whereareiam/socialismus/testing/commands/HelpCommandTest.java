@@ -23,7 +23,7 @@ class HelpCommandTest {
 
 		alice.command("socialismus help");
 
-		alice.sees("Socialismus commands");
+		alice.sees("Socialismus Command help");
 		alice.sees("/socialismus help");
 		alice.neverSees("/socialismus reload");
 	}
@@ -34,7 +34,7 @@ class HelpCommandTest {
 		Player alice = Player.joins(anvil, "Alice");
 
 		alice.command("socialismus help");
-		alice.sees("Socialismus commands");
+		alice.sees("Socialismus Command help");
 		alice.command("socialismus help");
 
 		alice.sees("You must wait");

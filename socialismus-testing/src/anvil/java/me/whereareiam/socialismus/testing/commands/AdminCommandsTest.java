@@ -87,7 +87,7 @@ class AdminCommandsTest {
 		Player bob = Player.joins(anvil, "Bob");
 
 		bob.command("socialismus help");
-		bob.sees("Socialismus commands");
+		bob.sees("Socialismus Command help");
 		for (String command : ADMINISTRATOR_COMMANDS)
 			bob.neverSees("/socialismus " + command);
 
