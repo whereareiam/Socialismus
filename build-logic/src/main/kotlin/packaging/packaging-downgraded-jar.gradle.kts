@@ -47,7 +47,7 @@ pluginManager.withPlugin("me.whereareiam.attache.bootstrap") {
     downgrade.untouched.addAll("xyz/wagyourtail/jvmdg/", "me/whereareiam/socialismus/library/asm/")
 
     // JvmDowngrader's ASM never meets the one some servers ship. It is the one ASM the jar carries, so Socialismus's
-    // classes that rewrite classes, such as the Bukkit platform's ModuleAdventureRelocation, compile against it and
+    // classes that rewrite classes, such as ModuleRelocation, compile against it and
     // use it too.
     dependencies {
         add("bootstrap", libs.findLibrary("jvmdowngrader").get())

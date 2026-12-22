@@ -17,6 +17,7 @@ chassis = "0.0.1-dev.27+f9d385e"
 conditia = "0.0.1-dev.22+e576253"
 jvmdowngrader = "2.0.1"
 configura = "3.0.0-dev.11+7f2f326"
+asm = "9.8"
 keystone = "2.0.0-dev.35+425552d"
 semantica = "0.0.1-dev.65+9b18efb"
 commandant = "2.0.0-dev.18+8e8907b"
@@ -91,6 +92,7 @@ configura-feature-postprocess = { group = "me.whereareiam.configura.feature", na
 configura-feature-postprocess-api = { group = "me.whereareiam.configura.feature", name = "postprocess-api", version.ref = "configura" }
 configura-feature-polymorphic = { group = "me.whereareiam.configura.feature", name = "polymorphic", version.ref = "configura" }
 configura-feature-polymorphic-api = { group = "me.whereareiam.configura.feature", name = "polymorphic-api", version.ref = "configura" }
+asm-commons = { group = "org.ow2.asm", name = "asm-commons", version.ref = "asm" }
 keystone-api = { group = "me.whereareiam", name = "keystone-api", version.ref = "keystone" }
 keystone-common = { group = "me.whereareiam", name = "keystone-common", version.ref = "keystone" }
 keystone-platform-common = { group = "me.whereareiam", name = "keystone-platform-common", version.ref = "keystone" }

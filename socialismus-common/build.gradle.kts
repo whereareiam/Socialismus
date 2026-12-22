@@ -1,5 +1,3 @@
-import me.whereareiam.attache.plugin.gradle.extension.AttacheExtension
-
 plugins {
     `java-test-fixtures`
     id("module-java")
@@ -33,7 +31,6 @@ dependencies {
     testFixturesImplementation(libs.configura)
     testFixturesImplementation(libs.commandant)
 
-    attache(libs.guice)
     attache(libs.configura)
     attache(libs.configura.feature.extension)
     attache(libs.configura.feature.postprocess)
@@ -48,16 +45,4 @@ dependencies {
     attache(libs.semantica.source.file)
     attache(libs.strata)
     attache(libs.strata.adapter.configura)
-}
-
-extensions.configure<AttacheExtension>("attache") {
-    // Socialismus ships Configura with its Jackson and SnakeYAML relocated, so every library that reaches them, such
-    // as Keystone's Configura module and Semantica's file sources, is relocated alike.
-    relocate("com{}fasterxml{}jackson", "me.whereareiam.socialismus.library.jackson")
-    relocate("org{}yaml{}snakeyaml", "me.whereareiam.socialismus.library.snakeyaml")
-
-    library(libs.guice) {
-        relocate("com{}google{}inject", "me.whereareiam.socialismus.library.guice")
-        relocate("com{}google{}common", "me.whereareiam.socialismus.library.guava")
-    }
 }
