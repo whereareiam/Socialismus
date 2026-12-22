@@ -13,6 +13,7 @@ import me.whereareiam.configura.Config;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.common.condition.ConditionConfiguration;
+import me.whereareiam.socialismus.common.condition.NamedPermissions;
 import me.whereareiam.socialismus.common.condition.DefaultConditionTexts;
 import me.whereareiam.socialismus.common.config.SerializationServiceAdapter;
 import me.whereareiam.socialismus.common.store.DefaultStores;
@@ -60,7 +61,8 @@ class DefaultChatConditionsTest {
 				Config.builder().format(Format.YAML).feature(new ConditiaFeature()).build(),
 				Set::of,
 				() -> mock(PlayerRegistry.class),
-				new DefaultStores(new SerializationServiceAdapter())
+				new DefaultStores(new SerializationServiceAdapter()),
+				new NamedPermissions()
 		);
 		chatConditions = new DefaultChatConditions(conditions, new DefaultConditionTexts(TestTexts.of()), new TestStyles());
 		when(alice.hasPermission("socialismus.chat.local")).thenReturn(true);

@@ -133,7 +133,7 @@ Platform-specific listener classes and registration details depend on the platfo
 - Takes: a map keyed by fully qualified event class name
 - Affects: registration and priority for matching listeners
 
-<ContentTabs items={["Velocity", "Paper", "Bukkit"]}>
+<ContentTabs items={["Velocity", "Paper", "Bukkit", "NeoForge"]}>
   <ContentTab value="Velocity">
 <Tabs items={["YAML", "JSON"]}>
   <Tab value="YAML">
@@ -205,6 +205,33 @@ listeners:
   "listeners": {
     "events": {
       "org.bukkit.event.player.AsyncPlayerChatEvent": {
+        "register": true,
+        "priority": "LOWEST"
+      }
+    }
+  }
+}
+```
+  </Tab>
+</Tabs>
+  </ContentTab>
+  <ContentTab value="NeoForge">
+<Tabs items={["YAML", "JSON"]}>
+  <Tab value="YAML">
+```yaml
+listeners:
+  events:
+    net.neoforged.neoforge.event.ServerChatEvent:
+      register: true
+      priority: "LOWEST"
+```
+  </Tab>
+  <Tab value="JSON">
+```json
+{
+  "listeners": {
+    "events": {
+      "net.neoforged.neoforge.event.ServerChatEvent": {
         "register": true,
         "priority": "LOWEST"
       }

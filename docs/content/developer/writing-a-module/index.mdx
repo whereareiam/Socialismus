@@ -78,7 +78,7 @@ platforms:
 | `version` | The module's version, such as `1.0.0` or `1.1.0-beta.1`. |
 | `main` | The class that implements `SocialisticModule`. |
 | `host` | The Socialismus versions the module runs on, as a range: `">=2.0.0-rc.7"` for 2.0.0-RC7 and everything after it, `^2.0.0` for 2.x. Release candidates read as `2.0.0-rc.7`, so they order by number. |
-| `platforms` | Where the module runs: `paper`, `folia`, `spigot`, `bukkit` or `velocity`, each with an optional `version` range of the game or proxy, such as `">=1.16 <1.22 \|\| ~26.1"`. Leave it out to run everywhere. |
+| `platforms` | Where the module runs: `paper`, `folia`, `spigot`, `bukkit`, `velocity` or `neoforge`, each with an optional `version` range of the game or proxy, such as `">=1.16 <1.22 \|\| ~26.1"`. Leave it out to run everywhere. |
 | `dependencies` | Other modules by id, such as `[{id: socialismus-network}]`, each with an optional `version` range and `optional: true`. They start first, and the module sees the packages they export. |
 | `requires` | Integrations of Socialismus the module needs, by name in lower case, such as `{packetevents: "*"}`. |
 | `peers` | Plugins the module uses directly, by the id the platform knows them by, with the `packages` of their API it uses: `[{id: LuckPerms, packages: [net.luckperms.api]}]`. The module waits until the plugin is loaded. |

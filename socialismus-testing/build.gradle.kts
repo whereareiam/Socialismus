@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.anvil)
     alias(libs.plugins.anvil.junit)
     alias(libs.plugins.anvil.capability.default)
+    alias(libs.plugins.anvil.platform.neoforge)
     alias(libs.plugins.anvil.platform.paper)
     alias(libs.plugins.anvil.platform.spigot)
     alias(libs.plugins.anvil.platform.velocity)
@@ -132,6 +133,9 @@ anvil {
 
     artifact("paper", shadedJar(projects.platformBukkitPaper))
     artifact("bukkit", bootstrapJar(projects.platformBukkitBukkit))
+    // One jar per Minecraft version; Attache's locator, which a server installs beside it, brings its libraries.
+    artifact("neoforge-1.21.1", shadedJar(projects.platformModNeoforge1211))
+    artifact("attache-neoforge", thirdPartyPlugin(libs.attache.neoforge))
     artifact("velocity", shadedJar(projects.platformProxyVelocity))
     artifact("bundle", shadedJar(projects.socialismusPlatform.bundle))
     artifact("chirper", shadedJar(projects.moduleChirper))

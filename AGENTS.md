@@ -35,6 +35,7 @@ A module's build file holds its role, dependencies and metadata; shared behaviou
 | `packaging-shaded-jar` | a jar that bundles its dependencies, with the relocations of `packaging-relocations` |
 | `packaging-platform-jar` | a plugin jar; `platform { name.set("PAPER") }` names its classifier and `Plugin-Type` and it fills `plugin.yml` and `paper-plugin.yml` |
 | `packaging-bundle-jar` | the bundle jar: every platform whose `platform` block keeps `bundled`, with the descriptors it lists in `descriptors` |
+| `packaging-mod-jar` | the jar of a mod platform for one Minecraft version, such as `NEOFORGE-1.21.1`: `socialismusMod(java, adventure, range)` names the Java, the Adventure major and the Minecraft versions; it holds Socialismus's classes alone, under their own names, and `checkModJar` fails when others get in |
 | `packaging-module-jar` | the jar of a Socialismus module; `socialismusModule { name.set("Chirper") }` names the jar and fills `module.yml` |
 | `packaging-downgraded-jar` | a jar for servers on an older Java, `downgrade { java.set(11) }`: every module jar is rewritten with JvmDowngrader when it is built. The BUKKIT jar instead applies Attache's `me.whereareiam.attache.bootstrap`: `src/bootstrap/resources/plugin.yml` names Attache's `BukkitBootstrap` as `main`, `bootstrapJar` is the jar a server loads and is rewritten for Java 11, and it carries Socialismus's own jar (`shadowJar`) as built, which the bootstrap downgrades together with its libraries only on a server whose Java is older |
 
@@ -83,6 +84,7 @@ Platforms are grouped under `socialismus-platform/type/` by what their members s
 socialismus-platform/
   bundle/               PAPER and VELOCITY in one jar  :socialismus-platform:bundle
   common/               shared by every platform       :socialismus-platform:common
+  relocated/            renames of the plugin jars     :socialismus-platform:relocated
   type/
     platform-bukkit/    the Bukkit API
       common/           shared by Bukkit and Paper     :platform-bukkit-common
@@ -90,11 +92,20 @@ socialismus-platform/
       paper/            PAPER jar                      :platform-bukkit-paper
     platform-proxy/     proxies
       velocity/         VELOCITY jar                   :platform-proxy-velocity
+    platform-mod/       mods, one jar per Minecraft version
+      neoforge/         src/ shared by every version
+        1.21.1/         NEOFORGE-1.21.1 jar            :platform-mod-neoforge-1-21-1
 ```
 
 - `common/` starts Socialismus (`PlatformInjector`), binds the integrations every platform offers (`PlatformConfiguration`), keeps scheduled tasks (`PlatformScheduler`) and reports the shared bStats charts (`PlatformMetrics`); a platform adds only what its own API needs
 - the bundle merges the classes of its platforms, so it only carries platforms whose shared classes are identical; Bukkit relocates Adventure and sets `bundled.set(false)`
 - `./gradlew :socialismus-testing:anvilRun --scenario=bundle` starts Velocity and Paper with the bundle jar
+- `relocated/` holds what the plugin jars rename their downloaded libraries to; a mod jar leaves it out, because mods share one copy of a library
+- NeoForge gets its libraries from Attache's locator, `attache-neoforge`, which an admin installs in `mods/` beside Socialismus; the jar nests nothing. A module jar is one file for every platform: `ModuleRelocation` maps the names its classes were relocated to back to NeoForge's plain ones when it is loaded
+- NeoForge 1.21.1 loads each library as a Java module, so no two libraries may hold the same package
+- NeoForge has a jar per Minecraft version, because each needs its own adventure-platform-neoforge: a folder named after the version holds the build file and only the sources that changed in it
+- every permission Socialismus's files name is registered with NeoForge at startup, where operators hold them without a permission mod; one a reload adds follows the operators until the next restart
+- NeoForge has no bStats, and no event for the game's join and quit messages, which `mixin/` hides
 - a new platform joins the group it shares code with, such as BungeeCord in `platform-proxy/`; a group gets its `common/` once two members share something
 
 ## Branching And Pull Requests

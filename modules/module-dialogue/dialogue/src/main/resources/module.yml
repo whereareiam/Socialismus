@@ -11,6 +11,7 @@ platforms:
   - name: spigot
   - name: bukkit
   - name: velocity
+  - name: neoforge
 dependencies:
   - id: socialismus-network
     optional: true

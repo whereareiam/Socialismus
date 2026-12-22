@@ -3,7 +3,7 @@ package me.whereareiam.socialismus.type;
 /**
  * Enumeration representing different Minecraft server platform types.
  * This enum provides methods to detect and compare various server implementations
- * such as Bukkit, Spigot, Paper, Folia, and Velocity.
+ * such as Bukkit, Spigot, Paper, Folia, Velocity, and NeoForge.
  */
 public enum PlatformType {
 	/**
@@ -27,6 +27,10 @@ public enum PlatformType {
 	 */
 	VELOCITY,
 	/**
+	 * Represents a server of the NeoForge mod loader
+	 */
+	NEOFORGE,
+	/**
 	 * Represents an unknown or unsupported platform type
 	 */
 	UNKNOWN;
@@ -47,6 +51,8 @@ public enum PlatformType {
 			return SPIGOT;
 		if (isBukkit())
 			return BUKKIT;
+		if (isNeoForge())
+			return NEOFORGE;
 
 		return UNKNOWN;
 	}
@@ -61,17 +67,17 @@ public enum PlatformType {
 	}
 
 	/**
-	 * Checks if the current platform is a game server (Bukkit, Spigot, Paper, or Folia).
+	 * Checks if the current platform is a game server (Bukkit, Spigot, Paper, Folia, or NeoForge).
 	 *
 	 * @return true if the platform is a game server, false otherwise
 	 */
 	public static boolean isGameServer() {
-		return isBukkit() || isSpigot() || isPaper() || isFolia();
+		return isBukkit() || isSpigot() || isPaper() || isFolia() || isNeoForge();
 	}
 
 	/**
 	 * Checks if the current platform is at least as advanced as the specified platform.
-	 * The hierarchy is: Bukkit -> Spigot -> Paper -> Folia
+	 * The hierarchy is: Bukkit -> Spigot -> Paper -> Folia; Velocity and NeoForge stand outside it.
 	 *
 	 * @param platform The platform type to compare against
 	 * @return true if the current platform is at least as advanced as the specified platform
@@ -132,6 +138,15 @@ public enum PlatformType {
 	 */
 	private static boolean isBukkit() {
 		return isClassPresent("org.bukkit.Bukkit");
+	}
+
+	/**
+	 * Checks if the platform is running NeoForge.
+	 *
+	 * @return true if NeoForge is detected, false otherwise
+	 */
+	private static boolean isNeoForge() {
+		return isClassPresent("net.neoforged.neoforge.common.NeoForge");
 	}
 
 	/**

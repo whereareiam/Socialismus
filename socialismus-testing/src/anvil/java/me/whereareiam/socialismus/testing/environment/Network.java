@@ -20,6 +20,8 @@ public enum Network {
 	PAPER(List.of(Network.SERVER)),
 	/** A Spigot server with the BUKKIT jar. */
 	SPIGOT(List.of(Network.SERVER)),
+	/** A NeoForge server with the NEOFORGE jar of its Minecraft version and Attache's locator. */
+	NEOFORGE(List.of(Network.SERVER)),
 	/** A Velocity proxy with the VELOCITY jar, in front of a Paper backend without Socialismus. */
 	VELOCITY(List.of(Network.PROXY)),
 	/** A Velocity proxy without Socialismus in front of two Paper backends, lobby and survival, that both run it. */
@@ -72,7 +74,7 @@ public enum Network {
 	 * Returns whether the network has a proxy players join through.
 	 */
 	public boolean proxied() {
-		return this != PAPER && this != SPIGOT;
+		return this != PAPER && this != SPIGOT && this != NEOFORGE;
 	}
 
 	/**
@@ -113,7 +115,7 @@ public enum Network {
 	@NotNull
 	List<String> backends() {
 		return switch (this) {
-			case PAPER, SPIGOT, VELOCITY -> List.of(SERVER);
+			case PAPER, SPIGOT, NEOFORGE, VELOCITY -> List.of(SERVER);
 			case BACKENDS, PROXY_AND_BACKENDS, PROXY_AND_LOBBY -> List.of(LOBBY, SURVIVAL);
 		};
 	}
@@ -126,12 +128,13 @@ public enum Network {
 	 */
 	@NotNull
 	String artifact(@NotNull String process, boolean bundle) {
-		if (bundle && this == SPIGOT)
-			throw new IllegalArgumentException("The bundle jar does not carry the Spigot platform");
+		if (bundle && (this == SPIGOT || this == NEOFORGE))
+			throw new IllegalArgumentException("The bundle jar does not carry the platform of " + this);
 		if (bundle && !process.equals(PROXY) && !Versions.paperJar())
 			throw new IllegalArgumentException("The bundle jar runs on Paper " + Versions.PAPER_JAR + " or newer, not " + Versions.MINECRAFT);
 		if (bundle) return "bundle";
 		if (process.equals(PROXY)) return "velocity";
+		if (this == NEOFORGE) return "neoforge-" + Versions.MINECRAFT;
 
 		return this == SPIGOT || !Versions.paperJar() ? "bukkit" : "paper";
 	}
@@ -141,7 +144,17 @@ public enum Network {
 	 */
 	@NotNull
 	String data(@NotNull String process) {
+		if (this == NEOFORGE) return "config/socialismus";
+
 		return process.equals(PROXY) ? "plugins/socialismus" : "plugins/Socialismus";
+	}
+
+	/**
+	 * Returns the folder a server of this network loads plugins from, relative to its workspace.
+	 */
+	@NotNull
+	String plugins() {
+		return this == NEOFORGE ? "mods" : "plugins";
 	}
 
 	@NotNull
@@ -154,6 +167,10 @@ public enum Network {
 
 		if (this == SPIGOT)
 			return server.platform(Platforms.SPIGOT).distribution(Versions.spigot());
+		if (this == NEOFORGE)
+			return server.platform(Platforms.NEOFORGE).distribution(Versions.neoforge()).memoryMegabytes(1536)
+					// NeoForge prepares its spawn before it takes players; a flat world is made at once.
+					.setting("level-type", "minecraft:flat");
 
 		server.platform(Platforms.PAPER).distribution(Versions.paper());
 		// Behind the proxy the backend runs no Socialismus, so it serves one network after another.

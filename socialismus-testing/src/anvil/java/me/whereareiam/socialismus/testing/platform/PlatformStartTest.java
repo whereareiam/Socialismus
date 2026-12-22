@@ -46,6 +46,14 @@ class PlatformStartTest {
 	}
 
 	@Test
+	@MinecraftVersions(since = "1.21.1", before = "1.21.2")
+	@Socialismus(network = Network.NEOFORGE, configure = GlobalChat.class)
+	void neoForgeJarRunsOnNeoForge(ScenarioContext anvil) {
+		startsAndChats(anvil, "Platform: NEOFORGE [NEOFORGE]");
+		repliesToCommands(anvil, "Server platform: NEOFORGE", "Plugin platform: NEOFORGE");
+	}
+
+	@Test
 	@Socialismus(network = Network.VELOCITY, configure = GlobalChat.class)
 	void velocityJarRunsOnVelocity(ScenarioContext anvil) {
 		startsAndChats(anvil, "Platform: VELOCITY [VELOCITY]");

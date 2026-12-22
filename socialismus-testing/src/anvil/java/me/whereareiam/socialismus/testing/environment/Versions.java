@@ -45,6 +45,10 @@ public final class Versions {
 			"26.1.2", "95f871fd6d055ba10b5a058768ddad43b0be0286480c8eba435c835c95d5f19c",
 			"26.3", "b5cea2f7971895b8daa8d78681a32c41683d88cca8c8c8c2a394e2440509b2be"
 	);
+	// The NeoForge release of each version the NEOFORGE jars are built for.
+	private static final Map<String, String> NEOFORGE_RELEASES = Map.of(
+			"1.21.1", "21.1.256"
+	);
 	// The Velocity build of each version the journeys run.
 	private static final Map<String, String> VELOCITY_BUILDS = Map.of(
 			"4.0.0", "6",
@@ -76,6 +80,11 @@ public final class Versions {
 	@NotNull
 	static Distribution spigot() {
 		return Distribution.pinned(MINECRAFT, known(SPIGOT_JARS, "Spigot", MINECRAFT));
+	}
+
+	@NotNull
+	static Distribution neoforge() {
+		return Distribution.remote(MINECRAFT, known(NEOFORGE_RELEASES, "NeoForge", MINECRAFT));
 	}
 
 	@NotNull

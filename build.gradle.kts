@@ -33,7 +33,8 @@ tasks.register("pluginJars") {
         ":socialismus-platform:bundle:shadowJar",
         ":platform-proxy-velocity:shadowJar",
         ":platform-bukkit-bukkit:bootstrapJar",
-        ":platform-bukkit-paper:shadowJar"
+        ":platform-bukkit-paper:shadowJar",
+        ":platform-mod-neoforge-1-21-1:shadowJar"
     )
 }
 
@@ -45,6 +46,7 @@ toolkitDistribution {
     file("PAPER", ":platform-bukkit-paper", "shadowJar")
     file("BUKKIT", ":platform-bukkit-bukkit", "bootstrapJar")
     file("VELOCITY", ":platform-proxy-velocity", "shadowJar")
+    file("NEOFORGE-1.21.1", ":platform-mod-neoforge-1-21-1", "shadowJar")
     file("Chirper", ":module-chirper", "shadowJar")
     file("Bubbler", ":module-bubbler", "shadowJar")
     file("Dialogue", ":module-dialogue", "shadowJar")
