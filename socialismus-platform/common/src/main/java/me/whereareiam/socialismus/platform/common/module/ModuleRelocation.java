@@ -1,4 +1,4 @@
-package me.whereareiam.socialismus.platform.bukkit.module;
+package me.whereareiam.socialismus.platform.common.module;
 
 import me.whereareiam.chassis.ExtensionTransformer;
 import me.whereareiam.chassis.model.ExtensionDescriptor;
@@ -15,20 +15,31 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Points a module's references to Adventure at the relocated Adventure the BUKKIT jar carries, since modules compile
- * against {@code net.kyori.adventure} and the BUKKIT jar keeps its own Adventure apart from the one Paper ships.
+ * Rewrites the names a module's jar gives to libraries to those the platform has them under. A module is one jar for
+ * every platform, while a platform may relocate a library the others do not, such as Adventure in the BUKKIT jar.
  */
-public final class ModuleAdventureRelocation implements ExtensionTransformer {
-	// Written with "{}" so the build's relocation of the BUKKIT jar leaves the original names in place.
-	private static final Map<String, String> PACKAGES = Map.of(
-			"net{}kyori{}adventure{}".replace("{}", "/"), "me/whereareiam/socialismus/library/adventure/",
-			"net{}kyori{}option{}".replace("{}", "/"), "me/whereareiam/socialismus/library/option/"
-	);
+public final class ModuleRelocation implements ExtensionTransformer {
+	private final String id;
+	private final Map<String, String> packages;
+
+	/**
+	 * Creates the transformer.
+	 *
+	 * @param id       names the rewrite, which modules rewritten before are kept under
+	 * @param packages the packages as the module's jar names them, such as {@code net.kyori.adventure}, and their
+	 *                 names on the platform
+	 */
+	public ModuleRelocation(@NotNull String id, @NotNull Map<String, String> packages) {
+		this.id = id;
+		this.packages = packages.entrySet().stream()
+				.collect(Collectors.toUnmodifiableMap(entry -> path(entry.getKey()), entry -> path(entry.getValue())));
+	}
 
 	private final Remapper remapper = new Remapper() {
 		@Override
@@ -39,7 +50,7 @@ public final class ModuleAdventureRelocation implements ExtensionTransformer {
 
 	@Override
 	public @NotNull String getId() {
-		return "adventure-relocation";
+		return id;
 	}
 
 	@Override
@@ -78,18 +89,22 @@ public final class ModuleAdventureRelocation implements ExtensionTransformer {
 		return writer.toByteArray();
 	}
 
-	private static String relocate(String path) {
-		for (Map.Entry<String, String> relocation : PACKAGES.entrySet())
+	private String relocate(String path) {
+		for (Map.Entry<String, String> relocation : packages.entrySet())
 			if (path.startsWith(relocation.getKey()))
 				return relocation.getValue() + path.substring(relocation.getKey().length());
 
 		return path;
 	}
 
-	private static String relocateDotted(String text) {
-		for (Map.Entry<String, String> relocation : PACKAGES.entrySet())
+	private String relocateDotted(String text) {
+		for (Map.Entry<String, String> relocation : packages.entrySet())
 			text = text.replace(relocation.getKey().replace('/', '.'), relocation.getValue().replace('/', '.'));
 
 		return text;
+	}
+
+	private static String path(String name) {
+		return name.replace('.', '/') + '/';
 	}
 }

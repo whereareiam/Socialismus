@@ -60,6 +60,9 @@ project(":socialismus-platform:bundle").projectDir = file("socialismus-platform/
 include(":socialismus-platform:common")
 project(":socialismus-platform:common").projectDir = file("socialismus-platform/common")
 
+include(":socialismus-platform:relocated")
+project(":socialismus-platform:relocated").projectDir = file("socialismus-platform/relocated")
+
 include(":platform-bukkit")
 project(":platform-bukkit").projectDir = file("socialismus-platform/type/platform-bukkit")
 
