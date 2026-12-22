@@ -14,12 +14,14 @@ plugins/Socialismus/
 │   │   ├── chat.yml          chat.*: what chats tell players
 │   │   ├── conditions.yml    conditions.*: why a condition refused a player
 │   │   ├── commands.yml      commands.*: Socialismus's own commands
-│   │   └── commandant.yml    commandant.*: the help, and refused or mistyped commands
+│   │   └── command/
+│   │       ├── help.yml      command.help.*: the help and its page line
+│   │       └── error.yml     command.error.*: refused, mistyped or cooling-down commands
 │   └── de/                   the same files in German
 └── modules/dialogue/languages/en/dialogue.yml    dialogue.*, and so on for each module
 ```
 
-The file's name is the first part of each key in it, and nested sections are the further parts:
+The file's name is the first part of each key in it, after the folder's name when it is in one, and nested sections are the further parts:
 
 ```yaml
 # languages/en/chat.yml
