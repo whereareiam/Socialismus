@@ -3,9 +3,9 @@ package me.whereareiam.socialismus.module.dialogue.common.config.migration;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.configura.Configura;
-import me.whereareiam.strata.MigrationStream;
 import me.whereareiam.strata.adapter.configura.ConfigContext;
 import me.whereareiam.strata.adapter.configura.ConfiguraTarget;
+import me.whereareiam.strata.migration.MigrationStream;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;

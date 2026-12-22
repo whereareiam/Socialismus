@@ -7,7 +7,7 @@ import me.whereareiam.semantica.declaration.Messages;
 
 /**
  * What Socialismus's own commands tell their senders, in {@code languages/<language>/commands.yml}. Commandant's
- * texts, the help, its pages and what a refused or mistyped command is told, are {@code commandant.*}.
+ * texts, the help, its pages and what a refused or mistyped command is told, are {@code command.*}.
  */
 @Messages("commands")
 public interface CommandMessages {

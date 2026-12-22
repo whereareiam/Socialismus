@@ -3,8 +3,8 @@ package me.whereareiam.socialismus.common.config.migration;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.BooleanNode;
 import com.fasterxml.jackson.databind.node.TextNode;
-import me.whereareiam.strata.MigrationAction;
 import me.whereareiam.strata.adapter.configura.ConfigContext;
+import me.whereareiam.strata.migration.MigrationAction;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

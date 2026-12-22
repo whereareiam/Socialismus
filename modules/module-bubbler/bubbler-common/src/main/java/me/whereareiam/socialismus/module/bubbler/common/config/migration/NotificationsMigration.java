@@ -1,7 +1,7 @@
 package me.whereareiam.socialismus.module.bubbler.common.config.migration;
 
-import me.whereareiam.strata.MigrationAction;
 import me.whereareiam.strata.adapter.configura.ConfigContext;
+import me.whereareiam.strata.migration.MigrationAction;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

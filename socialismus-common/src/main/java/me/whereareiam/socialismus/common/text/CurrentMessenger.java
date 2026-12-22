@@ -3,7 +3,9 @@ package me.whereareiam.socialismus.common.text;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.keystone.Displays;
 import me.whereareiam.keystone.Messenger;
+import me.whereareiam.keystone.Parts;
 import me.whereareiam.keystone.Recipient;
+import me.whereareiam.keystone.Showing;
 import me.whereareiam.keystone.model.Banner;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Message;
@@ -23,23 +25,23 @@ final class CurrentMessenger implements Messenger<SocialismusSender, Component> 
 	private final Supplier<Messenger<SocialismusSender, Component>> current;
 
 	@Override
-	public void send(@NotNull SocialismusSender sender, @NotNull Message message) {
-		current.get().send(sender, message);
+	public @NotNull Showing send(@NotNull SocialismusSender sender, @NotNull Message message) {
+		return current.get().send(sender, message);
 	}
 
 	@Override
-	public void send(@NotNull Iterable<? extends SocialismusSender> senders, @NotNull Message message) {
-		current.get().send(senders, message);
+	public @NotNull Showing send(@NotNull Iterable<? extends SocialismusSender> senders, @NotNull Message message) {
+		return current.get().send(senders, message);
 	}
 
 	@Override
-	public void send(@NotNull SocialismusSender sender, @NotNull Display display) {
-		current.get().send(sender, display);
+	public @NotNull Showing send(@NotNull SocialismusSender sender, @NotNull Display display) {
+		return current.get().send(sender, display);
 	}
 
 	@Override
-	public void send(@NotNull Iterable<? extends SocialismusSender> senders, @NotNull Display display) {
-		current.get().send(senders, display);
+	public @NotNull Showing send(@NotNull Iterable<? extends SocialismusSender> senders, @NotNull Display display) {
+		return current.get().send(senders, display);
 	}
 
 	@Override
@@ -73,6 +75,11 @@ final class CurrentMessenger implements Messenger<SocialismusSender, Component> 
 	}
 
 	@Override
+	public void retry(@NotNull SocialismusSender sender) {
+		current.get().retry(sender);
+	}
+
+	@Override
 	public void discard(@NotNull SocialismusSender sender) {
 		current.get().discard(sender);
 	}
@@ -85,5 +92,10 @@ final class CurrentMessenger implements Messenger<SocialismusSender, Component> 
 	@Override
 	public @NotNull Displays displays() {
 		return current.get().displays();
+	}
+
+	@Override
+	public @NotNull Parts parts() {
+		return current.get().parts();
 	}
 }
