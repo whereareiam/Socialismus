@@ -49,10 +49,11 @@ public final class ConditionConfiguration extends AbstractModule {
 			Configura configura,
 			Provider<Set<Integration>> integrations,
 			Provider<PlayerRegistry> players,
-			Stores stores
+			Stores stores,
+			NamedPermissions permissions
 	) {
 		Conditions conditions = new DefaultConditions(ConditionsOptions.builder()
-				.reader(new ConfiguraSettings(configura.mapper()))
+				.reader(new PermissionNotingReader(new ConfiguraSettings(configura.mapper()), permissions))
 				.logger(new ConditiaLog())
 				.wordings(Arrays.stream(ConditionTexts.Word.values()).map(ConditionTexts.Word::wording).toList())
 				.build());

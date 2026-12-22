@@ -5,6 +5,7 @@ import me.whereareiam.conditia.adapter.configura.ConditiaFeature;
 import me.whereareiam.configura.Config;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.socialismus.common.condition.ConditionConfiguration;
+import me.whereareiam.socialismus.common.condition.NamedPermissions;
 import me.whereareiam.socialismus.common.config.SerializationServiceAdapter;
 import me.whereareiam.socialismus.common.store.DefaultStores;
 import me.whereareiam.socialismus.event.EventManager;
@@ -55,7 +56,8 @@ class DefaultStylesTest {
 				Config.builder().format(Format.YAML).feature(new ConditiaFeature()).build(),
 				Set::of,
 				() -> mock(PlayerRegistry.class),
-				new DefaultStores(new SerializationServiceAdapter())
+				new DefaultStores(new SerializationServiceAdapter()),
+				new NamedPermissions()
 		);
 		file.setStyles(new ArrayList<>(List.of(
 				style("basic", List.of("color", "bold", "italic"), List.of()),

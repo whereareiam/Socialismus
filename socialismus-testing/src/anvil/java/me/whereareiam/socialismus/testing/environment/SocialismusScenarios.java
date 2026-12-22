@@ -79,7 +79,7 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 				.asset(WorkspaceAsset.builder()
 						.group("socialismus")
 						.source(AssetSource.artifact(network.artifact(process, socialismus.bundle())))
-						.target(Path.of("plugins", "Socialismus.jar"))
+						.target(Path.of(network.plugins(), "Socialismus.jar"))
 						.build())
 				// Socialismus downloads its libraries on first start and checks them itself, so a rebuilt plugin
 				// keeps them.
@@ -89,12 +89,24 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 						.identity(CacheIdentity.PROCESS)
 						.build());
 
+		if (network == Network.NEOFORGE)
+			workspace.asset(WorkspaceAsset.builder()
+							.group("socialismus")
+							.source(AssetSource.artifact("attache-neoforge"))
+							.target(Path.of(network.plugins(), "attache-neoforge.jar"))
+							.build())
+					.cache(WorkspaceCache.builder()
+							.group("attache-libraries")
+							.path(Path.of("attache", "libraries"))
+							.identity(CacheIdentity.PROCESS)
+							.build());
+
 		// The plugins are a server's; a proxy runs none of them.
 		if (!process.equals(Network.PROXY)) for (Plugin plugin : socialismus.plugins())
 			workspace.asset(WorkspaceAsset.builder()
 					.group("plugins")
 					.source(AssetSource.artifact(plugin.artifact()))
-					.target(Path.of("plugins", plugin.fileName() + ".jar"))
+					.target(Path.of(network.plugins(), plugin.fileName() + ".jar"))
 					.build());
 		for (Module module : socialismus.modules())
 			workspace.asset(moduleJar(data, module.artifact(), module.id()));

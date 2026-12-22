@@ -35,10 +35,13 @@ public class SettingsDefaults implements DefaultsProvider<Settings> {
 			listeners.setEvents(getPrioritiesForProxy());
 
 		// The events the jar listens to: the BUKKIT jar listens to Bukkit's events on Paper too.
-		if (PlatformType.isAtLeast(PlatformType.PAPER) && PluginType.getExactType() == PluginType.PAPER)
+		if (PlatformType.isAtLeast(PlatformType.PAPER) && PluginType.getType() == PluginType.PAPER)
 			listeners.setEvents(getPrioritiesForPaper());
 		else if (PlatformType.isAtLeast(PlatformType.BUKKIT))
 			listeners.setEvents(getPrioritiesForBukkit());
+
+		if (PlatformType.getType() == PlatformType.NEOFORGE)
+			listeners.setEvents(getPrioritiesForNeoForge());
 
 		settings.setListeners(listeners);
 		return settings;
@@ -67,6 +70,17 @@ public class SettingsDefaults implements DefaultsProvider<Settings> {
 		if (Constants.SERVER_VERSION.isAtLeast(Version.V_1_21_6))
 			priorities.put("io.papermc.paper.event.connection.configuration.PlayerConnectionInitialConfigureEvent", event);
 
+		return priorities;
+	}
+
+	private Map<String, Event> getPrioritiesForNeoForge() {
+		Map<String, Event> priorities = new HashMap<>();
+		Event event = Event.builder().register(true).priority(EventPriority.LOWEST).build();
+
+		priorities.put("net.neoforged.neoforge.event.ServerChatEvent", event);
+		priorities.put("net.neoforged.neoforge.event.entity.player.PlayerEvent$PlayerLoggedInEvent", event);
+		priorities.put("net.neoforged.neoforge.event.entity.player.PlayerEvent$PlayerLoggedOutEvent", event);
+		priorities.put("net.neoforged.neoforge.event.entity.player.PlayerEvent$PlayerChangedDimensionEvent", event);
 		return priorities;
 	}
 

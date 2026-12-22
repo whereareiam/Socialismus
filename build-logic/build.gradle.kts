@@ -24,4 +24,7 @@ dependencies {
     implementation(libs.toolkit.publish.maven)
     implementation(libs.jvmdowngrader)
     implementation(libs.attache.gradle.plugin)
+    // packaging-mod-jar configures ModDevGradle; the build applies it through its settings plugin, which puts it on every
+    // project's class path (settings.gradle.kts).
+    compileOnly(libs.moddev.gradle)
 }

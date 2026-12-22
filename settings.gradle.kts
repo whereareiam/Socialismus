@@ -11,6 +11,12 @@ pluginManagement {
     }
 }
 
+// The repositories of Minecraft and NeoForge, which the NeoForge jars compile against. Its version is ModDevGradle's
+// (moddev in gradle/libs.versions.toml), which build-logic configures.
+plugins {
+    id("net.neoforged.moddev.repositories") version "2.0.148"
+}
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
 
@@ -224,3 +230,11 @@ project(":platform-bukkit-bukkit").projectDir = file("socialismus-platform/type/
 
 include(":platform-bukkit-paper")
 project(":platform-bukkit-paper").projectDir = file("socialismus-platform/type/platform-bukkit/paper")
+
+// The NeoForge mod, one project per Minecraft version it is built for, each a folder named after the version, such as
+// :platform-mod-neoforge-1-21-1 in 1.21.1/, beside the sources they share.
+file("socialismus-platform/type/platform-mod/neoforge").listFiles { file -> file.resolve("build.gradle.kts").isFile }!!.sorted().forEach { version ->
+    val name = "platform-mod-neoforge-" + version.name.replace('.', '-')
+    include(":$name")
+    project(":$name").projectDir = version
+}

@@ -11,6 +11,7 @@ platforms:
   - name: spigot
   - name: bukkit
   - name: velocity
+  - name: neoforge
 updater:
   release:
     provider: GITHUB

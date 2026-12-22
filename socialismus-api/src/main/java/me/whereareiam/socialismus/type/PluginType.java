@@ -2,13 +2,6 @@ package me.whereareiam.socialismus.type;
 
 import lombok.Setter;
 
-import java.io.File;
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.util.jar.Attributes;
-import java.util.jar.JarFile;
-import java.util.jar.Manifest;
-
 /**
  * Enumeration representing the type of plugin implementation being used.
  * This enum helps identify and manage different server platforms that
@@ -30,58 +23,24 @@ public enum PluginType {
 	/**
 	 * Represents a Velocity proxy plugin implementation
 	 */
-	VELOCITY;
+	VELOCITY,
+	/**
+	 * Represents a NeoForge mod implementation
+	 */
+	NEOFORGE;
 
 	/**
-	 * The current plugin type set during runtime
+	 * The type of the running plugin, which its platform names as it starts.
 	 */
 	@Setter
 	private static PluginType pluginType = UNKNOWN;
 
 	/**
-	 * Returns the exact plugin type that was set during runtime.
-	 * This method returns the cached plugin type without performing
-	 * any manifest checks.
+	 * Returns the type of the running plugin.
 	 *
-	 * @return The current {@link PluginType} of the running plugin
-	 */
-	public static PluginType getExactType() {
-		return pluginType;
-	}
-
-	/**
-	 * Determines the plugin type by reading the manifest file.
-	 * This method checks the Plugin-Type attribute in the JAR's manifest; a jar that carries several platforms,
-	 * such as the bundle, names none of them there, so the type set during runtime is returned instead.
-	 *
-	 * @return The {@link PluginType} based on the manifest information, or the one set during runtime
+	 * @return the type; {@link #UNKNOWN} until the platform has named it
 	 */
 	public static PluginType getType() {
-		String pluginType = getPluginTypeFromManifest();
-		if (pluginType != null) {
-			try {
-				return PluginType.valueOf(pluginType);
-			} catch (IllegalArgumentException ignored) {
-			}
-		}
-
-		return getExactType();
-	}
-
-	/**
-	 * Reads the Plugin-Type attribute from the JAR's manifest file.
-	 *
-	 * @return The plugin type string from manifest, or null if not found
-	 */
-	private static String getPluginTypeFromManifest() {
-		try (JarFile jarFile = new JarFile(new File(PluginType.class.getProtectionDomain().getCodeSource().getLocation().toURI()))) {
-			Manifest manifest = jarFile.getManifest();
-			Attributes attributes = manifest.getMainAttributes();
-
-			return attributes.getValue("Plugin-Type");
-		} catch (IOException | URISyntaxException e) {
-			e.printStackTrace();
-			return null;
-		}
+		return pluginType;
 	}
 }

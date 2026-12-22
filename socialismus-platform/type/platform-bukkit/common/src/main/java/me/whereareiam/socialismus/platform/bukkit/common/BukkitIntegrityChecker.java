@@ -9,7 +9,7 @@ import java.util.logging.Logger;
 
 public class BukkitIntegrityChecker {
 	public static boolean checkIntegrity(Logger logger) {
-		PluginType pluginType = PluginType.getExactType();
+		PluginType pluginType = PluginType.getType();
 		Version currentVersion = Constants.SERVER_VERSION;
 
 		return switch (pluginType) {

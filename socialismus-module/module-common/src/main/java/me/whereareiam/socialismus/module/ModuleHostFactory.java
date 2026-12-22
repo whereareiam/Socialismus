@@ -31,8 +31,8 @@ import java.util.Set;
  * through Socialismus's injector.
  */
 public final class ModuleHostFactory {
-	// What a module sees of Socialismus's class loader. Guice, Jackson and Guava are relocated below
-	// me.whereareiam.socialismus.
+	// What a module sees of Socialismus's class loader. The plugin jars relocate Guice, Jackson and Guava below
+	// me.whereareiam.socialismus, here too; NeoForge's have them under their own names.
 	private static final List<String> EXPORTS = List.of(
 			"me.whereareiam.socialismus",
 			"me.whereareiam.chassis",
@@ -44,6 +44,9 @@ public final class ModuleHostFactory {
 			"me.whereareiam.commandant",
 			"net.kyori",
 			"org.incendo.cloud",
+			"com.google.inject",
+			"com.google.common",
+			"com.fasterxml.jackson",
 			"org.jetbrains.annotations",
 			"org.slf4j",
 			"com.github.retrooper",
@@ -52,7 +55,10 @@ public final class ModuleHostFactory {
 			"org.spigotmc",
 			"io.papermc",
 			"com.destroystokyo",
-			"com.velocitypowered"
+			"com.velocitypowered",
+			"net.neoforged",
+			"net.minecraft",
+			"com.mojang"
 	);
 
 	private final Injector injector;

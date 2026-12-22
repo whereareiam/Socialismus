@@ -1,0 +1,23 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GPL-3.0"
+
+[[mods]]
+modId = "socialismus"
+version = "${version}"
+displayName = "Socialismus"
+description = "A communication plugin: chats, announcements, private messages and more"
+authors = "whereareiam"
+# Socialismus runs on the server alone: a client neither needs it nor is compared with it.
+displayTest = "IGNORE_ALL_VERSION"
+
+# Hides the game's messages about players who join and leave where the settings say so; NeoForge has no event for them.
+[[mixins]]
+config = "socialismus.mixins.json"
+
+[[dependencies.socialismus]]
+modId = "minecraft"
+type = "required"
+versionRange = "${range}"
+ordering = "NONE"
+side = "SERVER"
