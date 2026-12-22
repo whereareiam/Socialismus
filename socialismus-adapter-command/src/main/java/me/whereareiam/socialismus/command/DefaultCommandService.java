@@ -9,8 +9,6 @@ import me.whereareiam.commandant.cooldown.CommandCooldowns;
 import me.whereareiam.commandant.key.CommandantKeys;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.commandant.exception.ExceptionHandlerRegistrar;
-import me.whereareiam.commandant.exception.CloudPermissionFormatters;
-import me.whereareiam.commandant.exception.format.ExceptionFormatting;
 import me.whereareiam.socialismus.command.definition.CommandDefinitionAdapter;
 import me.whereareiam.socialismus.command.executor.*;
 import me.whereareiam.socialismus.command.suggestion.ChatSuggestionProvider;
@@ -28,7 +26,6 @@ import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.annotations.AnnotationParser;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.internal.CommandRegistrationHandler;
-import org.incendo.cloud.permission.Permission;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -125,7 +122,7 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 				injector.getInstance(ClearCommand.class),
 				injector.getInstance(ToggleCommand.class)
 		);
-		registerExceptionHandlers(commandManager);
+		ExceptionHandlerRegistrar.register(commandManager, SocialismusSender::send);
 	}
 
 	/**
@@ -217,16 +214,6 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 				injector.getInstance(PlayerSuggestionProvider.class),
 				injector.getInstance(CrossPlayerProvider.class),
 				injector.getInstance(ChatSuggestionProvider.class)
-		);
-	}
-
-	private void registerExceptionHandlers(@NotNull CommandManager<SocialismusSender> commandManager) {
-		ExceptionHandlerRegistrar.register(
-				commandManager,
-				texts.messenger(),
-				ExceptionFormatting.builder()
-						.format(Permission.class, CloudPermissionFormatters.minimal())
-						.build()
 		);
 	}
 
