@@ -46,7 +46,7 @@ class PlatformStartTest {
 	}
 
 	@Test
-	@MinecraftVersions(since = "1.21.1", before = "1.21.2")
+	@MinecraftVersions(since = "1.21.1")
 	@Socialismus(network = Network.NEOFORGE, configure = GlobalChat.class)
 	void neoForgeJarRunsOnNeoForge(ScenarioContext anvil) {
 		startsAndChats(anvil, "Platform: NEOFORGE [NEOFORGE]");

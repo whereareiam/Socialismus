@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @Tag("platform")
 @Tag("compatibility")
-@MinecraftVersions(since = "1.21.1", before = "1.21.2")
+@MinecraftVersions(since = "1.21.1")
 class NeoForgeTest {
 	@Test
 	@Socialismus(network = Network.NEOFORGE, modules = {Module.CHIRPER, Module.DIALOGUE, Module.MENTIONATOR, Module.DATABASE})

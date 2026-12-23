@@ -14,6 +14,8 @@ plugins {
     id("module-java")
     id("com.gradleup.shadow")
     id("me.whereareiam.attache")
+    // The sources in src/ beside the version folders, and what each version changed in them
+    id("me.whereareiam.toolkit.version-sources")
 }
 
 // ModDevGradle, on the build's class path through its settings plugin (settings.gradle.kts)

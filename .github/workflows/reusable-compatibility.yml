@@ -24,7 +24,7 @@ jobs:
         # explains each. The newest, 26.3 and Velocity 4.3.1, run every suite in the checks of every pull request. Each
         # version runs the journeys tagged compatibility, whatever their suite.
         platform: [Minecraft]
-        version: ["1.16.5", "1.19.4", "1.20.6", "1.21.1", "1.21.11", "26.1.2"]
+        version: ["1.16.5", "1.19.4", "1.20.6", "1.21.1", "1.21.11", "26.1.2", "26.2"]
         include:
           # Velocity 4.0.0 speaks no newer Minecraft than 26.1.2, so its servers run that.
           - platform: Velocity

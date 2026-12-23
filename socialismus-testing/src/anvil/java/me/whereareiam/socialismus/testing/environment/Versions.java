@@ -33,6 +33,7 @@ public final class Versions {
 			"1.21.1", "133",
 			"1.21.11", "132",
 			"26.1.2", "74",
+			"26.2", "135",
 			"26.3", "249"
 	);
 	// The SHA-256 of each Spigot jar the journeys run, as GetBukkit serves it.
@@ -43,11 +44,16 @@ public final class Versions {
 			"1.21.1", "dc5508243bc6cb3208314ee39057f7c1b18544ed133b2928cc56eff17095cabe",
 			"1.21.11", "6481503fca2838776b3da5a3f1c030e1328abc2fd77d9ea1bb4814889b540dcd",
 			"26.1.2", "95f871fd6d055ba10b5a058768ddad43b0be0286480c8eba435c835c95d5f19c",
+			"26.2", "675c766c5e4d13184a10316fbc89224de975b0c83d404a01462618a0742d406a",
 			"26.3", "b5cea2f7971895b8daa8d78681a32c41683d88cca8c8c8c2a394e2440509b2be"
 	);
 	// The NeoForge release of each version the NEOFORGE jars are built for.
 	private static final Map<String, String> NEOFORGE_RELEASES = Map.of(
-			"1.21.1", "21.1.256"
+			"1.21.1", "21.1.256",
+			"1.21.11", "21.11.48",
+			"26.1.2", "26.1.2.130",
+			"26.2", "26.2.0.95",
+			"26.3", "26.3.0.119"
 	);
 	// The Velocity build of each version the journeys run.
 	private static final Map<String, String> VELOCITY_BUILDS = Map.of(
@@ -80,6 +86,18 @@ public final class Versions {
 	@NotNull
 	static Distribution spigot() {
 		return Distribution.pinned(MINECRAFT, known(SPIGOT_JARS, "Spigot", MINECRAFT));
+	}
+
+	/**
+	 * Returns the version the NEOFORGE jar of this run's servers is named after: a jar built for 26.1 runs on 26.1.2 as
+	 * well, while each 1.21 version has a jar of its own.
+	 */
+	@NotNull
+	static String neoforgeJar() {
+		if (MINECRAFT.startsWith("1.")) return MINECRAFT;
+
+		String[] numbers = MINECRAFT.split("\\.");
+		return numbers[0] + "." + numbers[1];
 	}
 
 	@NotNull

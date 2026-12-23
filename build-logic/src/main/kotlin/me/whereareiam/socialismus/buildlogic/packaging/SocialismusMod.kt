@@ -6,7 +6,6 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.plugins.JavaPluginExtension
-import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
@@ -15,8 +14,8 @@ import org.gradle.language.jvm.tasks.ProcessResources
 
 /**
  * Builds Socialismus for the NeoForge of the Minecraft version this project's folder is named after, such as `1.21.1`:
- * the sources every version shares, `src/` beside the version folders, and the folder's own `src/`. NeoForge, Cloud and
- * Keystone come from the version catalog under that version, such as `neoforge-1-21-1`.
+ * NeoForge, Cloud and Keystone come from the version catalog under that version, such as `neoforge-1-21-1`. The sources
+ * are those of Toolkit's version-sources, which `packaging-mod-jar` applies.
  *
  * @param java the Java that Minecraft version runs on
  * @param adventure the major version of the Adventure its adventure-platform-neoforge runs on, 4 or 5
@@ -25,7 +24,6 @@ import org.gradle.language.jvm.tasks.ProcessResources
 fun Project.socialismusMod(java: Int, adventure: Int, range: String) {
 	val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 	val key = projectDir.name.replace('.', '-')
-	val shared = projectDir.parentFile
 	val adventureVersion = when (adventure) {
 		4 -> libs.version("adventure-neoforge")
 		5 -> libs.version("adventure")
@@ -34,11 +32,6 @@ fun Project.socialismusMod(java: Int, adventure: Int, range: String) {
 
 	extensions.configure<JavaPluginExtension> {
 		toolchain.languageVersion.set(JavaLanguageVersion.of(java))
-	}
-
-	extensions.getByType<SourceSetContainer>().named("main") {
-		this.java.srcDir(shared.resolve("src/main/java"))
-		resources.srcDir(shared.resolve("src/main/resources"))
 	}
 
 	extensions.configure<NeoForgeExtension> {
@@ -64,8 +57,12 @@ fun Project.socialismusMod(java: Int, adventure: Int, range: String) {
 	tasks.named<ProcessResources>("processResources") {
 		inputs.property("modVersion", modVersion)
 		inputs.property("range", range)
+		inputs.property("java", java)
 		filesMatching("META-INF/neoforge.mods.toml") {
 			expand(mapOf("version" to modVersion, "range" to range))
+		}
+		filesMatching("socialismus.mixins.json") {
+			expand(mapOf("java" to java))
 		}
 	}
 }

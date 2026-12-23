@@ -135,6 +135,54 @@ artifacts:
           - velocity
         game_versions: *supported_velocity_game_versions
 
+  # NeoForge has a jar per Minecraft version.
+  socialismus-neoforge-1-21-1:
+    file: Socialismus-NEOFORGE-1.21.1-{version}.jar
+    platforms:
+      neoforge:
+        loaders:
+          - neoforge
+        game_versions:
+          - "1.21.1"
+
+  socialismus-neoforge-1-21-11:
+    file: Socialismus-NEOFORGE-1.21.11-{version}.jar
+    platforms:
+      neoforge:
+        loaders:
+          - neoforge
+        game_versions:
+          - "1.21.11"
+
+  socialismus-neoforge-26-1:
+    file: Socialismus-NEOFORGE-26.1-{version}.jar
+    platforms:
+      neoforge:
+        loaders:
+          - neoforge
+        game_versions:
+          - "26.1"
+          - "26.1.1"
+          - "26.1.2"
+
+  socialismus-neoforge-26-2:
+    file: Socialismus-NEOFORGE-26.2-{version}.jar
+    platforms:
+      neoforge:
+        loaders:
+          - neoforge
+        game_versions:
+          - "26.2"
+
+  socialismus-neoforge-26-3:
+    file: Socialismus-NEOFORGE-26.3-{version}.jar
+    platforms:
+      neoforge:
+        loaders:
+          - neoforge
+        game_versions:
+          - "26.3"
+
 publications:
   # Socialismus gets one Modrinth version per platform, each with its own jar.
   socialismus-paper-modrinth:
@@ -160,3 +208,38 @@ publications:
       project_id: aeIrNw73
       release_type_map: *modrinth_release_types
     artifact: socialismus-velocity
+
+  socialismus-neoforge-1-21-1-modrinth:
+    provider:
+      id: modrinth
+      project_id: aeIrNw73
+      release_type_map: *modrinth_release_types
+    artifact: socialismus-neoforge-1-21-1
+
+  socialismus-neoforge-1-21-11-modrinth:
+    provider:
+      id: modrinth
+      project_id: aeIrNw73
+      release_type_map: *modrinth_release_types
+    artifact: socialismus-neoforge-1-21-11
+
+  socialismus-neoforge-26-1-modrinth:
+    provider:
+      id: modrinth
+      project_id: aeIrNw73
+      release_type_map: *modrinth_release_types
+    artifact: socialismus-neoforge-26-1
+
+  socialismus-neoforge-26-2-modrinth:
+    provider:
+      id: modrinth
+      project_id: aeIrNw73
+      release_type_map: *modrinth_release_types
+    artifact: socialismus-neoforge-26-2
+
+  socialismus-neoforge-26-3-modrinth:
+    provider:
+      id: modrinth
+      project_id: aeIrNw73
+      release_type_map: *modrinth_release_types
+    artifact: socialismus-neoforge-26-3

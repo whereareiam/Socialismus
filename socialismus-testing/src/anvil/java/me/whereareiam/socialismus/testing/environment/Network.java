@@ -134,7 +134,7 @@ public enum Network {
 			throw new IllegalArgumentException("The bundle jar runs on Paper " + Versions.PAPER_JAR + " or newer, not " + Versions.MINECRAFT);
 		if (bundle) return "bundle";
 		if (process.equals(PROXY)) return "velocity";
-		if (this == NEOFORGE) return "neoforge-" + Versions.MINECRAFT;
+		if (this == NEOFORGE) return "neoforge-" + Versions.neoforgeJar();
 
 		return this == SPIGOT || !Versions.paperJar() ? "bukkit" : "paper";
 	}

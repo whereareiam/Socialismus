@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "me.whereareiam.socialismus.platform.neoforge.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_${java}",
   "server": [
     "PlayerConnectionMixin",
     "PlayerListMixin"
