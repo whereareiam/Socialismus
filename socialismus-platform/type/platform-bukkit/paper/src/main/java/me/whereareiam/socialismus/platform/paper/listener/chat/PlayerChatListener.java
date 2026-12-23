@@ -32,6 +32,9 @@ public class PlayerChatListener implements DynamicListener<AsyncChatEvent> {
 
 	@Override
 	public void onEvent(AsyncChatEvent event) {
+		// Another plugin, such as one that mutes players, already refused the message.
+		if (event.isCancelled()) return;
+
 		Player sender = event.getPlayer();
 		// The proxy in front of this server handles the player's chat and shows the message, so this server's copy goes.
 		if (!playerRegistry.getPlayerData(sender.getUniqueId()).map(chatOwnership::handles).orElse(true)) {

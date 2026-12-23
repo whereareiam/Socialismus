@@ -96,8 +96,12 @@ language:
 - Current default: `true`
 - Affects: whether a formatted chat message is handed back to the server's chat event, so other plugins see it, instead of being sent by Socialismus itself
 
-On Paper and Bukkit the message then continues through the server's own chat path.
-Velocity cannot take a message back, so Socialismus sends it there whatever this is set to.
+On Paper and Bukkit the message then continues through the server's own chat path, where other plugins can edit it, cancel it or take players off its recipients.
+Spigot's chat event only carries plain text, so there Socialismus sends the message once every other plugin is done with the event, and each player gets it with its clicks and hover texts.
+A plugin that changes the event's format takes over the line on Spigot: it goes out as that plugin wrote it, without clicks and hover texts.
+A plugin that reads the event's recipients at its last step, `MONITOR`, may find none on Spigot, because Socialismus has already sent them the message.
+With `false`, other plugins see the chat event as cancelled.
+Velocity and NeoForge cannot take a message back, so Socialismus sends it there whatever this is set to.
 
 <Tabs items={["YAML", "JSON"]}>
   <Tab value="YAML">

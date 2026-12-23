@@ -100,6 +100,7 @@ socialismus-platform/
 
 - `common/` starts Socialismus (`PlatformInjector`), binds the integrations every platform offers (`PlatformConfiguration`), keeps scheduled tasks (`PlatformScheduler`) and reports the shared bStats charts (`PlatformMetrics`); a platform adds only what its own API needs
 - the BUKKIT jar runs on Adventure 4 (`adventure-v4` in the version catalog), which adventure-platform-bukkit is built for; on another major it fails while sending and kicks the player, so `checkAdventure` guards it
+- Spigot's chat event only carries strings, and moderation plugins edit, cancel and limit messages in it, so chat stays in the event and `ChatDeliveryListener` sends each player their own view at its last step, `MONITOR`; `ModerationTest` holds it to what the other plugins decide
 - `module-java` compiles against Adventure 4, the oldest a jar runs on, because the text builders of classes compiled against Adventure 5 are missing in 4; only PAPER compiles against 5, as the Paper API does. The published API names Adventure 4 too, for the modules others write
 - the bundle merges the classes of its platforms, so it only carries platforms whose shared classes are identical; Bukkit relocates Adventure and sets `bundled.set(false)`
 - `./gradlew :socialismus-testing:anvilRun --scenario=bundle` starts Velocity and Paper with the bundle jar

@@ -17,6 +17,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -29,8 +30,13 @@ public class PlayerChatListener implements DynamicListener<AsyncPlayerChatEvent>
 	private final ChatRenderService chatRenderService;
 	private final ChatOwnershipService chatOwnership;
 	private final PlayerRegistry playerRegistry;
+	private final ChatDeliveryListener delivery;
 
+	@Override
 	public void onEvent(AsyncPlayerChatEvent event) {
+		// Another plugin, such as one that mutes players, already refused the message.
+		if (event.isCancelled()) return;
+
 		Player player = event.getPlayer();
 		// The proxy in front of this server handles the player's chat and shows the message, so this server's copy goes.
 		if (!handles(player.getUniqueId())) {
@@ -57,15 +63,19 @@ public class PlayerChatListener implements DynamicListener<AsyncPlayerChatEvent>
 		event.getRecipients().addAll(
 				formattedChatMessage.getRecipients().stream()
 						.map(recipient -> player.getServer().getPlayer(recipient.getUniqueId()))
+						.filter(Objects::nonNull)
 						.collect(Collectors.toSet())
 		);
 
+		// The text other plugins see and edit, and the console shows; the players get theirs from ChatDeliveryListener.
 		// The server's chat fills its own placeholder of the message into the format.
 		Component formatComponent = chatRenderService.renderFormat(formattedChatMessage, formattedChatMessage.getSender(), Component.text("%2$s"));
 		event.setFormat(ComponentUtil.toLegacy(formatComponent, true));
 
 		Component renderedMessage = chatRenderService.renderMessage(formattedChatMessage, formattedChatMessage.getSender());
 		event.setMessage(ComponentUtil.toLegacy(renderedMessage, true));
+
+		delivery.expect(event, formattedChatMessage);
 	}
 
 	private boolean handles(UUID player) {
