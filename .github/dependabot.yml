@@ -35,6 +35,9 @@ updates:
       # The build in use, dev-aaaf103, is newer than 4.0.0.
       - dependency-name: "me.whereareiam:strata*"
         versions: ["(,4.0.0]"]
+      # Each NeoForge jar brings the Cloud made for its Minecraft version, and Dependabot would move all of them to one.
+      - dependency-name: "org.incendo:cloud-neoforge"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
     groups:
       # The exception: our own libraries share one pull request, major updates included.
       own-libraries:
