@@ -14,7 +14,6 @@ import me.whereareiam.socialismus.module.bubbler.api.model.bubble.BubbleMessage;
 import me.whereareiam.socialismus.module.bubbler.api.type.AnimationType;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.service.text.TextService;
-import me.whereareiam.socialismus.util.ComponentUtil;
 import net.kyori.adventure.text.Component;
 
 import java.util.*;
@@ -36,10 +35,12 @@ public class ContentArranger {
 	public BubbleMessage arrangeContent(BubbleMessage bubbleMessage) {
 		Logger.debug("Arranging content for " + bubbleMessage.getSender().getUsername());
 
-		String content = ComponentUtil.toLegacy(bubbleMessage.getContent(), true);
-		List<String> lines = formatContent(bubbleMessage, content);
-
 		Bubble bubble = bubbleMessage.getBubble();
+		List<Component> lines = LineBreaker.lines(
+				bubbleMessage.getContent(),
+				bubble.getDisplay().getMaxLineWidth(),
+				bubble.getFormat().getSeparatorFormat()
+		);
 		List<BubbleGroup> groups;
 
 		if (SINGLE_GROUP_ANIMATIONS.contains(bubble.getStyle().getAnimation())) {
@@ -54,9 +55,9 @@ public class ContentArranger {
 		return bubbleMessage;
 	}
 
-	private List<BubbleGroup> createSingleGroup(BubbleMessage bubbleMessage, List<String> lines) {
+	private List<BubbleGroup> createSingleGroup(BubbleMessage bubbleMessage, List<Component> lines) {
 		List<BubbleLine> bubbleLines = new ArrayList<>(lines.size());
-		for (String text : lines) {
+		for (Component text : lines) {
 			bubbleLines.add(BubbleLine.builder()
 					.content(line(bubbleMessage, text))
 					.build());
@@ -67,13 +68,13 @@ public class ContentArranger {
 		return List.of(BubbleGroup.builder().lines(bubbleLines).build());
 	}
 
-	private List<BubbleGroup> createMultiLineGroups(BubbleMessage bubbleMessage, List<String> lines) {
+	private List<BubbleGroup> createMultiLineGroups(BubbleMessage bubbleMessage, List<Component> lines) {
 		int max = bubbleMessage.getBubble().getDisplay().getMaxLinesCount();
 		List<BubbleGroup> groups = new ArrayList<>();
 		BubbleGroup current = BubbleGroup.builder().lines(new ArrayList<>()).build();
 
 		for (int i = 0; i < lines.size(); i++) {
-			String txt = lines.get(i);
+			Component txt = lines.get(i);
 			BubbleLine bl = BubbleLine.builder()
 					.content(line(bubbleMessage, txt))
 					.build();
@@ -163,9 +164,7 @@ public class ContentArranger {
 	 * Puts a line of what the sender wrote into the bubble's format. The line goes in after the format is parsed, so
 	 * it shows as its chat or style read it and is never read as formatting or placeholders again.
 	 */
-	private Component line(BubbleMessage bubbleMessage, String text) {
-		Component content = ComponentUtil.getLEGACY_SECTION_SERIALIZER().deserialize(text);
-
+	private Component line(BubbleMessage bubbleMessage, Component content) {
 		return texts.word(bubbleMessage.getSender(), display(bubbleMessage.getSender(), bubbleMessage.getBubble().getFormat().getFormat())
 				.with("message", texts.value(content)));
 	}
@@ -180,41 +179,5 @@ public class ContentArranger {
 		return Display.chat(Content.of(format))
 				.about(texts.recipient(speaker))
 				.with("playerName", speaker.getUsername());
-	}
-
-	private List<String> formatContent(BubbleMessage bubbleMessage, String content) {
-		List<String> lines = new ArrayList<>();
-		Bubble bubble = bubbleMessage.getBubble();
-		int maxWidth = bubble.getDisplay().getMaxLineWidth();
-		String[] words = content.split(" ");
-		StringBuilder curr = new StringBuilder();
-
-		for (String w : words) {
-			if (curr.length() + w.length() > maxWidth) {
-				if (w.length() > maxWidth) {
-					while (w.length() > maxWidth) {
-						int partLen = maxWidth - curr.length();
-						if (partLen <= 0) {
-							lines.add(curr.toString().trim());
-							curr = new StringBuilder();
-							partLen = maxWidth;
-						}
-						String part = w.substring(0, partLen);
-						w = w.substring(partLen);
-						curr.append(part).append(bubble.getFormat().getSeparatorFormat());
-						lines.add(curr.toString().trim());
-						curr = new StringBuilder();
-					}
-				} else {
-					lines.add(curr.toString().trim());
-					curr = new StringBuilder();
-				}
-			}
-			curr.append(w).append(" ");
-		}
-		if (!curr.isEmpty()) {
-			lines.add(curr.toString().trim());
-		}
-		return lines;
 	}
 }
