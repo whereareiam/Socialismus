@@ -1,4 +1,5 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import me.whereareiam.socialismus.buildlogic.packaging.CheckAdventure
 import me.whereareiam.socialismus.buildlogic.packaging.CheckModJar
 import me.whereareiam.socialismus.buildlogic.packaging.Relocations
 import org.gradle.jvm.tasks.Jar
@@ -87,6 +88,10 @@ val checkModJar = tasks.register<CheckModJar>("checkModJar") {
     jar.set(tasks.named<ShadowJar>("shadowJar").flatMap { it.archiveFile })
 }
 
+val checkAdventure = tasks.register<CheckAdventure>("checkAdventure") {
+    jar.set(tasks.named<ShadowJar>("shadowJar").flatMap { it.archiveFile })
+}
+
 tasks.named("check") {
-    dependsOn(checkModJar)
+    dependsOn(checkModJar, checkAdventure)
 }

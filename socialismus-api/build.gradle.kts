@@ -17,7 +17,8 @@ dependencies {
     compileOnlyApi(libs.semantica.api)
     compileOnlyApi(libs.strata)
     compileOnlyApi(libs.strata.adapter.configura)
-    compileOnlyApi(libs.bundles.adventure)
+    // Modules are compiled against what this API names, and must run on the Adventure 4 of the BUKKIT jar too.
+    compileOnlyApi(libs.bundles.adventure.v4)
 }
 
 buildConfig {

@@ -63,8 +63,6 @@ neoforge-26-2 = "26.2.0.95"
 cloud-neoforge-26-2 = "2.0.0"
 neoforge-26-3 = "26.3.0.119"
 cloud-neoforge-26-3 = "2.1.0"
-# the Adventure of the NeoForge jars up to Minecraft 26.1, Keystone's for them; adventure-platform-neoforge runs on it
-adventure-neoforge = "4.26.1"
 
 # platform integrations
 placeholderAPI = "2.12.3"
@@ -77,6 +75,8 @@ adventure-minimessage = "5.2.0"
 adventure-legacy = "5.2.0"
 adventure-plain = "5.2.0"
 adventure-gson = "5.2.0"
+# the Adventure 4 of the jars whose adventure-platform is built for it: BUKKIT, and NeoForge up to Minecraft 26.1
+adventure-v4 = "4.26.1"
 adventure-platform-bukkit = "4.4.1"
 
 # cloud
@@ -201,8 +201,11 @@ adventure-minimessage = { group = "net.kyori", name = "adventure-text-minimessag
 adventure-legacy = { group = "net.kyori", name = "adventure-text-serializer-legacy", version.ref = "adventure-legacy" }
 adventure-plain = { group = "net.kyori", name = "adventure-text-serializer-plain", version.ref = "adventure-plain" }
 adventure-gson = { group = "net.kyori", name = "adventure-text-serializer-gson", version.ref = "adventure-gson" }
-adventure-json-legacy = { group = "net.kyori", name = "adventure-text-serializer-json-legacy-impl", version.ref = "adventure" }
-adventure-nbt = { group = "net.kyori", name = "adventure-nbt", version.ref = "adventure" }
+adventure-v4-api = { group = "net.kyori", name = "adventure-api", version.ref = "adventure-v4" }
+adventure-v4-minimessage = { group = "net.kyori", name = "adventure-text-minimessage", version.ref = "adventure-v4" }
+adventure-v4-legacy = { group = "net.kyori", name = "adventure-text-serializer-legacy", version.ref = "adventure-v4" }
+adventure-v4-plain = { group = "net.kyori", name = "adventure-text-serializer-plain", version.ref = "adventure-v4" }
+adventure-v4-gson = { group = "net.kyori", name = "adventure-text-serializer-gson", version.ref = "adventure-v4" }
 adventure-platform-bukkit = { group = "net.kyori", name = "adventure-platform-bukkit", version.ref = "adventure-platform-bukkit" }
 
 # cloud
@@ -234,6 +237,7 @@ journey-placeholderapi = { group = "maven.modrinth", name = "placeholderapi", ve
 [bundles]
 
 adventure = ["adventure", "adventure-minimessage", "adventure-legacy", "adventure-plain", "adventure-gson"]
+adventure-v4 = ["adventure-v4-api", "adventure-v4-minimessage", "adventure-v4-legacy", "adventure-v4-plain", "adventure-v4-gson"]
 bukkit = ["spigot", "adventure-platform-bukkit"]
 paper = ["paper"]
 velocity = ["velocity"]

@@ -5,7 +5,7 @@ import me.whereareiam.keystone.Messenger;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.platform.bukkit.common.AbstractBukkitPlayerBase;
 import net.kyori.adventure.audience.Audience;
-import me.whereareiam.socialismus.platform.bukkit.audience.SenderAudiences;
+import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Abstract base class for all Bukkit SocialismusPlayer implementations.
  * Provides Bukkit-specific functionality for wrapping Bukkit Players and
- * integrates with Adventure via {@link SenderAudiences}.
+ * integrates with Adventure via {@link BukkitAudiences}.
  * <p>
  * Shared Bukkit-only player logic lives in {@link AbstractBukkitPlayerBase}.
  */
@@ -23,7 +23,7 @@ public abstract class AbstractBukkitSocialismusPlayer extends AbstractBukkitPlay
 	 * The audiences that reach the sender
 	 */
 	@NotNull
-	private final SenderAudiences audiences;
+	private final BukkitAudiences audiences;
 
 	/**
 	 * Creates a new AbstractBukkitSocialismusPlayer wrapping a Bukkit player.
@@ -32,7 +32,7 @@ public abstract class AbstractBukkitSocialismusPlayer extends AbstractBukkitPlay
 	 * @param audiences    The audiences that reach the sender
 	 * @param messenger Socialismus's messenger, which sends the sender's texts
 	 */
-	protected AbstractBukkitSocialismusPlayer(@NotNull Player bukkitPlayer, @NotNull SenderAudiences audiences, @NotNull Messenger<SocialismusSender, Component> messenger) {
+	protected AbstractBukkitSocialismusPlayer(@NotNull Player bukkitPlayer, @NotNull BukkitAudiences audiences, @NotNull Messenger<SocialismusSender, Component> messenger) {
 		super(bukkitPlayer, messenger);
 		this.audiences = audiences;
 	}

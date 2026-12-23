@@ -21,6 +21,14 @@ tasks.withType<JavaCompile>().configureEach {
     options.release.set(21)
 }
 
+// Compiled against the Adventure of the Paper API, unlike the shared code the jar carries.
+configurations.compileClasspath {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "net.kyori" && requested.name.startsWith("adventure"))
+            useVersion(libs.versions.adventure.asProvider().get())
+    }
+}
+
 dependencies {
     implementation(projects.platformBukkitCommon)
     implementation(projects.integrationPlaceholderapi)
