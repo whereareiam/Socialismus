@@ -37,6 +37,7 @@ public class ComponentUtil {
 	@Getter
 	private static final LegacyComponentSerializer LEGACY_SERIALIZER = LegacyComponentSerializer.builder()
 			.hexColors()
+			.useUnusualXRepeatedCharacterHexFormat()
 			.character('&')
 			.build();
 
@@ -47,6 +48,7 @@ public class ComponentUtil {
 	@Getter
 	private static final LegacyComponentSerializer LEGACY_SECTION_SERIALIZER = LegacyComponentSerializer.builder()
 			.hexColors()
+			.useUnusualXRepeatedCharacterHexFormat()
 			.character('§')
 			.build();
 
