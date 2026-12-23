@@ -21,13 +21,29 @@ updates:
       - modrinth
     schedule:
       interval: "weekly"
+    # Dependabot waits three days after a release and skips a version without a date. Our registry gives no dates, so
+    # our own libraries do not wait.
+    cooldown:
+      exclude:
+        - "me.whereareiam*"
     commit-message:
       prefix: "Dependency"
     open-pull-requests-limit: 10
     labels:
       - "dependencies"
+    ignore:
+      # The build in use, dev-aaaf103, is newer than 4.0.0.
+      - dependency-name: "me.whereareiam:strata*"
+        versions: ["(,4.0.0]"]
     groups:
+      # The exception: our own libraries share one pull request, major updates included.
+      own-libraries:
+        patterns:
+          - "me.whereareiam*"
       gradle-minor-and-patch:
+        # A group without patterns takes every library, so ours are left out here.
+        exclude-patterns:
+          - "me.whereareiam*"
         update-types:
           - "minor"
           - "patch"
