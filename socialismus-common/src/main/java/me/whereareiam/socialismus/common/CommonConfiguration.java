@@ -114,6 +114,7 @@ public class CommonConfiguration extends AbstractModule {
 
 		// Lifecycles, started phase by phase and within a phase in this order
 		Multibinder<RuntimeLifecycle> lifecycles = Multibinder.newSetBinder(binder(), RuntimeLifecycle.class);
+		lifecycles.addBinding().to(EventController.class);
 		lifecycles.addBinding().to(ConfigurationLifecycle.class);
 		lifecycles.addBinding().to(LoggingLifecycle.class);
 		lifecycles.addBinding().to(IntegrationLifecycle.class);

@@ -4,17 +4,43 @@ import com.google.inject.Singleton;
 import me.whereareiam.socialismus.event.EventListener;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.event.base.*;
+import me.whereareiam.socialismus.lifecycle.RuntimeLifecycle;
+import me.whereareiam.socialismus.lifecycle.StartupPhase;
 import me.whereareiam.socialismus.logging.Logger;
+import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * Calls the listeners of events. It is the first lifecycle to start and so the last to stop: whatever stops before it
+ * can still call events, and none of its threads keeps the server's process alive afterwards.
+ */
 @Singleton
-public class EventController implements EventManager {
+public class EventController implements EventManager, RuntimeLifecycle {
 	private final Map<Class<?>, List<RegisteredListener>> listeners = new HashMap<>();
 	private final ExecutorService executor = Executors.newCachedThreadPool();
+
+	@Override
+	public @NotNull StartupPhase phase() {
+		return StartupPhase.CONFIGURATION;
+	}
+
+	@Override
+	public void initialize() {
+	}
+
+	/**
+	 * Forgets every listener, so an event of a server that is still stopping reaches nobody, and ends the threads once
+	 * the listeners that are running have finished.
+	 */
+	@Override
+	public void shutdown() {
+		listeners.clear();
+		executor.shutdown();
+	}
 
 	@Override
 	public void register(EventListener listener) {
