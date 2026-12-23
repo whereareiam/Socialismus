@@ -3,6 +3,7 @@ package me.whereareiam.socialismus.common.condition.type;
 import me.whereareiam.conditia.ConditionType;
 import me.whereareiam.conditia.result.Outcome;
 import me.whereareiam.conditia.result.Reason;
+import me.whereareiam.semantica.format.adventure.MinecraftLocales;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,8 +14,8 @@ import java.util.Set;
 
 /**
  * {@code language: [de, pt_br]}: holds when the language of the player's game client is one of those listed. A
- * language alone, such as {@code de}, takes every country's variant of it; one with a country, such as
- * {@code pt_br} or {@code pt-BR}, only that one. Case does not matter.
+ * language alone, such as {@code de}, takes every variant of it; one with a country or a script, such as
+ * {@code pt_br}, {@code pt-BR} or {@code be_latn}, only that one. Case does not matter.
  */
 public final class LanguageCondition implements ConditionType.Single<SocialismusPlayer, LanguageCondition.Settings> {
 	@Override
@@ -41,26 +42,23 @@ public final class LanguageCondition implements ConditionType.Single<Socialismus
 	public @NotNull Outcome holds(@NotNull SocialismusPlayer player, @NotNull Settings settings) {
 		// A client that reports no language speaks none of the listed ones.
 		Locale locale = player.getLanguage().orElse(Locale.ROOT);
-		String language = normalized(locale.getLanguage());
-		String variant = normalized(locale.toString());
+		String code = MinecraftLocales.toCode(locale);
 
 		boolean listed = settings.languages().stream()
-				.map(LanguageCondition::normalized)
-				.anyMatch(each -> each.equals(language) || each.equals(variant));
+				.map(MinecraftLocales::toLocale)
+				.filter(each -> !each.equals(Locale.ROOT))
+				.map(MinecraftLocales::toCode)
+				.anyMatch(each -> each.equals(locale.getLanguage()) || each.equals(code));
 
 		return listed
-				? Outcome.pass(new Inside(variant))
-				: Outcome.fail(new Outside(settings.languages(), variant));
-	}
-
-	private static String normalized(String language) {
-		return language.replace('-', '_').toLowerCase(Locale.ROOT);
+				? Outcome.pass(new Inside(code))
+				: Outcome.fail(new Outside(settings.languages(), code));
 	}
 
 	/**
 	 * The condition's settings.
 	 *
-	 * @param languages the languages, alone or with a country
+	 * @param languages the languages, alone or with a country or a script
 	 */
 	public record Settings(@NotNull List<String> languages) {
 	}

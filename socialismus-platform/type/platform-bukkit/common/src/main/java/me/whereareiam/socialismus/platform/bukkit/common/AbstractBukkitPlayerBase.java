@@ -5,6 +5,7 @@ import lombok.Getter;
 import me.whereareiam.keystone.Messenger;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.format.adventure.MinecraftLocales;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.model.position.Position;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
@@ -110,15 +111,13 @@ public abstract class AbstractBukkitPlayerBase extends SocialismusPlayer {
 	}
 
 	/**
-	 * The language of the player's game client, such as {@code de_de}, sent by the client after it joined.
+	 * The language of the player's game client, sent by the client after it joined.
 	 */
 	@Override
 	public @NotNull Optional<Locale> getLanguage() {
-		String language = bukkitPlayer.getLocale();
-
-		return language == null || language.isBlank()
-				? Optional.empty()
-				: Optional.of(Locale.forLanguageTag(language.replace('_', '-')));
+		return Optional.ofNullable(bukkitPlayer.getLocale())
+				.map(MinecraftLocales::toLocale)
+				.filter(language -> !language.equals(Locale.ROOT));
 	}
 
 	/**

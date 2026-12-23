@@ -8,7 +8,11 @@ dependencies {
     implementation(projects.socialismusApi)
     implementation(projects.integrationBstats)
 
+    compileOnly(libs.semantica.format.adventure.common)
     compileOnly(libs.spigot)
     implementation(libs.bundles.bStats.bukkit)
     implementation(libs.chassis.platform.bukkit)
+
+    testImplementation(libs.semantica.format.adventure.common)
+    testImplementation(libs.spigot)
 }
