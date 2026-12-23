@@ -1,8 +1,9 @@
 package me.whereareiam.socialismus.testing.development;
 
-import me.whereareiam.anvil.api.model.PresentationMetadata;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.presentation.model.PresentationMetadata;
+import me.whereareiam.anvil.api.presentation.model.ScenarioCategory;
 import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
 import me.whereareiam.socialismus.testing.environment.SocialismusScenarios;
 import org.jetbrains.annotations.NotNull;
@@ -43,7 +44,7 @@ final class DevelopmentScenarios {
 				.metadata(PresentationMetadata.builder()
 						.displayName(displayName)
 						.description(description)
-						.category("Development")
+						.category(ScenarioCategory.of("Development"))
 						.build())
 				.build();
 	}

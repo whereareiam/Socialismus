@@ -1,7 +1,7 @@
 package me.whereareiam.socialismus.testing.development;
 
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.socialismus.testing.environment.Network;
 import me.whereareiam.socialismus.testing.environment.Plugin;
 import me.whereareiam.socialismus.testing.environment.Socialismus;

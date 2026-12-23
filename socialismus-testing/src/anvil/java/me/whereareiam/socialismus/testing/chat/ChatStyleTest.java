@@ -1,8 +1,8 @@
 package me.whereareiam.socialismus.testing.chat;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.anvil.player.api.model.text.Text;
-import me.whereareiam.anvil.player.api.model.text.TextSpan;
+import me.whereareiam.anvil.player.api.text.model.Text;
+import me.whereareiam.anvil.player.api.text.model.TextSpan;
 import me.whereareiam.conditia.model.Requirements;
 import me.whereareiam.socialismus.model.chat.ChatParameters;
 import me.whereareiam.socialismus.model.style.Style;

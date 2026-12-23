@@ -3,7 +3,7 @@
 # plugins
 shadow = "9.6.1"
 buildconfig = "6.1.2"
-toolkit = "0.5.0-dev.15+2a72849"
+toolkit = "0.5.0-dev.31+9f9b1de"
 freefair = "9.8.3"
 # ModDevGradle, which builds the NeoForge jars; settings.gradle.kts applies its settings plugin at the same version
 moddev = "2.0.148"
@@ -14,7 +14,7 @@ lombok = "1.18.48"
 # general
 guice = "7.0.0"
 annotations = "26.1.0"
-attache = "2.0.0"
+attache = "2.0.1-dev.1+9d4f367"
 chassis = "0.0.1-dev.37+c03ad26"
 conditia = "0.0.1-dev.22+e576253"
 jvmdowngrader = "2.0.1"
@@ -31,7 +31,7 @@ postgresql = "42.7.15"
 mariadb = "4.0.0"
 sqlite = "3.55.0.0"
 testcontainers = "2.0.5"
-anvil = "3.0.0-dev.99+b5ff55b"
+anvil = "3.0.0-dev.191+eecb638"
 dockerJava = "3.7.1"
 
 # testing
