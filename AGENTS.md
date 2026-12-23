@@ -6,7 +6,7 @@
 
 - `./gradlew test`
 - `./gradlew pluginJars` (the shaded plugin jars of every platform)
-- `./gradlew test assembleDistribution` (what the CI checks run, with `integrationTest`)
+- `./gradlew check assembleDistribution` (what the CI checks run; `check` includes `test`, `integrationTest` and the checks of the jars)
 - `./gradlew integrationTest` (tests tagged `integration`, which start database servers in containers; needs Docker)
 
 `assembleDistribution` collects the shipped files under their final names in `build/distribution/`; the root `toolkitDistribution` block declares them, and workflows upload that directory as it is. `VERSION` sets the version; without it, Toolkit names a development build of the next release from git, such as `2.0.0-dev.507+9fb3413`.
@@ -125,15 +125,16 @@ socialismus-platform/
 
 ### Pull Request Checks
 
-- Every pull request gets the metadata check (title and label) and the checks: `test` and `assembleDistribution`, and one job per journey suite that has journeys.
+- Every pull request gets the metadata check (title and label) and the checks: `check` and `assembleDistribution`, and one job per journey suite and platform: every suite on Paper and on NeoForge, and on Spigot the ones `servers.json` lists as its `checks`.
 - The `dev` ruleset requires `Title and labels` and `Checks / Result`, which passes only when the build and every journey suite pass, so a new suite needs no change to the ruleset.
 - Dependabot groups minor and patch updates into one pull request per ecosystem, and a major update gets a pull request of its own. Our own libraries (`me.whereareiam*`) share one pull request, major updates included. `dependabot-auto-merge.yml` turns on auto-merge for a pull request without a major update, so it merges once the checks pass; one with a major update waits for review. The merge goes through a GitHub App, because a merge by `GITHUB_TOKEN` would not start the workflows of the push to `dev`; its `MERGE_APP_CLIENT_ID` and `MERGE_APP_PRIVATE_KEY` are Dependabot secrets, since a run Dependabot starts gets no Actions secrets.
 - Label a pull request with exactly one of `feature`, `change`, `bug`, `dependencies`, or with `skip-changelog`; `major` may accompany a category.
 - Add `module:chirper`, `module:bubbler`, `module:dialogue`, `module:essentials`, `module:mentionator`, `module:redis`, `module:channelizer`, `module:database`, `module:network` or `module:link` when a pull request or issue concerns that module's jar; work on the plugin itself carries no such label.
 - A run keeps as artifacts only what someone downloads: `socialismus-plugins-<version>` from a development build or release, and `test-results` when a test failed.
 - Development builds are started manually and publish a development build of the next release (`2.0.0-dev.508+3293b6e`: the release the draft resolves to, the commits since the last release, and the commit), resolved by devops' `release/version/resolve`: to Maven, and as a GitHub pre-release of that name with the plugin and module jars and the changes since the previous pre-release (the release categories of `.github/release-drafter.yml` under a development heading; the steps are devops' `release/notes/compose`, `release/prerelease/create` and `release/files/attach`, the last one shared with the release). The workflow token makes it, so it starts no release workflow and the release draft keeps counting from the last release. A published GitHub release publishes Maven artifacts, attaches the jars, and publishes to the stores; a manual run of the release workflow only republishes to the stores.
-- Entry workflows only select a trigger and call `reusable-verify.yml`, `reusable-compatibility.yml` and `reusable-publish.yml`; shared steps come from `whereareiam/devops`, and the store publishing from `whereareiam/blockops`.
-- `compatibility.yml` runs the journeys tagged `compatibility` at the older versions of the matrix, one job per version, on pull requests that touch the platforms, the modules or the build, on pushes of those to `dev`, and by hand before a release; it is not required by the `dev` ruleset.
+- Entry workflows only select a trigger and call `reusable-verify.yml`, `reusable-journeys.yml` and `reusable-publish.yml`; shared steps come from `whereareiam/devops`, and the store publishing from `whereareiam/blockops`.
+- `compatibility.yml` runs the journeys tagged `compatibility` at the older versions of each platform, one job per platform and version, on pull requests that touch the platforms, the modules or the build, and on pushes of those to `dev`; it is not required by the `dev` ruleset.
+- The `Journeys` workflow, started by hand, runs any part of the journeys: the suites, platforms and versions given, each a list or `all`. Everything at once, before a release, is `all`, `all`, `all`: every suite at the newest version and the `compatibility` journeys at the older ones. `.github/scripts/journey-runs.sh` splits each selection into jobs.
 - The Gradle build cache is on. Pull requests only read caches, so `build-cache.yml` compiles on every push to `dev` and writes the Gradle cache; when the checks start running other tasks before their tests, add those tasks to its command.
 
 ### Issues

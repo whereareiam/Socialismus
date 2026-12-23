@@ -47,3 +47,8 @@ jobs:
           ./gradlew --no-daemon :socialismus-testing:anvilPlatformTest
           --tests 'me.whereareiam.socialismus.testing.platform.PlatformStartTest.velocityJarRunsOnVelocity' --rerun
 
+      # The other platform every pull request checks.
+      - name: Prepare NeoForge
+        run: >-
+          ./gradlew --no-daemon :socialismus-testing:anvilPlatformTest -Psocialismus.journeys.platform=neoforge
+          --tests 'me.whereareiam.socialismus.testing.platform.PlatformStartTest.theJarOfThePlatformRunsOnIt' --rerun

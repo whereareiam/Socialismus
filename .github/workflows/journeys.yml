@@ -1,0 +1,39 @@
+name: Journeys
+run-name: "Journeys of ${{ inputs.ref }}: ${{ inputs.suites }} on ${{ inputs.platforms }} ${{ inputs.versions }}"
+
+# Any part of the journeys, by hand: one suite on one platform, or everything before a release.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit, branch or tag to test
+        type: string
+        default: dev
+      suites:
+        description: Suites such as chat,commands; all; or compatibility, the journeys that depend on the version
+        type: string
+        default: all
+      platforms:
+        description: paper, spigot, neoforge, several with commas, or all
+        type: string
+        default: all
+      versions:
+        description: Minecraft versions such as 1.21.1,26.2; newest; or all
+        type: string
+        default: newest
+
+concurrency:
+  group: journeys-${{ inputs.ref }}-${{ inputs.suites }}-${{ inputs.platforms }}-${{ inputs.versions }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  journeys:
+    name: Journeys
+    uses: ./.github/workflows/reusable-journeys.yml
+    with:
+      ref: ${{ inputs.ref }}
+      selection: select ${{ inputs.suites }} ${{ inputs.platforms }} ${{ inputs.versions }}

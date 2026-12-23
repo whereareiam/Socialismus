@@ -1,0 +1,85 @@
+name: Journeys
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit, branch or tag to test.
+        required: true
+        type: string
+      selection:
+        description: What to run, as .github/scripts/journey-runs.sh takes it, such as checks or compatibility.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      runs: ${{ steps.plan.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Split the journeys into jobs
+        id: plan
+        env:
+          SELECTION: ${{ inputs.selection }}
+        run: |
+          read -ra selection <<< "$SELECTION"
+          runs=$(.github/scripts/journey-runs.sh "${selection[@]}")
+          jq -r '.include[].name' <<< "$runs"
+          echo "runs=$runs" >> "$GITHUB_OUTPUT"
+
+  journeys:
+    name: ${{ matrix.name }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.runs) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: whereareiam/devops/primitive/setup/gradle@v3
+        with:
+          java-version: "25"
+          toolchain-versions: "21"
+
+      # The servers and prepared workspaces the build cache job on dev left, instead of downloading them again.
+      - uses: whereareiam/anvil-actions/setup@v1
+
+      # Anvil starts each server on the Java its version needs.
+      - name: Run the journeys
+        env:
+          SUITE: ${{ matrix.suite }}
+          PLATFORM: ${{ matrix.platform }}
+          MINECRAFT: ${{ matrix.minecraft }}
+          VELOCITY: ${{ matrix.velocity }}
+        run: >-
+          ./gradlew --no-daemon ":socialismus-testing:anvil${SUITE^}Test"
+          "-Psocialismus.journeys.platform=${PLATFORM}"
+          "-Psocialismus.journeys.minecraft=${MINECRAFT}"
+          "-Psocialismus.journeys.velocity=${VELOCITY}"
+
+      # A failed journey keeps its network, whose logs tell what the servers did.
+      - uses: whereareiam/devops/primitive/report/junit/publish@v3
+        if: always()
+        with:
+          name: Journey results (${{ matrix.name }})
+          artifact-name: test-results-journeys-${{ matrix.suite }}-${{ matrix.platform }}-${{ matrix.minecraft }}-${{ matrix.velocity }}
+          reports: |
+            **/build/reports/tests/**
+            socialismus-testing/build/anvil/**/logs/latest.log
