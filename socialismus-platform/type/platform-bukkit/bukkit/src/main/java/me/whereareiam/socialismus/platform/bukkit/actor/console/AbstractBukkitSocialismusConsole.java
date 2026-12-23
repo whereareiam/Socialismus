@@ -5,8 +5,8 @@ import me.whereareiam.keystone.Messenger;
 import me.whereareiam.socialismus.model.sender.AbstractSocialismusSender;
 import me.whereareiam.socialismus.model.sender.SocialismusConsole;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
-import me.whereareiam.socialismus.platform.bukkit.audience.SenderAudiences;
 import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.ConsoleCommandSender;
 import org.jetbrains.annotations.NotNull;
@@ -28,7 +28,7 @@ public abstract class AbstractBukkitSocialismusConsole extends AbstractSocialism
 	 * The audiences that reach the sender
 	 */
 	@NotNull
-	private final SenderAudiences audiences;
+	private final BukkitAudiences audiences;
 
 	/**
 	 * Creates a new AbstractBukkitSocialismusConsole wrapping a console sender.
@@ -37,7 +37,7 @@ public abstract class AbstractBukkitSocialismusConsole extends AbstractSocialism
 	 * @param audiences     The audiences that reach the sender
 	 * @param messenger Socialismus's messenger, which sends the sender's texts
 	 */
-	protected AbstractBukkitSocialismusConsole(@NotNull ConsoleCommandSender consoleSender, @NotNull SenderAudiences audiences, @NotNull Messenger<SocialismusSender, Component> messenger) {
+	protected AbstractBukkitSocialismusConsole(@NotNull ConsoleCommandSender consoleSender, @NotNull BukkitAudiences audiences, @NotNull Messenger<SocialismusSender, Component> messenger) {
 		super(messenger);
 		this.consoleSender = consoleSender;
 		this.audiences = audiences;

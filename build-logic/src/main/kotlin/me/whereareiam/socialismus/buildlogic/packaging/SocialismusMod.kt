@@ -25,7 +25,7 @@ fun Project.socialismusMod(java: Int, adventure: Int, range: String) {
 	val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 	val key = projectDir.name.replace('.', '-')
 	val adventureVersion = when (adventure) {
-		4 -> libs.version("adventure-neoforge")
+		4 -> libs.version("adventure-v4")
 		5 -> libs.version("adventure")
 		else -> throw GradleException("$path: no Keystone runs on Adventure $adventure")
 	}
@@ -52,6 +52,8 @@ fun Project.socialismusMod(java: Int, adventure: Int, range: String) {
 				useVersion(adventureVersion)
 		}
 	}
+
+	tasks.named<CheckAdventure>("checkAdventure") { major.set(adventure) }
 
 	val modVersion = version.toString()
 	tasks.named<ProcessResources>("processResources") {

@@ -3,7 +3,7 @@ package me.whereareiam.socialismus.platform.bukkit.actor.player;
 import lombok.Getter;
 import me.whereareiam.keystone.Messenger;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
-import me.whereareiam.socialismus.platform.bukkit.audience.SenderAudiences;
+import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -30,7 +30,7 @@ public class BukkitSocialismusCommandPlayer extends AbstractBukkitSocialismusPla
 	 * @param audiences     The audiences that reach the sender
 	 * @param messenger Socialismus's messenger, which sends the sender's texts
 	 */
-	public BukkitSocialismusCommandPlayer(@NotNull Player bukkitPlayer, @NotNull CommandSender commandSender, @NotNull SenderAudiences audiences, @NotNull Messenger<SocialismusSender, Component> messenger) {
+	public BukkitSocialismusCommandPlayer(@NotNull Player bukkitPlayer, @NotNull CommandSender commandSender, @NotNull BukkitAudiences audiences, @NotNull Messenger<SocialismusSender, Component> messenger) {
 		super(bukkitPlayer, audiences, messenger);
 		this.commandSender = commandSender;
 	}

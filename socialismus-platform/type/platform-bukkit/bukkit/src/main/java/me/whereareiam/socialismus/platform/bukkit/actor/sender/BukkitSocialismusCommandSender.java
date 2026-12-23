@@ -4,8 +4,8 @@ import lombok.Getter;
 import me.whereareiam.keystone.Messenger;
 import me.whereareiam.socialismus.model.sender.AbstractSocialismusSender;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
-import me.whereareiam.socialismus.platform.bukkit.audience.SenderAudiences;
 import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
@@ -32,7 +32,7 @@ public class BukkitSocialismusCommandSender extends AbstractSocialismusSender {
 	 * The audiences that reach the sender
 	 */
 	@NotNull
-	private final SenderAudiences audiences;
+	private final BukkitAudiences audiences;
 
 	/**
 	 * Creates a new BukkitSocialismusCommandSender wrapping a command sender.
@@ -41,7 +41,7 @@ public class BukkitSocialismusCommandSender extends AbstractSocialismusSender {
 	 * @param audiences     The audiences that reach the sender
 	 * @param messenger Socialismus's messenger, which sends the sender's texts
 	 */
-	public BukkitSocialismusCommandSender(@NotNull CommandSender commandSender, @NotNull SenderAudiences audiences, @NotNull Messenger<SocialismusSender, Component> messenger) {
+	public BukkitSocialismusCommandSender(@NotNull CommandSender commandSender, @NotNull BukkitAudiences audiences, @NotNull Messenger<SocialismusSender, Component> messenger) {
 		super(messenger);
 		this.commandSender = commandSender;
 		this.audiences = audiences;

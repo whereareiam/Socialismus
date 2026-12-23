@@ -5,6 +5,10 @@ plugins {
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
+// Adventure itself, without the adventure-platforms and their serializers, which have versions of their own.
+val adventure = listOf("api", "key", "nbt", "text-minimessage", "text-serializer-commons", "text-serializer-gson", "text-serializer-json", "text-serializer-legacy", "text-serializer-plain")
+    .map { "adventure-$it" }
+
 group = "me.whereareiam"
 
 // Compilation and tests use Java 21 whichever Java runs Gradle.
@@ -60,6 +64,15 @@ dependencies {
 
     if (path != ":socialismus-api" && path != ":socialismus-common")
         add("testImplementation", testFixtures(project(":socialismus-common")))
+}
+
+// Compiled against Adventure 4, the oldest a jar runs on: Adventure 5 still has the methods its classes call, while the
+// text builders of classes compiled against 5 are missing in 4. The tests run on Adventure 5.
+configurations.compileClasspath {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "net.kyori" && requested.name in adventure)
+            useVersion(libs.findVersion("adventure-v4").get().requiredVersion)
+    }
 }
 
 // Constructors keep their parameters' names, so Configura reads a settings record through its constructor also where

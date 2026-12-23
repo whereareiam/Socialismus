@@ -1,4 +1,5 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import me.whereareiam.socialismus.buildlogic.packaging.CheckAdventure
 
 plugins {
     id("packaging-platform-jar")
@@ -25,15 +26,11 @@ dependencies {
     compileOnly(libs.cloud.paper)
     compileOnly(libs.brigadier)
 
-    attache(libs.adventure)
-    attache(libs.adventure.minimessage)
-    attache(libs.adventure.plain)
-    attache(libs.adventure.gson)
+    // The Adventure adventure-platform-bukkit is built for; it fails on Adventure 5.
+    listOf("api", "text-minimessage", "text-serializer-plain", "text-serializer-gson", "text-serializer-legacy", "text-serializer-json-legacy-impl", "nbt").forEach {
+        attache("net.kyori:adventure-$it:${libs.versions.adventure.v4.get()}")
+    }
     attache(libs.adventure.platform.bukkit)
-    // adventure-platform-bukkit asks for Adventure 4; declaring these keeps its Adventure on the version above.
-    attache(libs.adventure.legacy)
-    attache(libs.adventure.json.legacy)
-    attache(libs.adventure.nbt)
     compileOnly(libs.keystone.platform.bukkit)
     attache(libs.keystone.platform.bukkit)
     attache(libs.keystone.integration.placeholderapi)
@@ -56,6 +53,15 @@ bootstrap {
 // The jar a server loads takes the platform's name; Socialismus's own jar, which it carries, is built aside.
 tasks.shadowJar {
     destinationDirectory.set(layout.buildDirectory.dir("plugin"))
+}
+
+val checkAdventure = tasks.register<CheckAdventure>("checkAdventure") {
+    jar.set(tasks.shadowJar.flatMap { it.archiveFile })
+    major.set(4)
+}
+
+tasks.check {
+    dependsOn(checkAdventure)
 }
 
 downgrade {

@@ -35,7 +35,7 @@ A module's build file holds its role, dependencies and metadata; shared behaviou
 | `packaging-shaded-jar` | a jar that bundles its dependencies, with the relocations of `packaging-relocations` |
 | `packaging-platform-jar` | a plugin jar; `platform { name.set("PAPER") }` names its classifier and `Plugin-Type` and it fills `plugin.yml` and `paper-plugin.yml` |
 | `packaging-bundle-jar` | the bundle jar: every platform whose `platform` block keeps `bundled`, with the descriptors it lists in `descriptors` |
-| `packaging-mod-jar` | the jar of a mod platform for one Minecraft version, such as `NEOFORGE-1.21.1`: `socialismusMod(java, adventure, range)` names the Java, the Adventure major and the Minecraft versions; it holds Socialismus's classes alone, under their own names, and `checkModJar` fails when others get in |
+| `packaging-mod-jar` | the jar of a mod platform for one Minecraft version, such as `NEOFORGE-1.21.1`: `socialismusMod(java, adventure, range)` names the Java, the Adventure major and the Minecraft versions; it holds Socialismus's classes alone, under their own names, and `checkModJar` fails when others get in; `checkAdventure` fails when the jar asks for another Adventure major than its adventure-platform is built for |
 | `packaging-module-jar` | the jar of a Socialismus module; `socialismusModule { name.set("Chirper") }` names the jar and fills `module.yml` |
 | `packaging-downgraded-jar` | a jar for servers on an older Java, `downgrade { java.set(11) }`: every module jar is rewritten with JvmDowngrader when it is built. The BUKKIT jar instead applies Attache's `me.whereareiam.attache.bootstrap`: `src/bootstrap/resources/plugin.yml` names Attache's `BukkitBootstrap` as `main`, `bootstrapJar` is the jar a server loads and is rewritten for Java 11, and it carries Socialismus's own jar (`shadowJar`) as built, which the bootstrap downgrades together with its libraries only on a server whose Java is older |
 
@@ -99,6 +99,8 @@ socialismus-platform/
 ```
 
 - `common/` starts Socialismus (`PlatformInjector`), binds the integrations every platform offers (`PlatformConfiguration`), keeps scheduled tasks (`PlatformScheduler`) and reports the shared bStats charts (`PlatformMetrics`); a platform adds only what its own API needs
+- the BUKKIT jar runs on Adventure 4 (`adventure-v4` in the version catalog), which adventure-platform-bukkit is built for; on another major it fails while sending and kicks the player, so `checkAdventure` guards it
+- `module-java` compiles against Adventure 4, the oldest a jar runs on, because the text builders of classes compiled against Adventure 5 are missing in 4; only PAPER compiles against 5, as the Paper API does. The published API names Adventure 4 too, for the modules others write
 - the bundle merges the classes of its platforms, so it only carries platforms whose shared classes are identical; Bukkit relocates Adventure and sets `bundled.set(false)`
 - `./gradlew :socialismus-testing:anvilRun --scenario=bundle` starts Velocity and Paper with the bundle jar
 - `relocated/` holds what the plugin jars rename their downloaded libraries to; a mod jar leaves it out, because mods share one copy of a library

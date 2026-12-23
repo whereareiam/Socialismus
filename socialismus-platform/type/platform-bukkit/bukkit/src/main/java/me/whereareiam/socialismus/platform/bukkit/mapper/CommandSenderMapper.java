@@ -6,9 +6,9 @@ import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.platform.bukkit.actor.console.BukkitSocialismusCommandConsole;
 import me.whereareiam.socialismus.platform.bukkit.actor.player.BukkitSocialismusCommandPlayer;
 import me.whereareiam.socialismus.platform.bukkit.actor.sender.BukkitSocialismusCommandSender;
-import me.whereareiam.socialismus.platform.bukkit.audience.SenderAudiences;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.service.text.TextService;
+import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
@@ -17,12 +17,12 @@ import org.incendo.cloud.SenderMapper;
 
 @Singleton
 public class CommandSenderMapper implements SenderMapper<CommandSender, SocialismusSender> {
-	private final SenderAudiences audiences;
+	private final BukkitAudiences audiences;
 	private final PlayerRegistry playerRegistry;
 	private final TextService texts;
 
 	@Inject
-	public CommandSenderMapper(SenderAudiences audiences, PlayerRegistry playerRegistry, TextService texts) {
+	public CommandSenderMapper(BukkitAudiences audiences, PlayerRegistry playerRegistry, TextService texts) {
 		this.audiences = audiences;
 		this.playerRegistry = playerRegistry;
 		this.texts = texts;
