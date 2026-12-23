@@ -11,6 +11,5 @@ plugins {
 extensions.configure<AttacheExtension>("attache") {
     transitive.set(true)
 
-    mavenLocal()
     repository("https://registry.whereareiam.me/maven/packages")
 }
