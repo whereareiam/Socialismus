@@ -1,4 +1,5 @@
 import me.whereareiam.anvil.integration.junit.gradle.AnvilTest
+import groovy.json.JsonSlurper
 import java.util.zip.ZipFile
 
 plugins {
@@ -77,12 +78,18 @@ val journeyParallelism = providers.gradleProperty("socialismus.journeys.parallel
     .orElse((Runtime.getRuntime().availableProcessors() / 4).coerceIn(1, 4))
 
 /**
+ * The servers the journeys can run on: the pinned builds of each platform, and the suites with journeys for it. The
+ * journeys and the workflows read the same file.
+ */
+val servers = JsonSlurper().parse(file("src/anvil/resources/servers.json")) as Map<*, *>
+val platforms = (servers["platforms"] as Map<*, *>).entries.associate { (name, runs) -> name as String to runs as Map<*, *> }
+
+fun suitesOf(platform: String): List<String> = (platforms.getValue(platform)["suites"] as List<*>).map { it as String }
+
+/**
  * Suites the journeys are split into, each a JUnit tag; socialismus-testing/JOURNEYS.md plans what each one holds.
  */
-val journeySuites = listOf(
-    "chat", "commands", "platform", "network", "sync", "upgrade",
-    "modules", "chirper", "dialogue", "essentials", "bubbler", "database", "mentionator"
-)
+val journeySuites = platforms.keys.flatMap(::suitesOf).distinct()
 
 /**
  * Chirper's jar with top-level fields of its module.yml replaced, for the journeys that expect Socialismus to refuse
@@ -154,6 +161,7 @@ anvil {
     artifact("module-for-another-platform", files(moduleForAnotherPlatform))
     artifact("module-journey-library", shadedJar(projects.fixtureModuleLibrary))
     artifact("module-journey-consumer", shadedJar(projects.fixtureModuleConsumer))
+    artifact("plugin-journey-moderator", packagedJar(projects.fixturePluginModerator, "runtimeElements"))
     artifact("packetevents", thirdPartyPlugin(libs.journey.packetevents))
     artifact("placeholderapi", thirdPartyPlugin(libs.journey.placeholderapi))
 
@@ -173,19 +181,29 @@ anvil {
     }
 }
 
-// Left with what no suite claims, anvilTest checks that every journey belongs to exactly one suite.
-tasks.named<AnvilTest>("anvilTest") {
-    systemProperty("socialismus.journeys.suites", journeySuites.joinToString(","))
-}
-
 tasks.named<Test>("test") {
     useJUnitPlatform()
 }
 
 tasks.withType<AnvilTest>().configureEach {
-    // The versions the networks run at; the compatibility workflow sets them, the newest are the default.
-    listOf("minecraft", "velocity").forEach { name ->
+    // Where the journeys run: Paper at the newest versions, unless the run names another platform or version.
+    listOf("platform", "minecraft", "velocity").forEach { name ->
         providers.gradleProperty("socialismus.journeys.$name").orNull?.let { systemProperty("socialismus.journeys.$name", it) }
+    }
+
+    // A server nobody pinned stops the run; its journeys could all be skipped and look like they passed.
+    val platform = providers.gradleProperty("socialismus.journeys.platform").getOrElse("paper")
+    val minecraft = providers.gradleProperty("socialismus.journeys.minecraft").getOrElse(servers["minecraft"] as String)
+    val builds = platforms[platform]?.get("builds") as Map<*, *>?
+        ?: throw InvalidUserDataException("The journeys know no platform $platform, only ${platforms.keys}")
+    if (minecraft !in builds)
+        throw InvalidUserDataException("The journeys pin no $platform server of Minecraft $minecraft, only ${builds.keys}")
+
+    val suite = name.removePrefix("anvil").removeSuffix("Test").lowercase()
+    val missing = suite in journeySuites && suite !in suitesOf(platform)
+    onlyIf("the suite has journeys for $platform") {
+        if (missing) logger.lifecycle("No journey of the suite $suite runs on $platform.")
+        !missing
     }
     systemProperty("junit.jupiter.execution.parallel.enabled", "true")
     systemProperty("junit.jupiter.execution.parallel.mode.default", "concurrent")

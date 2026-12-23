@@ -1,6 +1,7 @@
 package me.whereareiam.socialismus.testing.environment;
 
 import me.whereareiam.anvil.integration.junit.AnvilEnvironment;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -9,7 +10,8 @@ import java.lang.annotation.Target;
 import java.util.function.Consumer;
 
 /**
- * Starts a fresh network with the packaged Socialismus around a test.
+ * Starts a fresh network with the packaged Socialismus around a test, on the {@link Platform} of the run; a test
+ * whose network or {@link Platforms} leave that platform out is skipped.
  *
  * <pre>{@code
  * @Test
@@ -21,11 +23,12 @@ import java.util.function.Consumer;
 @Target({ElementType.TYPE, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
 @AnvilEnvironment(SocialismusScenarios.class)
+@ExtendWith(PlatformCondition.class)
 public @interface Socialismus {
 	/**
-	 * Where Socialismus runs.
+	 * How the servers are connected and which of them run Socialismus.
 	 */
-	Network network() default Network.PAPER;
+	Network network() default Network.STANDALONE;
 
 	/**
 	 * Whether the network installs the bundle jar instead of its platform's jar. The bundle carries Paper and

@@ -79,7 +79,7 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 				.asset(WorkspaceAsset.builder()
 						.group("socialismus")
 						.source(AssetSource.artifact(network.artifact(process, socialismus.bundle())))
-						.target(Path.of(network.plugins(), "Socialismus.jar"))
+						.target(Path.of(network.plugins(process), "Socialismus.jar"))
 						.build())
 				// Socialismus downloads its libraries on first start and checks them itself, so a rebuilt plugin
 				// keeps them.
@@ -89,11 +89,11 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 						.identity(CacheIdentity.PROCESS)
 						.build());
 
-		if (network == Network.NEOFORGE)
+		if (Platform.CURRENT == Platform.NEOFORGE)
 			workspace.asset(WorkspaceAsset.builder()
 							.group("socialismus")
 							.source(AssetSource.artifact("attache-neoforge"))
-							.target(Path.of(network.plugins(), "attache-neoforge.jar"))
+							.target(Path.of(network.plugins(process), "attache-neoforge.jar"))
 							.build())
 					.cache(WorkspaceCache.builder()
 							.group("attache-libraries")
@@ -106,7 +106,7 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 			workspace.asset(WorkspaceAsset.builder()
 					.group("plugins")
 					.source(AssetSource.artifact(plugin.artifact()))
-					.target(Path.of(network.plugins(), plugin.fileName() + ".jar"))
+					.target(Path.of(network.plugins(process), plugin.fileName() + ".jar"))
 					.build());
 		for (Module module : socialismus.modules())
 			workspace.asset(moduleJar(data, module.artifact(), module.id()));
@@ -174,7 +174,8 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 		Network network = socialismus.network();
 		return Stream.of(
 						"socialismus",
-						socialismus.network().name(),
+						network.name(),
+						Platform.CURRENT.name(),
 						socialismus.bundle() ? "bundle" : "",
 						socialismus.data().replace('/', '-'),
 						Arrays.stream(socialismus.plugins()).map(Plugin::name).collect(Collectors.joining("+")),

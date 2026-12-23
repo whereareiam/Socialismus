@@ -2,6 +2,8 @@ package me.whereareiam.socialismus.testing.modules;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.socialismus.testing.environment.ModuleFixture;
+import me.whereareiam.socialismus.testing.environment.Platform;
+import me.whereareiam.socialismus.testing.environment.Platforms;
 import me.whereareiam.socialismus.testing.environment.Plugin;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
 import me.whereareiam.socialismus.testing.journey.Console;
@@ -13,9 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * What a module reaches of what it depends on: the exports of another module, and the classes of a plugin, and that
- * it stops before the module it depends on.
+ * it stops before the module it depends on. The plugin is PacketEvents, which the journeys install on Bukkit's platforms.
  */
 @Tag("modules")
+@Platforms({Platform.PAPER, Platform.SPIGOT})
 class ModuleDependencyTest {
 	@Test
 	@Tag("compatibility")

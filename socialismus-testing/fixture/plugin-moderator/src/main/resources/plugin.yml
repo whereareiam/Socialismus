@@ -1,0 +1,4 @@
+name: JourneyModerator
+version: "1.0.0"
+main: me.whereareiam.socialismus.testing.fixture.moderator.JourneyModerator
+api-version: "1.16"

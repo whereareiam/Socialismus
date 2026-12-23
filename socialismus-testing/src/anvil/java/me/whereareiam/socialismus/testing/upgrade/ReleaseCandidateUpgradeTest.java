@@ -2,6 +2,8 @@ package me.whereareiam.socialismus.testing.upgrade;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.socialismus.testing.environment.Network;
+import me.whereareiam.socialismus.testing.environment.Platform;
+import me.whereareiam.socialismus.testing.environment.Platforms;
 import me.whereareiam.socialismus.testing.environment.ServerFiles;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
 import me.whereareiam.socialismus.testing.journey.Player;
@@ -18,9 +20,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Starting on the data directory 2.0.0-RC6 left. The fixture in {@code data/2.0.0-RC6} is what RC6 wrote on its
- * first start, with two edits an admin could have made: the fallback chat's format and the message prefix.
+ * first start, with two edits an admin could have made: the fallback chat's format and the message prefix. RC6 had no
+ * NEOFORGE jar.
  */
 @Tag("upgrade")
+@Platforms({Platform.PAPER, Platform.SPIGOT})
 class ReleaseCandidateUpgradeTest {
 	private static final Pattern VERSION = Pattern.compile("(?m)^_version: (\\d+)$");
 

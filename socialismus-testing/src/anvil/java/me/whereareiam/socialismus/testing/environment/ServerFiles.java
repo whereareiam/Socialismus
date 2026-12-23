@@ -38,6 +38,8 @@ import java.util.Map;
  * }</pre>
  */
 public final class ServerFiles {
+	/** Socialismus's own settings, such as whether chat goes back to the server's chat event. */
+	public static final String SETTINGS = "settings.yml";
 	/** The file a journey's chats are written to; Socialismus reads every file in {@code chat/list/}. */
 	public static final String CHATS = "chat/list/default.yml";
 	/** The chat settings: the fallback chat and which notices a sender gets. */

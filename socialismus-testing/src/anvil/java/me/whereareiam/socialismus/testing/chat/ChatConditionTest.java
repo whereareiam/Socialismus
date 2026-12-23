@@ -1,6 +1,7 @@
 package me.whereareiam.socialismus.testing.chat;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
+import me.whereareiam.socialismus.testing.environment.Platform;
 import me.whereareiam.socialismus.testing.environment.ServerFiles;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
 import me.whereareiam.socialismus.testing.journey.Player;
@@ -58,7 +59,7 @@ class ChatConditionTest {
 		carol.neverSees("up here");
 
 		carol.chat("down here");
-		carol.sees("This stays in world");
+		carol.sees("This stays in " + Platform.CURRENT.overworld());
 		bob.neverSees("down here");
 	}
 
@@ -69,7 +70,7 @@ class ChatConditionTest {
 		Player bob = Player.joins(anvil, "Bob").travelsTo("minecraft:the_nether");
 
 		bob.chat("hello");
-		bob.sees("surface is closed in world_nether");
+		bob.sees("surface is closed in " + Platform.CURRENT.nether());
 		alice.neverSees("hello");
 	}
 
@@ -179,21 +180,21 @@ class ChatConditionTest {
 		@Override
 		public void accept(ServerFiles files) {
 			files.chats(chat("overworld", 0, "", "[O] {playerName}: {message}").toBuilder()
-					.requires(world("world"))
-					.reaches(world("world"))
+					.requires(world(Platform.CURRENT.overworld()))
+					.reaches(world(Platform.CURRENT.overworld()))
 					.build());
 			noFallback(files);
 		}
 	}
 
 	/**
-	 * The only chat is closed in the nether: {@code not: { world: world_nether }}.
+	 * The only chat is closed in the nether: {@code not: { world: ... }}.
 	 */
 	static final class ClosedInTheNetherChat implements Consumer<ServerFiles> {
 		@Override
 		public void accept(ServerFiles files) {
 			files.chats(chat("surface", 0, "", "[S] {playerName}: {message}").toBuilder()
-					.requires(not(world("world_nether")))
+					.requires(not(world(Platform.CURRENT.nether())))
 					.build());
 			noFallback(files);
 		}

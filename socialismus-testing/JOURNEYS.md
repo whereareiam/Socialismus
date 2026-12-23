@@ -8,18 +8,32 @@ journey off in the pull request that adds it, and add a line here when a feature
 ## How the suites work
 
 - Each suite is a JUnit tag and an `anvil<Suite>Test` task, such as `anvilChatTest`; CI runs one job
-  per suite, like Identica.
+  per suite, platform and version.
+- A journey is written once and runs on every platform. `@Platforms` limits the ones that cannot run
+  elsewhere, and a network with a proxy has Paper servers, so those journeys run on Paper alone.
 - A journey belongs to exactly one suite; a check fails when one is in none or in several.
 - A journey gets a fresh network of its own, declared on the test class, and names player-facing
   messages through Socialismus's message models instead of copying their text.
 - Every suite that has journeys runs on every pull request; `upgrade` moves to the release workflow once
   it outgrows that.
 
-Journeys run on the newest versions by default: Paper 26.3, Spigot 26.3 and Velocity 4.3.1.
+## Choosing what runs
+
+Suite, platform and version are chosen independently; what a run leaves out is Paper at the newest version:
+
+| To test | Run `./gradlew :socialismus-testing:` with |
+| --- | --- |
+| a feature | `anvilChatTest` |
+| a feature on a platform | `anvilChatTest -Psocialismus.journeys.platform=neoforge` |
+| a platform at a version | `anvil -Psocialismus.journeys.platform=neoforge -Psocialismus.journeys.minecraft=1.21.1` |
+| one journey class | `anvilChatTest --tests '*ChatToggleTest'` |
+
+A run covers one platform and one version. The `Journeys` workflow on GitHub covers several at once, each
+in a job of its own: it takes lists of suites, platforms and versions, or `all`.
 
 ## Versions
 
-`Versions` pins the builds the journeys can run, and a run picks one with
+`servers.json` pins the builds the journeys can run on each platform, and a run picks one with
 `-Psocialismus.journeys.minecraft=<version>` and `-Psocialismus.journeys.velocity=<version>`; Anvil
 starts each server on the Java its version needs. The compatibility workflow runs the journeys
 tagged `compatibility`, whatever their suite, at the versions where the game or the platforms
@@ -72,7 +86,7 @@ have landed.
 
 ## chat
 
-One Paper server unless stated otherwise.
+One server unless stated otherwise.
 
 - [x] A message reaches every player in the format of the chat it matched **first**
 - [x] A symbol trigger picks its chat and is stripped from the message, such as `!` for global chat **first**
@@ -98,7 +112,8 @@ One Paper server unless stated otherwise.
 - [x] A disabled chat is skipped
 - [x] A message that matches no chat gets the no-chat message
 - [x] Chats from several files in `chat/list/` are all loaded
-- [x] Only the players who meet chat history's conditions see the clear button
+- [x] Only the players who meet chat history's conditions see the clear button, also when Socialismus sends the messages itself (`vanilla.sending: false`)
+- [x] A moderation plugin edits a message, cancels it, which keeps it out of the chat history too, and takes a player off its recipients (Paper and Spigot)
 - [ ] PlaceholderAPI placeholders are filled in formats when PlaceholderAPI is installed
 - [x] `/socialismus toggle <chat>` keeps a chat from the player, except from senders who meet `toggle.bypass`; a chat with `parameters.toggleable: false` refuses
 - [x] A sender formats with the tags of the last style of their chat they meet; other tags, and every tag in a chat
@@ -110,10 +125,12 @@ One Paper server unless stated otherwise.
 - [x] `/socialismus help` lists the commands the player may use **first**
 - [x] A command run again within its `cooldown` of `commands.yml` tells the player to wait
 - [x] `/socialismus reload` applies a changed format without a restart **first**
+- [x] A permission that a reload adds to a chat decides at once who writes in it
 - [x] `/socialismus clear` clears the chat of the players
 - [x] `/socialismus clear` keeps the messages of a player who meets chat history's bypass conditions
 - [x] `/socialismus debug` reports the platform and version
 - [x] A player without permission neither sees nor runs the administrator commands
+- [x] On Paper and Spigot such a player is told that the permission is missing; NeoForge answers that there is no such command
 
 ## platform
 
@@ -125,11 +142,10 @@ One Paper server unless stated otherwise.
 - [x] The BUKKIT jar and the PAPER jar start at the versions of the matrix they name
 - [x] The BUKKIT jar replies to a command on Spigot and on Paper below 1.21.10, at every version of the matrix
 - [x] The NEOFORGE jar of each version starts on its NeoForge beside Attache's locator, a player chats and a command replies
-- [x] Chirper, Dialogue, Mentionator and Database start on NeoForge, and a private message reaches its reader with its sound
-- [x] An operator holds the permissions the files name on NeoForge; another player does not
-- [x] The game's join message is hidden on NeoForge when `vanilla.joinMessage` is off
-- [ ] The game's quit message is hidden on NeoForge when `vanilla.quitMessage` is off
-- [ ] Essentials, SocialismusRedis, SocialismusNetwork and SocialismusLink start on NeoForge
+- [x] NeoForge knows every permission the files name when it starts: an operator holds them, another player does not
+- [x] The game's join message is hidden when `vanilla.joinMessage` is off
+- [x] The game's quit message is hidden when `vanilla.quitMessage` is off
+- [ ] NeoForge servers behind a Velocity proxy share chat
 - [ ] The BUKKIT jar on Paper 1.21.10 or newer recommends the PAPER jar
 - [ ] The PAPER jar refuses to start on Paper below 1.21.10 with a reason
 
@@ -150,6 +166,7 @@ backends, `PROXY_AND_BACKENDS` on the proxy as well, and `PROXY_AND_LOBBY` on th
 as a container process of the network (`containers = Container.REDIS`), so those journeys need Docker.
 
 - [x] SocialismusRedis brings its Redis client and refuses to load with a reason when Redis cannot be reached
+- [x] SocialismusRedis carries SocialismusNetwork through a Redis it reaches
 - [x] SocialismusNetwork joins the network under the node id its first start wrote, alone when no transport is there
 - [x] SocialismusLink on a server writes a secret and keeps trying to reach the proxy, saying so once
 - [x] With SocialismusLink, a proxy and its servers share chat without Redis, the proxy listening on a port Anvil reserves
@@ -171,7 +188,8 @@ as a container process of the network (`containers = Container.REDIS`), so those
 Socialismus's module system. Each module built for Socialismus has a suite of its own below;
 SocialismusRedis and SocialismusChannelizer, which carry chat between servers, are in `sync`.
 
-- [x] The jars in `modules/` load, each logs that it loaded, and `/socialismus debug` lists them
+- [x] The jars in `modules/` load, each logs that it loaded, `/socialismus debug` lists them, and a private message
+  reaches its reader with its sound
 - [x] A module that needs another Socialismus version is refused with a reason
 - [x] A module that does not list the running platform is refused with a reason
 - [x] A module reaches the exports of a module it depends on, never the rest of that module, and the
@@ -223,7 +241,7 @@ Essentials keeps its feature framework, but has no feature since private message
 
 ## mentionator
 
-Mentionator's tags on a Paper server, with its default tags and notifications unless a journey writes its own.
+Mentionator's tags, with its default tags and notifications unless a journey writes its own.
 
 - [x] A tagged player is notified with the default `ping`, and every recipient sees the tag in its plain format
 - [x] An escaped tag such as `\@Bob`, and the name of an offline player, stay plain text
@@ -239,7 +257,7 @@ Mentionator's tags on a Paper server, with its default tags and notifications un
 
 ## database
 
-SocialismusDatabase on a Paper server; its tests against PostgreSQL and MariaDB run in containers in
+SocialismusDatabase on one server; its tests against PostgreSQL and MariaDB run in containers in
 `integrationTest`.
 
 - [x] SocialismusDatabase loads its SQLite driver, opens the database and registers it for the other modules

@@ -132,6 +132,15 @@ public final class Player {
 	}
 
 	/**
+	 * Leaves the network, and waits until its server let the player go.
+	 */
+	public void leaves() {
+		PlayerWatch departures = anvil.processes().server(server).capability(Players.class).watch();
+		player.capability(Session.class).disconnect();
+		departures.left(player, TIMEOUT);
+	}
+
+	/**
 	 * Sends a chat message.
 	 */
 	@NotNull

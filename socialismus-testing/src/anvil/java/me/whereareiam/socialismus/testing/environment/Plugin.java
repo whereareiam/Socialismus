@@ -10,7 +10,9 @@ public enum Plugin {
 	/** PacketEvents, which Bubbler draws its bubbles with. */
 	PACKETEVENTS("packetevents", "packetevents"),
 	/** PlaceholderAPI, whose placeholders Socialismus fills in its formats. */
-	PLACEHOLDERAPI("placeholderapi", "PlaceholderAPI");
+	PLACEHOLDERAPI("placeholderapi", "PlaceholderAPI"),
+	/** The journeys' own moderation plugin, {@code fixture/plugin-moderator}. */
+	MODERATOR("plugin-journey-moderator", "JourneyModerator");
 
 	private final String artifact;
 	private final String fileName;

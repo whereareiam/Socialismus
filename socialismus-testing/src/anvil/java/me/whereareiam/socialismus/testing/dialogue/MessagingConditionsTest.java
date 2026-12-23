@@ -2,6 +2,7 @@ package me.whereareiam.socialismus.testing.dialogue;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.socialismus.testing.environment.Module;
+import me.whereareiam.socialismus.testing.environment.Platform;
 import me.whereareiam.socialismus.testing.environment.ServerFiles;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
 import me.whereareiam.socialismus.testing.journey.Player;
@@ -54,7 +55,7 @@ class MessagingConditionsTest {
 
 		alice.command("message Bob from the overworld");
 
-		alice.sees("Private messages stay in world_nether");
+		alice.sees("Private messages stay in " + Platform.CURRENT.nether());
 		bob.neverSees("from the overworld");
 	}
 
@@ -104,7 +105,7 @@ class MessagingConditionsTest {
 		@Override
 		public void accept(ServerFiles files) {
 			files.put(DialogueFiles.SETTINGS, Map.of("messaging", Map.of(
-					"requires", world("world_nether"))));
+					"requires", world(Platform.CURRENT.nether()))));
 			files.moduleTexts(DialogueFiles.MODULE, Map.of("denied", Map.of(
 					"sender", Map.of("world", Map.of("outside", "Private messages stay in {worlds}")))));
 		}

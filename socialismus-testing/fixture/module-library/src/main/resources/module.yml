@@ -7,3 +7,4 @@ main: me.whereareiam.socialismus.testing.fixture.library.JourneyLibrary
 host: "@host@"
 platforms:
   - name: paper
+  - name: spigot
