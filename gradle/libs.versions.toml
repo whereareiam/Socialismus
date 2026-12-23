@@ -41,6 +41,9 @@ mockito = "5.25.0"
 # journey plugins, as Modrinth publishes them
 journey-packetevents = "2.15.1+spigot"
 journey-placeholderapi = "2.12.3"
+# the Bukkit API of the oldest Minecraft the journeys run on, which their own plugin is built for; Paper published it
+# under this group up to 1.16.5, so it has no newer version
+journey-bukkit = "1.16.5-R0.1-SNAPSHOT"
 
 # resouces
 jedis = "8.1.0"
@@ -233,6 +236,7 @@ mockito-junit = { group = "org.mockito", name = "mockito-junit-jupiter", version
 # journey plugins
 journey-packetevents = { group = "maven.modrinth", name = "packetevents", version.ref = "journey-packetevents" }
 journey-placeholderapi = { group = "maven.modrinth", name = "placeholderapi", version.ref = "journey-placeholderapi" }
+journey-bukkit = { group = "com.destroystokyo.paper", name = "paper-api", version.ref = "journey-bukkit" }
 
 [bundles]
 

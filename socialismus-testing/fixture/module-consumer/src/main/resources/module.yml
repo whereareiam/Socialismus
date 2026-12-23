@@ -7,6 +7,7 @@ main: me.whereareiam.socialismus.testing.fixture.consumer.JourneyConsumer
 host: "@host@"
 platforms:
   - name: paper
+  - name: spigot
 dependencies:
   - id: journey-library
 peers:

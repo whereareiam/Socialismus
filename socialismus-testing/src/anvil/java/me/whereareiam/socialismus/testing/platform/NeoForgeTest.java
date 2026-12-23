@@ -1,9 +1,8 @@
 package me.whereareiam.socialismus.testing.platform;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.socialismus.testing.environment.MinecraftVersions;
-import me.whereareiam.socialismus.testing.environment.Module;
-import me.whereareiam.socialismus.testing.environment.Network;
+import me.whereareiam.socialismus.testing.environment.Platform;
+import me.whereareiam.socialismus.testing.environment.Platforms;
 import me.whereareiam.socialismus.testing.environment.ServerFiles;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
 import me.whereareiam.socialismus.testing.journey.Console;
@@ -16,34 +15,17 @@ import java.util.function.Consumer;
 import static me.whereareiam.socialismus.testing.environment.ServerFiles.chat;
 import static me.whereareiam.socialismus.testing.environment.ServerFiles.permission;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * What Socialismus does in a way of its own on NeoForge: it loads the modules every platform shares, has NeoForge
- * answer the permissions its files name, and hides the game's messages about players who join and leave.
+ * What only NeoForge does: it answers a permission only when it was registered while the server started, so Socialismus
+ * registers the ones its files name. What every platform shares runs on NeoForge in the other journeys.
  */
 @Tag("platform")
 @Tag("compatibility")
-@MinecraftVersions(since = "1.21.1")
+@Platforms(Platform.NEOFORGE)
 class NeoForgeTest {
 	@Test
-	@Socialismus(network = Network.NEOFORGE, modules = {Module.CHIRPER, Module.DIALOGUE, Module.MENTIONATOR, Module.DATABASE})
-	void modulesRun(ScenarioContext anvil) {
-		Player alice = Player.joins(anvil, "Alice");
-		Player bob = Player.joins(anvil, "Bob");
-
-		String log = Console.of(anvil).log();
-		for (String module : new String[]{"Chirper", "Dialogue", "Mentionator", "SocialismusDatabase"})
-			assertTrue(log.contains("Enabled module " + module), module + " did not start:\n" + log);
-
-		alice.command("message Bob hello");
-		alice.sees("Alice -> Bob: hello");
-		bob.sees("Alice -> Bob: hello");
-		bob.hears("minecraft:entity.experience_orb.pickup");
-	}
-
-	@Test
-	@Socialismus(network = Network.NEOFORGE, configure = StaffChat.class)
+	@Socialismus(configure = StaffChat.class)
 	void operatorsHoldThePermissionsTheFilesName(ScenarioContext anvil) {
 		Player alice = Player.joins(anvil, "Alice").op();
 		Player bob = Player.joins(anvil, "Bob");
@@ -58,15 +40,6 @@ class NeoForgeTest {
 
 		String log = Console.of(anvil).log();
 		assertFalse(log.contains("NeoForge does not know the permission"), "A permission of the files was not registered:\n" + log);
-	}
-
-	@Test
-	@Socialismus(network = Network.NEOFORGE)
-	void theGamesJoinMessageIsHidden(ScenarioContext anvil) {
-		Player alice = Player.joins(anvil, "Alice");
-		Player.joins(anvil, "Bob");
-
-		alice.neverSees("joined the game");
 	}
 
 	/**

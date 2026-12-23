@@ -3,6 +3,8 @@ package me.whereareiam.socialismus.testing.platform;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.socialismus.testing.environment.MinecraftVersions;
 import me.whereareiam.socialismus.testing.environment.Network;
+import me.whereareiam.socialismus.testing.environment.Platform;
+import me.whereareiam.socialismus.testing.environment.Platforms;
 import me.whereareiam.socialismus.testing.environment.ServerFiles;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
 import me.whereareiam.socialismus.testing.environment.Versions;
@@ -17,40 +19,21 @@ import static me.whereareiam.socialismus.testing.environment.ServerFiles.chat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Every jar Socialismus ships starts on the platform it is for, formats chat there and, for the BUKKIT jar, replies
- * to commands.
+ * Every jar Socialismus ships starts on the platform it is for and formats chat there; on a server it also replies to
+ * commands.
  */
 @Tag("platform")
 @Tag("compatibility")
 class PlatformStartTest {
 	@Test
-	@MinecraftVersions(since = Versions.PAPER_JAR)
-	@Socialismus(network = Network.PAPER, configure = GlobalChat.class)
-	void paperJarRunsOnPaper(ScenarioContext anvil) {
-		startsAndChats(anvil, "Platform: PAPER [PAPER]");
-	}
+	@Socialismus(configure = GlobalChat.class)
+	void theJarOfThePlatformRunsOnIt(ScenarioContext anvil) {
+		startsAndChats(anvil, "Platform: " + Platform.CURRENT + " [" + Platform.CURRENT.jar() + "]");
 
-	@Test
-	@MinecraftVersions(before = Versions.PAPER_JAR)
-	@Socialismus(network = Network.PAPER, configure = GlobalChat.class)
-	void bukkitJarRunsOnPaper(ScenarioContext anvil) {
-		startsAndChats(anvil, "Platform: PAPER [BUKKIT]");
-		repliesToCommands(anvil, "Server platform: PAPER", "Plugin platform: BUKKIT");
-	}
-
-	@Test
-	@Socialismus(network = Network.SPIGOT, configure = GlobalChat.class)
-	void bukkitJarRunsOnSpigot(ScenarioContext anvil) {
-		startsAndChats(anvil, "Platform: SPIGOT [BUKKIT]");
-		repliesToCommands(anvil, "Server platform: SPIGOT", "Plugin platform: BUKKIT");
-	}
-
-	@Test
-	@MinecraftVersions(since = "1.21.1")
-	@Socialismus(network = Network.NEOFORGE, configure = GlobalChat.class)
-	void neoForgeJarRunsOnNeoForge(ScenarioContext anvil) {
-		startsAndChats(anvil, "Platform: NEOFORGE [NEOFORGE]");
-		repliesToCommands(anvil, "Server platform: NEOFORGE", "Plugin platform: NEOFORGE");
+		// A command's reply reaches the player outside the chat event, through the jar's own way of sending messages.
+		Player carol = Player.joins(anvil, "Carol").op();
+		carol.command("socialismus debug");
+		carol.seesAll("Server platform: " + Platform.CURRENT, "Plugin platform: " + Platform.CURRENT.jar());
 	}
 
 	@Test
@@ -60,8 +43,9 @@ class PlatformStartTest {
 	}
 
 	@Test
+	@Platforms(Platform.PAPER)
 	@MinecraftVersions(since = Versions.PAPER_JAR)
-	@Socialismus(network = Network.PAPER, bundle = true, configure = GlobalChat.class)
+	@Socialismus(bundle = true, configure = GlobalChat.class)
 	void bundleRunsOnPaper(ScenarioContext anvil) {
 		startsAndChats(anvil, "Platform: PAPER [PAPER]");
 	}
@@ -81,15 +65,6 @@ class PlatformStartTest {
 		alice.chat("hello");
 		alice.sees("[G] Alice: hello");
 		bob.sees("[G] Alice: hello");
-	}
-
-	/**
-	 * A command reply reaches the player outside the chat event, through the jar's own way of sending messages.
-	 */
-	private static void repliesToCommands(ScenarioContext anvil, String... reply) {
-		Player carol = Player.joins(anvil, "Carol").op();
-		carol.command("socialismus debug");
-		carol.seesAll(reply);
 	}
 
 	static final class GlobalChat implements Consumer<ServerFiles> {

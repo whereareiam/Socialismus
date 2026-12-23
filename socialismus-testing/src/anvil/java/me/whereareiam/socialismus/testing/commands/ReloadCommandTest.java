@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import static me.whereareiam.socialismus.testing.environment.ServerFiles.chat;
+import static me.whereareiam.socialismus.testing.environment.ServerFiles.permission;
 
 /**
  * Reloading the configuration while the server runs.
@@ -32,6 +33,29 @@ class ReloadCommandTest {
 
 		alice.chat("after");
 		bob.sees("[second] Alice: after");
+	}
+
+	@Test
+	@Tag("compatibility")
+	@Socialismus(configure = FirstFormat.class)
+	void aPermissionAReloadAddsDecidesWhoWritesAtOnce(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice").op();
+		Player bob = Player.joins(anvil, "Bob");
+
+		ServerFiles.replace(anvil, ServerFiles.CHATS, Map.of("chats", List.of(
+				chat("staff", 1, "#", "[S] {playerName}: {message}").toBuilder()
+						.requires(permission("socialismus.chat.staff"))
+						.reaches(permission("socialismus.chat.staff"))
+						.build(),
+				chat("global", 0, "", "[G] {playerName}: {message}"))));
+		Console.of(anvil).run("socialismus reload").printed("Configuration reloaded");
+
+		alice.chat("#for staff");
+		alice.sees("[S] Alice: for staff");
+		bob.neverSees("for staff");
+
+		bob.chat("#from a guest");
+		alice.neverSees("[S] Bob");
 	}
 
 	static final class FirstFormat implements Consumer<ServerFiles> {

@@ -1,8 +1,11 @@
 package me.whereareiam.socialismus.testing.commands;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
+import me.whereareiam.socialismus.testing.environment.Platform;
+import me.whereareiam.socialismus.testing.environment.Platforms;
 import me.whereareiam.socialismus.testing.environment.ServerFiles;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
+import me.whereareiam.socialismus.testing.journey.Console;
 import me.whereareiam.socialismus.testing.journey.Player;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -78,7 +81,7 @@ class AdminCommandsTest {
 
 		alice.command("socialismus debug");
 
-		alice.seesAll("Plugin version:", "Server platform: PAPER", "Plugin platform: PAPER");
+		alice.seesAll("Plugin version:", "Server platform: " + Platform.CURRENT, "Plugin platform: " + Platform.CURRENT.jar());
 	}
 
 	@Test
@@ -91,11 +94,25 @@ class AdminCommandsTest {
 		for (String command : ADMINISTRATOR_COMMANDS)
 			bob.neverSees("/socialismus " + command);
 
+		for (String command : ADMINISTRATOR_COMMANDS)
+			bob.command("socialismus " + command);
+		bob.neverSees("Plugin version:");
+		assertFalse(Console.of(anvil).log().contains("Configuration reloaded"), "Bob reloaded the configuration");
+	}
+
+	/**
+	 * NeoForge hides a command from a player who may not run it and answers as if there were none.
+	 */
+	@Test
+	@Platforms({Platform.PAPER, Platform.SPIGOT})
+	@Socialismus
+	void playerWithoutPermissionIsToldSo(ScenarioContext anvil) {
+		Player bob = Player.joins(anvil, "Bob");
+
 		for (String command : ADMINISTRATOR_COMMANDS) {
 			bob.command("socialismus " + command);
 			bob.sees("permission to use this command");
 		}
-		bob.neverSees("Plugin version:");
 	}
 
 	static final class GlobalChat implements Consumer<ServerFiles> {
@@ -112,7 +129,7 @@ class AdminCommandsTest {
 		@Override
 		public void accept(ServerFiles files) {
 			files.chats(chat("global", 0, "", "[G] {playerName}: {message}"));
-			files.put(CHAT_SETTINGS, Map.of("history", Map.of("bypass", not(world("world")))));
+			files.put(CHAT_SETTINGS, Map.of("history", Map.of("bypass", not(world(Platform.CURRENT.overworld())))));
 		}
 	}
 }
