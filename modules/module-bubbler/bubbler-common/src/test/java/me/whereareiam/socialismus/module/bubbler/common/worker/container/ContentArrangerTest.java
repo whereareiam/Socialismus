@@ -57,6 +57,27 @@ class ContentArrangerTest {
 		assertEquals("<gray>> <bold>loud</bold> calm", MiniMessage.miniMessage().serialize(line).replace("</gray>", ""));
 	}
 
+	@Test
+	void breaksLinesByTheCharactersPlayersSee_NotByTheirColours() {
+		BubbleMessage message = message(MiniMessage.miniMessage().deserialize("<rainbow>twenty letters here</rainbow>"));
+
+		arranger.arrangeContent(message);
+
+		assertEquals(List.of("> twenty letters here"), lines(message).stream().map(ContentArrangerTest::plain).toList());
+	}
+
+	@Test
+	void breaksBetweenWords_AndAWordWiderThanALineWithinIt() {
+		BubbleMessage message = message(Component.text("one two three four five six seven " + "x".repeat(35)));
+
+		arranger.arrangeContent(message);
+
+		assertEquals(
+				List.of("> one two three four five six", "> seven " + "x".repeat(24) + "-", "> " + "x".repeat(11)),
+				lines(message).reversed().stream().map(ContentArrangerTest::plain).toList()
+		);
+	}
+
 	private BubbleMessage message(Component content) {
 		Bubble bubble = Bubble.builder()
 				.display(Bubble.Display.builder().maxLinesCount(5).maxLineWidth(30).build())
