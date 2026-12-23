@@ -76,7 +76,7 @@ reaches:
 | `date` | on the days from `from` to `to` | `date: { from: 2026-12-20, to: 2027-01-06 }` |
 | `chance` | for a share of checks | `chance: 0.25` |
 | `cooldown` | the player did not use this line within that time; with `key`, lines that share the key share one cooldown | `cooldown: 30s`, `cooldown: { duration: 5m, key: everyone }` |
-| `language` | the player's game client is set to one of the languages; `de` takes every German, `pt_br` only Brazilian Portuguese | `language: [de, pt_br]` |
+| `language` | the player's game client is set to one of the languages; `de` takes every German, `pt_br` only Brazilian Portuguese; the names are the game's language codes | `language: [de, pt_br]` |
 | `nearby` | the player is within that many blocks of the sender, in the same world; not on a proxy | `nearby: 200` |
 | `same` | the player shares the sender's `world` (not on a proxy) or `server`, or the value of a placeholder; an empty value is shared with nobody | `same: { placeholder: "%townyadvanced_town%" }` |
 | `sees` | the player may see the sender, whom a vanish plugin may hide | `sees: [recipient, sender]` |

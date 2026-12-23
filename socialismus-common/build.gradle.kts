@@ -13,6 +13,7 @@ dependencies {
     compileOnly(libs.keystone.common)
     compileOnly(libs.keystone.integration.conditia)
     compileOnly(libs.semantica.common)
+    compileOnly(libs.semantica.format.adventure.common)
     compileOnly(libs.semantica.syntax.icu)
     compileOnly(libs.semantica.source.file)
 
@@ -41,8 +42,11 @@ dependencies {
     attache(libs.keystone.common)
     attache(libs.keystone.integration.conditia)
     attache(libs.semantica.common)
+    attache(libs.semantica.format.adventure.common)
     attache(libs.semantica.syntax.icu)
     attache(libs.semantica.source.file)
     attache(libs.strata)
     attache(libs.strata.adapter.configura)
+
+    testImplementation(libs.semantica.format.adventure.common)
 }

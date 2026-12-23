@@ -29,6 +29,29 @@ class LanguageConditionTest {
 	}
 
 	@Test
+	void language_TakesTheScriptNamed() {
+		when(player.getLanguage()).thenReturn(Optional.of(Locale.forLanguageTag("be-Latn")));
+
+		assertTrue(language.holds(player, new LanguageCondition.Settings(List.of("be"))).passed());
+		assertTrue(language.holds(player, new LanguageCondition.Settings(List.of("be_latn"))).passed());
+		assertFalse(language.holds(player, new LanguageCondition.Settings(List.of("be_by"))).passed());
+	}
+
+	@Test
+	void language_TakesACodeWhoseSecondPartALocaleDoesNotHold() {
+		when(player.getLanguage()).thenReturn(Optional.of(Locale.forLanguageTag("cbk")));
+
+		assertTrue(language.holds(player, new LanguageCondition.Settings(List.of("cbk_zam"))).passed());
+	}
+
+	@Test
+	void language_TakesNoTextThatIsNoCode_AlsoForAPlayerWithoutALanguage() {
+		when(player.getLanguage()).thenReturn(Optional.empty());
+
+		assertFalse(language.holds(player, new LanguageCondition.Settings(List.of("!!", "de"))).passed());
+	}
+
+	@Test
 	void language_TellsTheLanguagesListedAndThePlayers() {
 		when(player.getLanguage()).thenReturn(Optional.of(Locale.US));
 

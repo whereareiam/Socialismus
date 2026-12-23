@@ -21,7 +21,7 @@ jvmdowngrader = "2.0.1"
 asm = "9.8"
 configura = "3.0.0-dev.11+7f2f326"
 keystone = "2.0.0-dev.45+cc94acb"
-semantica = "0.0.1-dev.67+8b39e49"
+semantica = "0.0.1-dev.72+85e82b3"
 commandant = "2.0.0-dev.27+684427c"
 strata = "dev-aaaf103"
 dialectica = "5.0.0-dev.10+4862bdb"
@@ -132,6 +132,7 @@ semantica-common = { group = "me.whereareiam.semantica", name = "semantica-commo
 semantica-syntax-icu = { group = "me.whereareiam.semantica", name = "syntax-icu", version.ref = "semantica" }
 semantica-source-file = { group = "me.whereareiam.semantica", name = "source-file", version.ref = "semantica" }
 semantica-processor = { group = "me.whereareiam.semantica", name = "semantica-processor", version.ref = "semantica" }
+semantica-format-adventure-common = { group = "me.whereareiam.semantica", name = "format-adventure-common", version.ref = "semantica" }
 semantica-format-adventure-v5 = { group = "me.whereareiam.semantica", name = "format-adventure-v5", version.ref = "semantica" }
 commandant = { group = "me.whereareiam", name = "commandant", version.ref = "commandant" }
 commandant-api = { group = "me.whereareiam", name = "commandant-api", version.ref = "commandant" }
