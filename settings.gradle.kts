@@ -4,10 +4,14 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 pluginManagement {
     includeBuild("build-logic")
 
+    // Toolkit's and Anvil's plugins come only from the registry; the Gradle Plugin Portal, which passes every plugin it
+    // lacks on to Maven Central, serves the others.
     repositories {
+        exclusiveContent {
+            forRepository { maven("https://registry.whereareiam.me/maven/packages") }
+            filter { includeGroupAndSubgroups("me.whereareiam") }
+        }
         gradlePluginPortal()
-        mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages")
     }
 }
 
@@ -20,10 +24,20 @@ plugins {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
 
+    // Gradle asks the repositories in order and gives up when one of them fails, as Maven Central does for GitHub's
+    // machines with "429 Too Many Requests". So what only the registry has is asked nowhere else.
     repositories {
+        exclusiveContent {
+            forRepository { maven("https://registry.whereareiam.me/maven/packages") }
+            filter {
+                includeGroupAndSubgroups("me.whereareiam")
+                includeModule("me.lucko", "jar-relocator")
+                // Keystone's builds of adventure-platform-mod, which have a fourth number, such as 6.0.1.1
+                includeVersionByRegex("net\\.kyori", "adventure-platform-.*", "\\d+(\\.\\d+){3}")
+            }
+        }
         mavenCentral()
 
-        maven("https://registry.whereareiam.me/maven/packages")
         maven("https://s01.oss.sonatype.org/content/repositories/snapshots/")
         maven("https://repo.papermc.io/repository/maven-public/")
         maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/")
