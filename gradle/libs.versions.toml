@@ -55,6 +55,14 @@ paper = "26.3.build.+"
 # its NeoForge, and the Cloud made for it
 neoforge-1-21-1 = "21.1.256"
 cloud-neoforge-1-21-1 = "2.0.0-beta.9"
+neoforge-1-21-11 = "21.11.48"
+cloud-neoforge-1-21-11 = "2.0.0-beta.15"
+neoforge-26-1 = "26.1.2.130"
+cloud-neoforge-26-1 = "2.0.0-beta.16"
+neoforge-26-2 = "26.2.0.95"
+cloud-neoforge-26-2 = "2.0.0"
+neoforge-26-3 = "26.3.0.119"
+cloud-neoforge-26-3 = "2.1.0"
 # the Adventure of the NeoForge jars up to Minecraft 26.1, Keystone's for them; adventure-platform-neoforge runs on it
 adventure-neoforge = "4.26.1"
 
@@ -88,6 +96,7 @@ lombok = { group = "org.projectlombok", name = "lombok", version.ref = "lombok" 
 lombok-plugin = { group = "io.freefair.gradle", name = "lombok-plugin", version.ref = "freefair" }
 moddev-gradle = { group = "net.neoforged", name = "moddev-gradle", version.ref = "moddev" }
 shadow = { group = "com.gradleup.shadow", name = "shadow-gradle-plugin", version.ref = "shadow" }
+toolkit-version-sources = { group = "me.whereareiam.toolkit", name = "version-sources", version.ref = "toolkit" }
 toolkit-publish-maven = { group = "me.whereareiam.toolkit", name = "publish-maven", version.ref = "toolkit" }
 jvmdowngrader = { group = "xyz.wagyourtail.jvmdowngrader", name = "jvmdowngrader", version.ref = "jvmdowngrader" }
 jvmdowngrader-java-api = { group = "xyz.wagyourtail.jvmdowngrader", name = "jvmdowngrader-java-api", version.ref = "jvmdowngrader" }
@@ -110,6 +119,10 @@ keystone-platform-paper = { group = "me.whereareiam", name = "keystone-platform-
 keystone-platform-bukkit = { group = "me.whereareiam", name = "keystone-platform-bukkit-bukkit", version.ref = "keystone" }
 keystone-platform-velocity = { group = "me.whereareiam", name = "keystone-platform-proxy-velocity", version.ref = "keystone" }
 keystone-platform-neoforge-1-21-1 = { group = "me.whereareiam", name = "keystone-platform-neoforge-1.21.1", version.ref = "keystone" }
+keystone-platform-neoforge-1-21-11 = { group = "me.whereareiam", name = "keystone-platform-neoforge-1.21.11", version.ref = "keystone" }
+keystone-platform-neoforge-26-1 = { group = "me.whereareiam", name = "keystone-platform-neoforge-26.1", version.ref = "keystone" }
+keystone-platform-neoforge-26-2 = { group = "me.whereareiam", name = "keystone-platform-neoforge-26.2", version.ref = "keystone" }
+keystone-platform-neoforge-26-3 = { group = "me.whereareiam", name = "keystone-platform-neoforge-26.3", version.ref = "keystone" }
 keystone-integration-placeholderapi = { group = "me.whereareiam", name = "keystone-integration-placeholderapi", version.ref = "keystone" }
 keystone-integration-papiproxybridge = { group = "me.whereareiam", name = "keystone-integration-papiproxybridge", version.ref = "keystone" }
 keystone-integration-miniplaceholders = { group = "me.whereareiam", name = "keystone-integration-miniplaceholders", version.ref = "keystone" }
@@ -198,6 +211,10 @@ cloud-cooldowns = { group = "org.incendo", name = "cloud-processors-cooldown", v
 cloud-paper = { group = "org.incendo", name = "cloud-paper", version.ref = "cloud-paper" }
 cloud-velocity = { group = "org.incendo", name = "cloud-velocity", version.ref = "cloud-velocity" }
 cloud-neoforge-1-21-1 = { group = "org.incendo", name = "cloud-neoforge", version.ref = "cloud-neoforge-1-21-1" }
+cloud-neoforge-1-21-11 = { group = "org.incendo", name = "cloud-neoforge", version.ref = "cloud-neoforge-1-21-11" }
+cloud-neoforge-26-1 = { group = "org.incendo", name = "cloud-neoforge", version.ref = "cloud-neoforge-26-1" }
+cloud-neoforge-26-2 = { group = "org.incendo", name = "cloud-neoforge", version.ref = "cloud-neoforge-26-2" }
+cloud-neoforge-26-3 = { group = "org.incendo", name = "cloud-neoforge", version.ref = "cloud-neoforge-26-3" }
 cloud-minecraft-extras = { group = "org.incendo", name = "cloud-minecraft-extras", version.ref = "cloud-minecraft-extras" }
 
 # brigadier

@@ -22,6 +22,7 @@ dependencies {
     implementation(libs.shadow)
     implementation(libs.lombok.plugin)
     implementation(libs.toolkit.publish.maven)
+    implementation(libs.toolkit.version.sources)
     implementation(libs.jvmdowngrader)
     implementation(libs.attache.gradle.plugin)
     // packaging-mod-jar configures ModDevGradle; the build applies it through its settings plugin, which puts it on every

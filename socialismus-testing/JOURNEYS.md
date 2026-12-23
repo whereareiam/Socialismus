@@ -32,9 +32,10 @@ same everywhere, such as a chat rule, runs only at the newest versions:
 | 1.16.5 | 11 | the oldest version the BUKKIT jar names; Bubbler draws armor stands |
 | 1.19.4 | 17 | signed chat, text displays |
 | 1.20.6 | 21 | Java 21, item components |
-| 1.21.1 | 21 | before the packet changes of 1.21.2; the NEOFORGE-1.21.1 jar |
+| 1.21.1 | 21 | before the packet changes of 1.21.2; the oldest version with a NEOFORGE jar |
 | 1.21.11 | 21 | after the text components of 1.21.5 and Paper's hard fork; the oldest version the PAPER jar and the bundle are tested on |
 | 26.1.2 | 25 | Java 25, the oldest version Velocity 4.0.0 speaks |
+| 26.2 | 25 | the first NEOFORGE jar on Adventure 5 |
 | 26.3 | 25 | the newest; every suite runs here on every pull request |
 
 Velocity 4.0.0, the oldest Velocity the VELOCITY jar runs on, runs the `compatibility` journeys in
@@ -123,7 +124,7 @@ One Paper server unless stated otherwise.
 - [x] The BUKKIT jar starts on Paper below 1.21.10 and a player chats, at every version of the matrix
 - [x] The BUKKIT jar and the PAPER jar start at the versions of the matrix they name
 - [x] The BUKKIT jar replies to a command on Spigot and on Paper below 1.21.10, at every version of the matrix
-- [x] The NEOFORGE jar starts on NeoForge 1.21.1 beside Attache's locator, a player chats and a command replies
+- [x] The NEOFORGE jar of each version starts on its NeoForge beside Attache's locator, a player chats and a command replies
 - [x] Chirper, Dialogue, Mentionator and Database start on NeoForge, and a private message reaches its reader with its sound
 - [x] An operator holds the permissions the files name on NeoForge; another player does not
 - [x] The game's join message is hidden on NeoForge when `vanilla.joinMessage` is off

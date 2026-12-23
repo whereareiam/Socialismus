@@ -37,7 +37,7 @@ public class PlayerChatListener implements DynamicListener<ServerChatEvent> {
 		// The proxy in front of this server handles the player's chat and shows the message.
 		if (!playerRegistry.getPlayerData(sender.getUUID()).map(chatOwnership::handles).orElse(true)) return;
 
-		Set<UUID> recipients = sender.getServer().getPlayerList().getPlayers().stream().map(ServerPlayer::getUUID).collect(Collectors.toSet());
+		Set<UUID> recipients = sender.level().getServer().getPlayerList().getPlayers().stream().map(ServerPlayer::getUUID).collect(Collectors.toSet());
 		ChatMessage chatMessage = chatMessageFactory.createChatMessage(sender.getUUID(), recipients, Component.text(event.getRawText()));
 
 		FormattedChatMessage formatted = chatCoordinator.coordinate(chatMessage);

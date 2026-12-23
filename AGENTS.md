@@ -95,6 +95,7 @@ socialismus-platform/
     platform-mod/       mods, one jar per Minecraft version
       neoforge/         src/ shared by every version
         1.21.1/         NEOFORGE-1.21.1 jar            :platform-mod-neoforge-1-21-1
+        1.21.11/ 26.1/ 26.2/ 26.3/                     and so on for each version
 ```
 
 - `common/` starts Socialismus (`PlatformInjector`), binds the integrations every platform offers (`PlatformConfiguration`), keeps scheduled tasks (`PlatformScheduler`) and reports the shared bStats charts (`PlatformMetrics`); a platform adds only what its own API needs
@@ -103,7 +104,8 @@ socialismus-platform/
 - `relocated/` holds what the plugin jars rename their downloaded libraries to; a mod jar leaves it out, because mods share one copy of a library
 - NeoForge gets its libraries from Attache's locator, `attache-neoforge`, which an admin installs in `mods/` beside Socialismus; the jar nests nothing. A module jar is one file for every platform: `ModuleRelocation` maps the names its classes were relocated to back to NeoForge's plain ones when it is loaded
 - NeoForge 1.21.1 loads each library as a Java module, so no two libraries may hold the same package
-- NeoForge has a jar per Minecraft version, because each needs its own adventure-platform-neoforge: a folder named after the version holds the build file and only the sources that changed in it
+- NeoForge has a jar per Minecraft version, because each needs its own adventure-platform-neoforge: a folder named after the version holds the build file and only the sources that changed in it, which the newer versions take too (Toolkit's `version-sources`)
+- a new Minecraft version is a folder in `neoforge/`, its versions in `gradle/libs.versions.toml`, its NeoForge in the journeys' `Versions`, and its jar in `.github/release-distribution.yml`; the build, the release files and the journeys find the folder themselves
 - every permission Socialismus's files name is registered with NeoForge at startup, where operators hold them without a permission mod; one a reload adds follows the operators until the next restart
 - NeoForge has no bStats, and no event for the game's join and quit messages, which `mixin/` hides
 - a new platform joins the group it shares code with, such as BungeeCord in `platform-proxy/`; a group gets its `common/` once two members share something

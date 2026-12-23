@@ -134,7 +134,9 @@ anvil {
     artifact("paper", shadedJar(projects.platformBukkitPaper))
     artifact("bukkit", bootstrapJar(projects.platformBukkitBukkit))
     // One jar per Minecraft version; Attache's locator, which a server installs beside it, brings its libraries.
-    artifact("neoforge-1.21.1", shadedJar(projects.platformModNeoforge1211))
+    rootProject.subprojects.filter { it.path.startsWith(":platform-mod-neoforge-") }.forEach { version ->
+        artifact("neoforge-${version.projectDir.name}", shadedJar(dependencies.project(version.path)))
+    }
     artifact("attache-neoforge", thirdPartyPlugin(libs.attache.neoforge))
     artifact("velocity", shadedJar(projects.platformProxyVelocity))
     artifact("bundle", shadedJar(projects.socialismusPlatform.bundle))

@@ -24,6 +24,9 @@ allprojects {
 
 defaultTasks("pluginJars")
 
+// The NeoForge mod's projects, one per Minecraft version, each in a folder named after it (settings.gradle.kts).
+val neoForgeVersions = subprojects.filter { it.path.startsWith(":platform-mod-neoforge-") }
+
 tasks.register("pluginJars") {
     group = "build"
     description = "Builds the Socialismus jars a server loads, for all supported platforms."
@@ -33,9 +36,9 @@ tasks.register("pluginJars") {
         ":socialismus-platform:bundle:shadowJar",
         ":platform-proxy-velocity:shadowJar",
         ":platform-bukkit-bukkit:bootstrapJar",
-        ":platform-bukkit-paper:shadowJar",
-        ":platform-mod-neoforge-1-21-1:shadowJar"
+        ":platform-bukkit-paper:shadowJar"
     )
+    dependsOn(neoForgeVersions.map { "${it.path}:shadowJar" })
 }
 
 // Files a development build or a release ships; assembleDistribution writes them to build/distribution.
@@ -46,7 +49,7 @@ toolkitDistribution {
     file("PAPER", ":platform-bukkit-paper", "shadowJar")
     file("BUKKIT", ":platform-bukkit-bukkit", "bootstrapJar")
     file("VELOCITY", ":platform-proxy-velocity", "shadowJar")
-    file("NEOFORGE-1.21.1", ":platform-mod-neoforge-1-21-1", "shadowJar")
+    neoForgeVersions.forEach { file("NEOFORGE-${it.projectDir.name}", it.path, "shadowJar") }
     file("Chirper", ":module-chirper", "shadowJar")
     file("Bubbler", ":module-bubbler", "shadowJar")
     file("Dialogue", ":module-dialogue", "shadowJar")
