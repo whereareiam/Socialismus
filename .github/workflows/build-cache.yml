@@ -40,9 +40,10 @@ jobs:
         run: ./gradlew --no-daemon testClasses anvilClasses assembleDistribution
 
       # One journey starts Velocity in front of Paper, the servers the suites use, so Anvil saves them for the
-      # journey jobs.
+      # journey jobs. A push that changes nothing this journey depends on would get its result from the Gradle cache,
+      # start no server and leave nothing to save; --rerun prevents it.
       - name: Prepare the servers of the journeys
         run: >-
           ./gradlew --no-daemon :socialismus-testing:anvilPlatformTest
-          --tests 'me.whereareiam.socialismus.testing.platform.PlatformStartTest.velocityJarRunsOnVelocity'
+          --tests 'me.whereareiam.socialismus.testing.platform.PlatformStartTest.velocityJarRunsOnVelocity' --rerun
 
