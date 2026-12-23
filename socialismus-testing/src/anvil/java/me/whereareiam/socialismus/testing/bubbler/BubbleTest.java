@@ -2,6 +2,7 @@ package me.whereareiam.socialismus.testing.bubbler;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.capability.entities.model.SeenEntity;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.socialismus.testing.environment.MinecraftVersions;
 import me.whereareiam.socialismus.testing.environment.Module;
 import me.whereareiam.socialismus.testing.environment.Network;
@@ -26,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @Tag("bubbler")
 class BubbleTest {
-	private static final String TEXT_DISPLAY = "minecraft:text_display";
-	private static final String ARMOR_STAND = "minecraft:armor_stand";
+	private static final Key TEXT_DISPLAY = Key.minecraft("text_display");
+	private static final Key ARMOR_STAND = Key.minecraft("armor_stand");
 
 	@Test
 	@Tag("compatibility")

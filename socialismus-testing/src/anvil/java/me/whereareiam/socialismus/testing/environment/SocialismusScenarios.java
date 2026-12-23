@@ -1,14 +1,14 @@
 package me.whereareiam.socialismus.testing.environment;
 
-import me.whereareiam.anvil.api.model.process.MinecraftProxy;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
-import me.whereareiam.anvil.api.model.workspace.AssetSource;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceCache;
-import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
-import me.whereareiam.anvil.api.type.AssetInstallMode;
-import me.whereareiam.anvil.api.type.CacheIdentity;
+import me.whereareiam.anvil.api.process.model.MinecraftProxy;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
+import me.whereareiam.anvil.api.workspace.model.AssetSource;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceAsset;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceCache;
+import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
+import me.whereareiam.anvil.api.workspace.type.AssetInstallMode;
+import me.whereareiam.anvil.api.workspace.type.CacheIdentity;
 import me.whereareiam.anvil.integration.junit.AnvilScenarioFactory;
 import me.whereareiam.anvil.integration.junit.ScenarioResources;
 import org.jetbrains.annotations.NotNull;

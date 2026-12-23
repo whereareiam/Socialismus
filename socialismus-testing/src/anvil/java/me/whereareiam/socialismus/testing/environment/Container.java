@@ -1,6 +1,6 @@
 package me.whereareiam.socialismus.testing.environment;
 
-import me.whereareiam.anvil.api.model.process.ContainerProcess;
+import me.whereareiam.anvil.api.process.model.ContainerProcess;
 import org.jetbrains.annotations.NotNull;
 
 /**

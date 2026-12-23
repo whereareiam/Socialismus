@@ -1,9 +1,9 @@
 package me.whereareiam.socialismus.testing.journey;
 
-import me.whereareiam.anvil.api.model.player.PlayerLogin;
-import me.whereareiam.anvil.api.model.player.PlayerOptions;
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
+import me.whereareiam.anvil.api.player.config.PlayerOptions;
+import me.whereareiam.anvil.api.player.model.PlayerLogin;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
 import me.whereareiam.anvil.api.process.ProcessConsole;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.capability.entities.Entities;
@@ -13,14 +13,14 @@ import me.whereareiam.anvil.capability.entities.model.SeenEntity;
 import me.whereareiam.anvil.capability.messages.MessageWatch;
 import me.whereareiam.anvil.capability.messages.Messages;
 import me.whereareiam.anvil.capability.messages.model.ChatLines;
-import me.whereareiam.anvil.capability.players.PlayerWatch;
-import me.whereareiam.anvil.capability.players.Players;
 import me.whereareiam.anvil.capability.overlays.ActionBarWatch;
 import me.whereareiam.anvil.capability.overlays.BossBarWatch;
 import me.whereareiam.anvil.capability.overlays.Overlays;
 import me.whereareiam.anvil.capability.overlays.TitleWatch;
 import me.whereareiam.anvil.capability.overlays.model.BossBar;
 import me.whereareiam.anvil.capability.overlays.model.Title;
+import me.whereareiam.anvil.capability.players.PlayerWatch;
+import me.whereareiam.anvil.capability.players.Players;
 import me.whereareiam.anvil.capability.session.Session;
 import me.whereareiam.anvil.capability.sounds.SoundWatch;
 import me.whereareiam.anvil.capability.sounds.Sounds;
@@ -32,7 +32,8 @@ import java.time.Duration;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Predicate;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.text.model.Text;
 
 /**
  * A player of a journey: joins the network, chats, runs commands and expects what reaches it. What it expects
@@ -261,7 +262,7 @@ public final class Player {
 	@NotNull
 	public HeardSound hears(@NotNull String key) {
 		try {
-			return sounds.heard(key, TIMEOUT);
+			return sounds.heard(Key.parse(key), TIMEOUT);
 		} catch (IllegalStateException failure) {
 			throw new AssertionError(name + " did not hear " + key + "; since its previous sound it heard "
 					+ sounds.unread(), failure);
@@ -369,7 +370,7 @@ public final class Player {
 		PlayerProfile profile = Objects.requireNonNull(other.player.grantedProfile(), other.name() + " is not online");
 		UUID uniqueId = profile.uniqueId();
 
-		return entities.present(EntityQuery.ofType("player").and(entity -> uniqueId.equals(entity.uniqueId())),
+		return entities.present(EntityQuery.ofType(Key.minecraft("player")).and(entity -> uniqueId.equals(entity.uniqueId())),
 				TIMEOUT);
 	}
 

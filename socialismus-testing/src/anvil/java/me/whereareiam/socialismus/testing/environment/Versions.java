@@ -2,7 +2,7 @@ package me.whereareiam.socialismus.testing.environment;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.api.model.process.Distribution;
+import me.whereareiam.anvil.api.process.model.Distribution;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
