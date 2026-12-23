@@ -6,7 +6,7 @@ buildconfig = "6.1.2"
 toolkit = "0.5.0-dev.31+9f9b1de"
 freefair = "9.8.3"
 # ModDevGradle, which builds the NeoForge jars; settings.gradle.kts applies its settings plugin at the same version
-moddev = "2.0.148"
+moddev = "2.0.151"
 
 # compile time processing
 lombok = "1.18.48"
@@ -18,14 +18,14 @@ attache = "2.0.1-dev.10+89d7997"
 chassis = "0.0.1-dev.37+c03ad26"
 conditia = "0.0.1-dev.22+e576253"
 jvmdowngrader = "2.0.1"
-asm = "9.8"
+asm = "9.11.1"
 configura = "3.0.0-dev.11+7f2f326"
 keystone = "2.0.0-dev.45+cc94acb"
 semantica = "0.0.1-dev.72+85e82b3"
 commandant = "2.0.0-dev.27+684427c"
 strata = "dev-aaaf103"
 dialectica = "5.0.0-dev.10+4862bdb"
-jdbi = "3.55.0"
+jdbi = "3.56.0"
 hikaricp = "7.1.0"
 postgresql = "42.7.15"
 mariadb = "4.0.0"
@@ -39,12 +39,12 @@ junit = "6.1.3"
 mockito = "5.25.0"
 
 # journey plugins, as Modrinth publishes them
-journey-packetevents = "2.14.0+spigot"
+journey-packetevents = "2.15.1+"
 journey-placeholderapi = "2.12.3"
 
 # resouces
 jedis = "8.1.0"
-packetevents = "2.14.0"
+packetevents = "2.15.1"
 
 # platform api versions
 velocity = "4.4.1"
