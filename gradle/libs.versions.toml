@@ -14,7 +14,7 @@ lombok = "1.18.48"
 # general
 guice = "7.0.0"
 annotations = "26.1.0"
-attache = "2.0.1-dev.1+9d4f367"
+attache = "2.0.1-dev.10+89d7997"
 chassis = "0.0.1-dev.37+c03ad26"
 conditia = "0.0.1-dev.22+e576253"
 jvmdowngrader = "2.0.1"
