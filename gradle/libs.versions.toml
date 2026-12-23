@@ -48,7 +48,7 @@ packetevents = "2.14.0"
 
 # platform api versions
 velocity = "4.4.1"
-spigot = "26.4-R0.1-SNAPSHOT"
+spigot = "26.4.1-R0.1-SNAPSHOT"
 paper = "26.3.build.+"
 
 # NeoForge, by the Minecraft version a jar is built for (socialismus-platform/type/platform-mod/neoforge/<version>):
