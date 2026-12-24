@@ -44,4 +44,6 @@ dependencies {
     attache(libs.keystone.integration.miniplaceholders)
     attache(libs.cloud.paper)
     attache(libs.cloud.minecraft.extras)
+
+    testImplementation(libs.bundles.paper)
 }

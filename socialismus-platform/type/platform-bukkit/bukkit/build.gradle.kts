@@ -36,6 +36,8 @@ dependencies {
     attache(libs.keystone.integration.placeholderapi)
     attache(libs.cloud.paper)
     attache(libs.cloud.minecraft.extras)
+
+    testImplementation(libs.bundles.bukkit)
 }
 
 // Relocated, so the Adventure the jar loads never meets the one some servers ship.
