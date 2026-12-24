@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.event.player.SocialismusPlayerServerChangedEvent;
 import me.whereareiam.socialismus.listener.DynamicListener;
+import me.whereareiam.socialismus.platform.velocity.mapper.CommandSourceMapper;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 
 import java.util.Objects;
@@ -18,6 +19,7 @@ import java.util.Objects;
 public class ServerChangeListener implements DynamicListener<ServerPostConnectEvent> {
 	private final PlayerRegistry playerRegistry;
 	private final EventManager eventManager;
+	private final CommandSourceMapper players;
 
 	public void onEvent(ServerPostConnectEvent event) {
 		String server = event.getPlayer().getCurrentServer()
@@ -25,6 +27,8 @@ public class ServerChangeListener implements DynamicListener<ServerPostConnectEv
 				.map(ServerInfo::getName)
 				.orElse(null);
 
+		// Registers a player as the first server takes them: the server's commands, which register them too, follow later.
+		players.map(event.getPlayer());
 		playerRegistry.getPlayerData(event.getPlayer().getUniqueId()).ifPresent(player -> {
 			String previous = player.getServer();
 			player.setServer(server);

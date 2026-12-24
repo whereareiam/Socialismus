@@ -30,4 +30,6 @@ dependencies {
     attache(libs.keystone.integration.papiproxybridge)
     attache(libs.keystone.integration.miniplaceholders)
     attache(libs.cloud.velocity)
+
+    testImplementation(libs.bundles.velocity)
 }
