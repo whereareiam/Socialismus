@@ -104,7 +104,9 @@ public enum Platform {
 				.setting("view-distance", "4")
 				.setting("simulation-distance", "4")
 				// Made at once: a server still busy making its world keeps players waiting while they log in.
-				.setting("level-type", "flat");
+				.setting("level-type", "flat")
+				// A flat world is full of slimes otherwise.
+				.setting("difficulty", "peaceful");
 
 		return this == NEOFORGE ? server.memoryMegabytes(1536) : server;
 	}
