@@ -164,6 +164,8 @@ anvil {
     artifact("plugin-journey-moderator", packagedJar(projects.fixturePluginModerator, "runtimeElements"))
     artifact("packetevents", thirdPartyPlugin(libs.journey.packetevents))
     artifact("placeholderapi", thirdPartyPlugin(libs.journey.placeholderapi))
+    // Lets the NeoForge backends of a network take players from Velocity.
+    artifact("proxy-compatible-forge", thirdPartyPlugin(libs.journey.proxy.compatible.forge))
 
     // Each suite runs the journeys of its tag in anvil<Suite>Test, such as anvilChatTest.
     suites {

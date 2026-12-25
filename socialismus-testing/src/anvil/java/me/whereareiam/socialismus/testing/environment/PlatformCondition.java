@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * Skips a journey that does not apply to the platform of this run: its {@link Platforms} leave the platform out, or
- * its {@link Network} has a proxy, whose backends run on Paper.
+ * its {@link Network} has a proxy that cannot have backends of it.
  */
 final class PlatformCondition implements ExecutionCondition {
 	@Override

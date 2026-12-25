@@ -72,6 +72,19 @@ public enum Platform {
 	}
 
 	/**
+	 * Returns whether a proxy can have servers of this platform as its backends, at the Minecraft version of this run.
+	 * NeoForge takes players from Velocity through Proxy Compatible Forge, which does not start on 26.3 yet; see
+	 * {@link SocialismusScenarios}.
+	 */
+	boolean behindProxies() {
+		return switch (this) {
+			case PAPER -> true;
+			case SPIGOT -> false;
+			case NEOFORGE -> !Versions.atLeast("26.3");
+		};
+	}
+
+	/**
 	 * Returns the folder a server loads plugins from, relative to its workspace.
 	 */
 	@NotNull

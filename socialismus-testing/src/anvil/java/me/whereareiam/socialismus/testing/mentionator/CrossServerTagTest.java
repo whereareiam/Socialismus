@@ -17,6 +17,7 @@ import java.util.function.Consumer;
  * notifies them.
  */
 @Tag("mentionator")
+@Tag("compatibility")
 class CrossServerTagTest {
 	@Test
 	@Socialismus(

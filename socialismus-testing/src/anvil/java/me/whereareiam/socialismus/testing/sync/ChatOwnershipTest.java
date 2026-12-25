@@ -31,6 +31,7 @@ class ChatOwnershipTest {
 	private static final Duration LEASE = Duration.ofSeconds(4);
 
 	@Test
+	@Tag("compatibility")
 	@Socialismus(
 			network = Network.PROXY_AND_BACKENDS,
 			containers = Container.REDIS,
