@@ -14,17 +14,17 @@ import java.util.Locale;
 /**
  * How the servers of a journey are connected and which of them run Socialismus: a server players join directly, a
  * proxy in front of a backend, or several processes of a network of a proxy and two backends. The server players join
- * directly is of the {@link Platform} of the run; the backends of a proxy are Paper servers. Every network runs the
- * versions of {@link Versions}.
+ * directly and the backends of a proxy are of the {@link Platform} of the run, except that Spigot runs no backends.
+ * Every network runs the versions of {@link Versions}.
  */
 public enum Network {
 	/** A server players join directly. */
 	STANDALONE(List.of(Network.SERVER)),
-	/** A Velocity proxy with the VELOCITY jar, in front of a Paper backend without Socialismus. */
+	/** A Velocity proxy with the VELOCITY jar, in front of a backend without Socialismus. */
 	VELOCITY(List.of(Network.PROXY)),
-	/** A Velocity proxy without Socialismus in front of two Paper backends, lobby and survival, that both run it. */
+	/** A Velocity proxy without Socialismus in front of two backends, lobby and survival, that both run it. */
 	BACKENDS(List.of(Network.LOBBY, Network.SURVIVAL)),
-	/** A Velocity proxy and its two Paper backends, lobby and survival, that all run Socialismus. */
+	/** A Velocity proxy and its two backends, lobby and survival, that all run Socialismus. */
 	PROXY_AND_BACKENDS(List.of(Network.PROXY, Network.LOBBY, Network.SURVIVAL)),
 	/** A Velocity proxy and its lobby backend run Socialismus; its survival backend runs none. */
 	PROXY_AND_LOBBY(List.of(Network.PROXY, Network.LOBBY));
@@ -76,12 +76,12 @@ public enum Network {
 	}
 
 	/**
-	 * Returns whether the network's servers can be of a platform.
+	 * Returns whether the network's servers can be of a platform, at the Minecraft version of this run.
 	 *
 	 * @param platform the platform
 	 */
 	boolean runsOn(@NotNull Platform platform) {
-		return !proxied() || platform == Platform.PAPER;
+		return !proxied() || platform.behindProxies();
 	}
 
 	/**

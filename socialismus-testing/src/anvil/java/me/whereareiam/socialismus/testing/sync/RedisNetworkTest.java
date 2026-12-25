@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 @Tag("sync")
 class RedisNetworkTest {
 	@Test
+	@Tag("compatibility")
 	@Socialismus(
 			network = Network.BACKENDS,
 			containers = Container.REDIS,

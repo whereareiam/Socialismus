@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.fail;
  * A proxy and its servers share chat over SocialismusLink, the proxy listening on a port of its own, without Redis.
  */
 @Tag("sync")
+@Tag("compatibility")
 class LinkNetworkTest {
 	private static final Duration CONNECTING = Duration.ofSeconds(30);
 

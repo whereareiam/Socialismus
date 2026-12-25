@@ -1,5 +1,6 @@
 package me.whereareiam.socialismus.testing.environment;
 
+import me.whereareiam.anvil.api.network.type.ForwardingMode;
 import me.whereareiam.anvil.api.process.model.MinecraftProxy;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
@@ -30,6 +31,16 @@ import java.util.stream.Stream;
  * Builds the network a {@link Socialismus} declaration describes.
  */
 public final class SocialismusScenarios implements AnvilScenarioFactory<Socialismus> {
+	/**
+	 * The settings of Proxy Compatible Forge, with the secret Anvil makes for each run.
+	 */
+	private static final String FORWARDING = """
+			[forwarding]
+			enabled = true
+			mode = "MODERN"
+			secret = "${anvil.forwarding.secret}"
+			""";
+
 	@Override
 	public @NotNull AnvilScenario create(@NotNull Socialismus socialismus, @NotNull ScenarioResources resources) {
 		return scenario(socialismus);
@@ -53,8 +64,10 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 
 		for (String backend : network.backends()) {
 			MinecraftServer.MinecraftServerBuilder server = network.server(backend);
-			if (network.socialismus().contains(backend)) server.workspace(workspace(network, backend, socialismus, files));
-			scenario.server(server.build());
+			WorkspacePlan.WorkspacePlanBuilder workspace = WorkspacePlan.builder();
+			if (network.proxied() && Platform.CURRENT == Platform.NEOFORGE) forward(network, backend, server, workspace);
+			if (network.socialismus().contains(backend)) install(workspace, network, backend, socialismus, files);
+			scenario.server(server.workspace(workspace.build()).build());
 		}
 		if (!network.proxied()) return scenario.entrypoint(network.entryServer()).build();
 
@@ -67,16 +80,49 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 				instantiate(change).accept(proxyFiles);
 			for (Class<? extends Consumer<ServerFiles>> change : socialismus.proxyConfigure())
 				instantiate(change).accept(proxyFiles);
-			proxy.workspace(workspace(network, Network.PROXY, socialismus, proxyFiles));
+			WorkspacePlan.WorkspacePlanBuilder workspace = WorkspacePlan.builder();
+			install(workspace, network, Network.PROXY, socialismus, proxyFiles);
+			proxy.workspace(workspace.build());
 		}
 
 		return scenario.entrypoint(Network.PROXY).proxy(proxy.build()).build();
 	}
 
-	private static WorkspacePlan workspace(Network network, String process, Socialismus socialismus, ServerFiles files) {
-		String data = network.data(process);
-		WorkspacePlan.WorkspacePlanBuilder workspace = WorkspacePlan.builder()
+	/**
+	 * Lets a NeoForge backend take players from Velocity: NeoForge has no forwarding of its own, so the server runs
+	 * Proxy Compatible Forge, as an admin's would.
+	 */
+	private static void forward(
+			Network network,
+			String backend,
+			MinecraftServer.MinecraftServerBuilder server,
+			WorkspacePlan.WorkspacePlanBuilder workspace
+	) {
+		server.forwarding(ForwardingMode.MODERN);
+		workspace.asset(WorkspaceAsset.builder()
+						.group("forwarding")
+						.source(AssetSource.artifact("proxy-compatible-forge"))
+						.target(Path.of(network.plugins(backend), "proxy-compatible-forge.jar"))
+						.build())
 				.asset(WorkspaceAsset.builder()
+						.group("forwarding")
+						.source(AssetSource.text(FORWARDING))
+						.target(Path.of("config", "proxy-compatible-forge.toml"))
+						.build());
+	}
+
+	/**
+	 * Installs Socialismus with its modules, plugins and files in a process's workspace.
+	 */
+	private static void install(
+			WorkspacePlan.WorkspacePlanBuilder workspace,
+			Network network,
+			String process,
+			Socialismus socialismus,
+			ServerFiles files
+	) {
+		String data = network.data(process);
+		workspace.asset(WorkspaceAsset.builder()
 						.group("socialismus")
 						.source(AssetSource.artifact(network.artifact(process, socialismus.bundle())))
 						.target(Path.of(network.plugins(process), "Socialismus.jar"))
@@ -89,7 +135,8 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 						.identity(CacheIdentity.PROCESS)
 						.build());
 
-		if (Platform.CURRENT == Platform.NEOFORGE)
+		// Attache's locator is a server's too; the proxy's jar loads its libraries by itself.
+		if (Platform.CURRENT == Platform.NEOFORGE && !process.equals(Network.PROXY))
 			workspace.asset(WorkspaceAsset.builder()
 							.group("socialismus")
 							.source(AssetSource.artifact("attache-neoforge"))
@@ -126,8 +173,6 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 				.source(AssetSource.text(content))
 				.target(Path.of(data, path))
 				.build()));
-
-		return workspace.build();
 	}
 
 	private static WorkspaceAsset moduleJar(String data, String artifact, String id) {

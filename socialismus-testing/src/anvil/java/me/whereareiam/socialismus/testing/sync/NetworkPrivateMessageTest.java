@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
  * Dialogue's private messages between players on different backends, through SocialismusNetwork.
  */
 @Tag("sync")
+@Tag("compatibility")
 class NetworkPrivateMessageTest {
 	@Test
 	@Socialismus(

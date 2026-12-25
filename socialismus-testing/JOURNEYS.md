@@ -10,7 +10,9 @@ journey off in the pull request that adds it, and add a line here when a feature
 - Each suite is a JUnit tag and an `anvil<Suite>Test` task, such as `anvilChatTest`; CI runs one job
   per suite, platform and version.
 - A journey is written once and runs on every platform. `@Platforms` limits the ones that cannot run
-  elsewhere, and a network with a proxy has Paper servers, so those journeys run on Paper alone.
+  elsewhere. A network with a proxy has Paper or NeoForge servers; NeoForge's take players from Velocity
+  through the mod Proxy Compatible Forge, which the network installs on them and which does not start on 26.3
+  yet, so those journeys run on NeoForge only at older versions, in the compatibility workflow.
 - A journey belongs to exactly one suite; a check fails when one is in none or in several.
 - A journey gets a fresh network of its own, declared on the test class, and names player-facing
   messages through Socialismus's message models instead of copying their text.
@@ -38,8 +40,8 @@ in a job of its own: it takes lists of suites, platforms and versions, or `all`.
 starts each server on the Java its version needs. The compatibility workflow runs the journeys
 tagged `compatibility`, whatever their suite, at the versions where the game or the platforms
 changed what Socialismus depends on. A journey carries that tag beside its suite when its outcome
-depends on the version: a jar starting, a module loading, a bubble entity. One whose outcome is the
-same everywhere, such as a chat rule, runs only at the newest versions:
+depends on the version: a jar starting, a module loading, a bubble entity, servers sharing chat as a
+network. One whose outcome is the same everywhere, such as a chat rule, runs only at the newest versions:
 
 | Minecraft | Java | Why |
 | --- | --- | --- |
@@ -145,13 +147,13 @@ One server unless stated otherwise.
 - [x] NeoForge knows every permission the files name when it starts: an operator holds them, another player does not
 - [x] The game's join message is hidden when `vanilla.joinMessage` is off
 - [x] The game's quit message is hidden when `vanilla.quitMessage` is off
-- [ ] NeoForge servers behind a Velocity proxy share chat
+- [x] NeoForge servers behind a Velocity proxy share chat, private messages and tags; the journeys of `sync` and `mentionator` run on them
 - [ ] The BUKKIT jar on Paper 1.21.10 or newer recommends the PAPER jar
 - [ ] The PAPER jar refuses to start on Paper below 1.21.10 with a reason
 
 ## network
 
-A Velocity proxy with Paper backends.
+A Velocity proxy with backends.
 
 - [ ] A proxy chat reaches the players on every backend
 - [ ] A `server` condition keeps a chat to the players of its servers
@@ -161,7 +163,7 @@ A Velocity proxy with Paper backends.
 
 ## sync
 
-Two Paper backends, lobby and survival, behind a Velocity proxy: `Network.BACKENDS` runs Socialismus on both
+Two backends, lobby and survival, behind a Velocity proxy: `Network.BACKENDS` runs Socialismus on both
 backends, `PROXY_AND_BACKENDS` on the proxy as well, and `PROXY_AND_LOBBY` on the proxy and the lobby. Redis runs
 as a container process of the network (`containers = Container.REDIS`), so those journeys need Docker.
 
