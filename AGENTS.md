@@ -135,7 +135,8 @@ socialismus-platform/
 - Entry workflows only select a trigger and call `reusable-verify.yml`, `reusable-journeys.yml` and `reusable-publish.yml`; shared steps come from `whereareiam/devops`, and the store publishing from `whereareiam/blockops`.
 - `compatibility.yml` runs the journeys tagged `compatibility` at the older versions of each platform, one job per platform and version, on pull requests that touch the platforms, the modules or the build, and on pushes of those to `dev`; it is not required by the `dev` ruleset.
 - The `Journeys` workflow, started by hand, runs any part of the journeys: the suites, platforms and versions given, each a list or `all`. Everything at once, before a release, is `all`, `all`, `all`: every suite at the newest version and the `compatibility` journeys at the older ones. `.github/scripts/journey-runs.sh` splits each selection into jobs.
-- The Gradle build cache is on. Pull requests only read caches, so `build-cache.yml` compiles on every push to `dev` and writes the Gradle cache; when the checks start running other tasks before their tests, add those tasks to its command.
+- The Gradle build cache is on. `build-cache.yml` compiles on every push to `dev` and writes the Gradle cache the checks start from; when the checks start running other tasks before their tests, add those tasks to its command.
+- The `prepare` job of `reusable-journeys.yml` downloads the libraries and builds the jars once and saves them in a Gradle cache of that run; the journey jobs only read it, so a raised library is not asked for by every job at once, which Maven Central refuses.
 
 ### Issues
 

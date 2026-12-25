@@ -16,6 +16,12 @@ permissions:
   contents: read
   checks: write
 
+# setup-gradle names its cache by these, so the journeys start from exactly what this run's prepare job saved. Without
+# them each job looks for a cache of its own.
+env:
+  GRADLE_BUILD_ACTION_CACHE_KEY_JOB: journeys
+  GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: run-${{ github.run_id }}
+
 jobs:
   plan:
     name: Plan
@@ -39,9 +45,31 @@ jobs:
           jq -r '.include[].name' <<< "$runs"
           echo "runs=$runs" >> "$GITHUB_OUTPUT"
 
+  # Downloads the libraries and builds the jars once for all journeys. When every job downloads a new library itself,
+  # Maven Central refuses some of them with "429 Too Many Requests".
+  prepare:
+    name: Prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: whereareiam/devops/primitive/setup/gradle@v3
+        with:
+          java-version: "25"
+          toolchain-versions: "21"
+          cache: read-write
+
+      # anvilTest needs all that the suites need and starts no server.
+      - name: Build what the journeys run
+        run: ./gradlew --no-daemon :socialismus-testing:anvilTest
+
   journeys:
     name: ${{ matrix.name }}
-    needs: plan
+    needs: [plan, prepare]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -57,6 +85,7 @@ jobs:
         with:
           java-version: "25"
           toolchain-versions: "21"
+          cache: read-only
 
       # The servers and prepared workspaces the build cache job on dev left, instead of downloading them again.
       - uses: whereareiam/anvil-actions/setup@v1
