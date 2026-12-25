@@ -7,10 +7,8 @@ on:
   pull_request:
     types: [opened, reopened, edited, synchronize, labeled, unlabeled]
 
-concurrency:
-  group: pull-request-metadata-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
+# No concurrency group: opening a pull request with a label starts two runs at once, and the older one can cancel the
+# newer, the only one GitHub counts, which blocks the merge. Each run reads the current title and labels.
 permissions:
   pull-requests: read
 
