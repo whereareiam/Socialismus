@@ -15,9 +15,9 @@ permissions:
   contents: read
 
 jobs:
-  # Pull requests read the caches of dev but never write them, so the checks would compile everything and download
-  # Anvil's servers again. A job restores the latest Gradle entry of a job with its own id first, which makes the
-  # journey jobs, the longest of the checks, pick this one.
+  # A pull request reads the caches of dev and the ones of its own runs, so without this one its first checks would
+  # compile everything and download Anvil's servers again. This job has the id reusable-journeys.yml names its Gradle
+  # cache by, which makes the prepare job there start from this one.
   journeys:
     name: Prepare for the checks
     runs-on: ubuntu-latest
