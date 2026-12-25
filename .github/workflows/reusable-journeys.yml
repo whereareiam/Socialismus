@@ -74,7 +74,8 @@ jobs:
           "-Psocialismus.journeys.minecraft=${MINECRAFT}"
           "-Psocialismus.journeys.velocity=${VELOCITY}"
 
-      # A failed journey keeps its network, whose logs tell what the servers did.
+      # A failed journey keeps its network, whose logs tell what the servers did. Anvil's console log of a server that
+      # hangs also holds its threads.
       - uses: whereareiam/devops/primitive/report/junit/publish@v3
         if: always()
         with:
@@ -83,3 +84,4 @@ jobs:
           reports: |
             **/build/reports/tests/**
             socialismus-testing/build/anvil/**/logs/latest.log
+            socialismus-testing/build/anvil/**/anvil-console.log
