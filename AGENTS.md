@@ -23,7 +23,7 @@
 - drive players with `Player.joins(anvil, "Alice")`, `switchesTo(Network.SURVIVAL)`, `chat`, `command`, `sees` and `neverSees`, the console with `Console.of(anvil)` or `Console.of(anvil, Network.LOBBY)`, and any process, a container included, with `anvil.processes().freeze("redis")`, `thaw`, `kill` and `restart`; `sees` only looks at what arrived since the player's previous step
 - the journeys' classpath leaves out Adventure, which Anvil's player workers only take from their protocol library, so files are written with plain Configura
 - the development scenarios in `development/` are networks to join with your own client, declared with `@Socialismus` like a journey: `./gradlew :socialismus-testing:anvilRun --scenario=paper` (also `proxy`, `bundle` and `sync`) starts one in the foreground and prints the address to join; `anvilScenarios` lists them
-- a failed journey keeps its network under `socialismus-testing/build/anvil/`; read the servers' `logs/latest.log` there
+- a failed journey keeps its network under `socialismus-testing/build/anvil/`; read the servers' `logs/latest.log` there; one that did not start or stop in time left the stacks of its threads at the end of its `anvil-console.log`
 - journeys run on the newest versions; `-Psocialismus.journeys.minecraft=1.16.5` and `-Psocialismus.journeys.velocity=4.0.0` run them at another version that `servers.json` pins, on the Java Anvil picks for it, and `@MinecraftVersions(since = ..., before = ...)` skips a journey where it does not apply; `JOURNEYS.md` lists the versions of the compatibility matrix and why each; a journey whose outcome depends on the version also carries `@Tag("compatibility")`, beside its suite, and `anvilCompatibilityTest` runs those
 
 ### Convention Plugins
