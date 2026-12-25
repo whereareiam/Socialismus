@@ -75,6 +75,31 @@ class NetworkChatOwnershipTest {
 		assertTrue(proxy.handles(bob));
 	}
 
+	/**
+	 * Before Minecraft 1.20.2 a player who switches servers joins the new one before they leave the old one, so the new
+	 * one cannot claim them yet and nobody holds them once the old one gives them up.
+	 */
+	@Test
+	void onlyTheNewServerHandlesAPlayerWhoJoinsItBeforeLeavingTheOldOne() {
+		DefaultNetworkService proxyService = network.node("proxy", NodeRole.PROXY, null).service();
+		DefaultNetworkService lobbyService = network.node("lobby").service();
+		DefaultNetworkService survivalService = network.node("survival").service();
+		lobbyService.directory().update(lobbyService.self().toBuilder().server("lobby").build());
+		survivalService.directory().update(survivalService.self().toBuilder().server("survival").build());
+		NetworkChatOwnership proxy = ownership(proxyService);
+		NetworkChatOwnership lobby = ownership(lobbyService);
+		NetworkChatOwnership survival = ownership(survivalService);
+		SocialismusPlayer bob = player("Bob", "survival");
+		lobby.review(bob);
+
+		survival.review(bob);
+		proxy.review(bob);
+		lobby.release(bob);
+
+		assertTrue(survival.handles(bob));
+		assertFalse(proxy.handles(bob));
+	}
+
 	@Test
 	void theProxyTakesOverThePlayersOfAServerThatCrashed() {
 		TestNetwork.Node proxyNode = network.node("proxy", NodeRole.PROXY, null);

@@ -47,8 +47,9 @@ public final class NetworkChatOwnership implements ChatOwnership {
 	public boolean handles(@NotNull SocialismusPlayer player) {
 		Optional<Lease> holder = leases.holder(player.getUniqueId().toString());
 
-		// Nobody claimed the player yet, such as right after they joined; handling them beats dropping their chat.
-		return holder.map(lease -> lease.getHolder().equals(self.get().getId())).orElse(true);
+		// Nobody claims the player for a moment, such as right after they joined or switched servers. Handling them beats
+		// dropping their chat, except on a proxy whose server handles them.
+		return holder.map(lease -> lease.getHolder().equals(self.get().getId())).orElseGet(() -> !leavesToServer(player));
 	}
 
 	/**
@@ -65,7 +66,7 @@ public final class NetworkChatOwnership implements ChatOwnership {
 	public void review(@NotNull SocialismusPlayer player) {
 		String key = player.getUniqueId().toString();
 		NetworkNode node = self.get();
-		if (!node.isHandlesChat() || node.getRole() == NodeRole.PROXY && serverHandlesChat(player.getServer())) {
+		if (!node.isHandlesChat() || leavesToServer(player)) {
 			leases.release(key);
 			return;
 		}
@@ -78,6 +79,13 @@ public final class NetworkChatOwnership implements ChatOwnership {
 	 */
 	public void release(@NotNull SocialismusPlayer player) {
 		leases.release(player.getUniqueId().toString());
+	}
+
+	/**
+	 * Returns whether this node is a proxy and the player's server handles chat itself.
+	 */
+	private boolean leavesToServer(SocialismusPlayer player) {
+		return self.get().getRole() == NodeRole.PROXY && serverHandlesChat(player.getServer());
 	}
 
 	private boolean serverHandlesChat(String server) {
