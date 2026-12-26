@@ -25,7 +25,7 @@ public class FormattedChatMessageProcessor implements WorkerProcessor<FormattedC
 		FormattedChatMessage formattedChatMessage = FormattedChatMessage.from(
 				chatMessage,
 				null,
-				settings.get().getVanilla().isSending()
+				chatMessage.isVanillaSending() && settings.get().getVanilla().isSending()
 		);
 
 		for (Worker<FormattedChatMessage> worker : workers) {

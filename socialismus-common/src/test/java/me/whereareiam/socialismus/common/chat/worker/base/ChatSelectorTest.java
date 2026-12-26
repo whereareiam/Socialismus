@@ -187,6 +187,30 @@ class ChatSelectorTest {
 		assertEquals(List.of("Wait for fallback."), audience.shown());
 	}
 
+	@Test
+	void selectChatRefusesTheSenderOfAMessageThatNamesItsChat() {
+		when(sender.isHostedHere()).thenReturn(true);
+		verdicts.put("staff", failedBy("staff"));
+		ChatMessage message = createTriggeredMessage("hello");
+		message.setChat(symbolChat("staff", "#"));
+
+		ChatMessage result = createSelector(symbolChat("staff", "#"), true).selectChat(message);
+
+		assertTrue(result.isCancelled());
+		assertEquals(List.of("Only staff write in staff chat."), audience.shown());
+	}
+
+	@Test
+	void selectChatLeavesWhatAnotherServerSentAlone() {
+		when(sender.isHostedHere()).thenReturn(false);
+		verdicts.put("staff", failedBy("staff"));
+		ChatMessage message = createTriggeredMessage("hello");
+		message.setChat(symbolChat("staff", "#"));
+
+		assertFalse(createSelector(symbolChat("staff", "#"), true).selectChat(message).isCancelled());
+		assertEquals(List.of(), audience.shown());
+	}
+
 	private ChatSelector createSelector(InternalChat chat, boolean fallbackEnabled) {
 		String symbol = ((SymbolChatTrigger) chat.getTriggers().getFirst()).getSymbol();
 		when(containerService.hasChatBySymbol(symbol)).thenReturn(true);

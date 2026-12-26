@@ -8,12 +8,10 @@ import me.whereareiam.socialismus.model.chat.message.FormattedChatMessage;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class ChatBroadcastPolicy {
-
+	/**
+	 * Whether Socialismus sends the message itself, because no chat event of this server carries it.
+	 */
 	public boolean allows(FormattedChatMessage msg) {
-		// A message of a player this server does not host has no vanilla message here to fall back on, so Socialismus
-		// always sends it.
-		if (!msg.getSender().isHostedHere()) return true;
-
 		return !msg.isVanillaSending();
 	}
 }

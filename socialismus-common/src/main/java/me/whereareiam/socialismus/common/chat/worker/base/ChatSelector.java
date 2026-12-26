@@ -10,6 +10,7 @@ import me.whereareiam.socialismus.common.text.ChatMessages;
 import me.whereareiam.socialismus.event.chat.ChatResolvedEvent;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.model.Worker;
+import me.whereareiam.socialismus.model.chat.Chat;
 import me.whereareiam.socialismus.model.chat.ChatSettings;
 import me.whereareiam.socialismus.model.chat.ChatTrigger;
 import me.whereareiam.socialismus.model.chat.InternalChat;
@@ -65,7 +66,7 @@ public class ChatSelector {
 	public ChatMessage selectChat(ChatMessage message) {
 		if (message.getChat() != null) {
 			Logger.debug("Chat already selected for user " + message.getSender().getUsername());
-			return message;
+			return admit(message);
 		}
 
 		final ChatSettings settings = chatSettingsProvider.get();
@@ -146,10 +147,26 @@ public class ChatSelector {
 	}
 
 	/**
+	 * Checks a message that names its chat, such as one a module's command writes. What another server sent was
+	 * checked there.
+	 */
+	private ChatMessage admit(ChatMessage message) {
+		if (!message.getSender().isHostedHere()) return message;
+
+		Optional<Verdict> verdict = writes(message.getChat(), message);
+		if (passed(verdict)) {
+			Recordings.of(message).add(verdict.get());
+			return message;
+		}
+
+		return refuse(message, chatSettingsProvider.get(), message.getChat(), verdict);
+	}
+
+	/**
 	 * Checks whether the sender of a message may write in a chat; empty when the chat has no places, which nobody
 	 * writes in.
 	 */
-	private Optional<Verdict> writes(InternalChat chat, ChatMessage message) {
+	private Optional<Verdict> writes(Chat chat, ChatMessage message) {
 		return chatConditions.of(chat).map(places -> places.writes(message));
 	}
 
@@ -168,7 +185,7 @@ public class ChatSelector {
 				.isPresent();
 	}
 
-	private ChatMessage refuse(ChatMessage message, ChatSettings settings, InternalChat chat, Optional<Verdict> refusal) {
+	private ChatMessage refuse(ChatMessage message, ChatSettings settings, Chat chat, Optional<Verdict> refusal) {
 		notifyRefusal(message, settings, chat, refusal, false);
 		message.setCancelled(true);
 
@@ -302,7 +319,7 @@ public class ChatSelector {
 	private void notifyRefusal(
 			ChatMessage message,
 			ChatSettings settings,
-			InternalChat chat,
+			Chat chat,
 			Optional<Verdict> refusal,
 			boolean fallbackMissing
 	) {
