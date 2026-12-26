@@ -4,6 +4,7 @@ import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.socialismus.testing.environment.Container;
 import me.whereareiam.socialismus.testing.environment.Module;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
+import me.whereareiam.socialismus.testing.environment.ThroughRedis;
 import me.whereareiam.socialismus.testing.journey.Console;
 import me.whereareiam.socialismus.testing.journey.Player;
 import org.junit.jupiter.api.Tag;
