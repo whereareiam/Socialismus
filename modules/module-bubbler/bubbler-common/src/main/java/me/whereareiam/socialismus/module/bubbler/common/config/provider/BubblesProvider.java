@@ -50,7 +50,7 @@ public class BubblesProvider extends ConfigProvider<List<Bubble>> {
 						bubbles.addAll(addBubblesFromConfig(path.getParent().resolve(baseName)));
 					});
 		} catch (IOException e) {
-			Logger.severe("Failed to load bubble configurations", e);
+			Logger.severe(e, "Failed to load bubble configurations");
 			return Collections.emptyList();
 		}
 

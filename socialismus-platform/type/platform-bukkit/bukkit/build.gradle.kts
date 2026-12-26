@@ -21,6 +21,8 @@ dependencies {
 
     implementation(projects.platformBukkitCommon)
     implementation(projects.integrationPlaceholderapi)
+    // FastStats needs a newer Gson than the servers up to Minecraft 1.19 provide, and sends no error report without it.
+    implementation(libs.gson)
 
     compileOnly(libs.bundles.bukkit)
     compileOnly(libs.cloud.paper)
@@ -77,5 +79,6 @@ attache {
 }
 
 tasks.withType<ShadowJar>().configureEach {
+    relocate("com.google.gson", "me.whereareiam.socialismus.library.gson")
     adventureRelocations.forEach { (pattern, relocatedPattern) -> relocate(pattern, relocatedPattern) }
 }

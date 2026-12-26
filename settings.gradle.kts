@@ -36,6 +36,10 @@ dependencyResolutionManagement {
                 includeVersionByRegex("net\\.kyori", "adventure-platform-.*", "\\d+(\\.\\d+){3}")
             }
         }
+        exclusiveContent {
+            forRepository { maven("https://repo.faststats.dev/releases") }
+            filter { includeGroup("dev.faststats.metrics") }
+        }
         mavenCentral()
 
         maven("https://s01.oss.sonatype.org/content/repositories/snapshots/")
@@ -64,6 +68,8 @@ include(":fixture-module-library")
 project(":fixture-module-library").projectDir = file("socialismus-testing/fixture/module-library")
 include(":fixture-module-consumer")
 project(":fixture-module-consumer").projectDir = file("socialismus-testing/fixture/module-consumer")
+include(":fixture-module-faulty")
+project(":fixture-module-faulty").projectDir = file("socialismus-testing/fixture/module-faulty")
 include(":fixture-plugin-moderator")
 project(":fixture-plugin-moderator").projectDir = file("socialismus-testing/fixture/plugin-moderator")
 
@@ -223,9 +229,6 @@ project(":module-channelizer-platform-bukkit").projectDir = file("modules/module
 include(":module-channelizer")
 project(":module-channelizer").projectDir = file("modules/module-channelizer/channelizer")
 
-include(":integration-bstats")
-project(":integration-bstats").projectDir = file("socialismus-integration/integration-bstats")
-
 include(":integration-packetevents")
 project(":integration-packetevents").projectDir = file("socialismus-integration/integration-packetevents")
 
@@ -234,6 +237,9 @@ project(":integration-papiproxybridge").projectDir = file("socialismus-integrati
 
 include(":integration-placeholderapi")
 project(":integration-placeholderapi").projectDir = file("socialismus-integration/integration-placeholderapi")
+
+include(":integration-statistics")
+project(":integration-statistics").projectDir = file("socialismus-integration/integration-statistics")
 
 include(":platform-proxy-velocity")
 project(":platform-proxy-velocity").projectDir = file("socialismus-platform/type/platform-proxy/velocity")

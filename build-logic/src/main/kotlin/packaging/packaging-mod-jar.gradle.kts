@@ -9,8 +9,9 @@ import org.gradle.jvm.tasks.Jar
 //
 // NeoForge's mods share one copy of each library, so the jar holds Socialismus's own classes and no library: every
 // project declares those it uses to Attache, under their own names, and Attache's locator, which the server installs as
-// a mod (attache-neoforge), hands them to NeoForge. Only Attache itself, which loads the modules' libraries, comes in
-// the jar and is relocated as on every platform, because the locator holds a copy under Attache's own name.
+// a mod (attache-neoforge), hands them to NeoForge. Two come in the jar and are relocated as on every platform: Attache
+// itself, which loads the modules' libraries, because the locator holds a copy under Attache's own name; and Statistica
+// with FastStats, which other mods bring under its own name inside their jars.
 plugins {
     id("module-java")
     id("com.gradleup.shadow")
@@ -32,9 +33,11 @@ dependencies {
     add("implementation", project(":socialismus-platform:common"))
     add("implementation", project(":socialismus-module:module"))
     add("implementation", project(":socialismus-adapter-command"))
-    add("implementation", project(":integration-bstats"))
     add("implementation", project(":integration-packetevents"))
+    add("implementation", project(":integration-statistics"))
     add("implementation", libs.findLibrary("attache-standalone").get())
+    (add("implementation", libs.findLibrary("statistica-platform-neoforge").get().get()) as ExternalModuleDependency)
+        .capabilities { requireCapability("me.whereareiam:statistica-platform-neoforge-faststats") }
     add("compileOnly", libs.findBundle("cloud").get())
 
     add("attache", libs.findLibrary("guice").get())
@@ -61,10 +64,13 @@ tasks.named<ShadowJar>("shadowJar") {
     archiveClassifier.set("NEOFORGE-$minecraft")
     destinationDirectory.set(rootProject.layout.buildDirectory.dir("libs"))
 
-    // Socialismus's own projects carry its version; of the libraries only Attache's are shipped.
+    // Socialismus's own projects carry its version; of the libraries only Attache's and those of the statistics are shipped.
     val version = project.version.toString()
     dependencies {
-        include { it.moduleVersion == version || it.moduleName in shippedLibraries }
+        include {
+            it.moduleVersion == version || it.moduleName in shippedLibraries || it.moduleName.startsWith("statistica-")
+                    || it.moduleGroup == "dev.faststats.metrics"
+        }
     }
     mergeServiceFiles()
     Relocations.entries.forEach { relocate(it.pattern, it.relocatedPattern) }

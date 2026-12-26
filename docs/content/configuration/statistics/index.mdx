@@ -1,0 +1,57 @@
+---
+title: Statistics
+description: What Socialismus sends to bStats and FastStats, what it never sends, and how to turn it off.
+---
+
+Socialismus sends anonymous usage statistics to bStats ([servers](https://bstats.org/plugin/bukkit/Socialismus/19855), [proxies](https://bstats.org/plugin/velocity/Socialismus/22720)) and [FastStats](https://faststats.dev), and reports its own errors to FastStats.
+They show which setups are in use and which errors happen, so bugs can be fixed without anyone sending logs.
+
+Both services are configured outside Socialismus, in files they share with every other plugin that uses them.
+FastStats sends nothing on a server's first start; it only creates its file then.
+
+## Turn statistics off
+
+| Service | Server | File | Setting |
+|---------|--------|------|---------|
+| bStats | Paper, Spigot | `plugins/bStats/config.yml` | `enabled: false` |
+| bStats | Velocity | `plugins/bStats/config.txt` | `enabled=false` |
+| FastStats | Paper, Spigot, Velocity | `plugins/faststats/config.properties` | `enabled=false` turns off everything, `submitErrors=false` only error reports |
+| FastStats | NeoForge | `config/faststats/config.properties` | the same |
+
+Restart the server after changing a file.
+Socialismus works the same with statistics off. bStats does not support NeoForge.
+
+## What is sent
+
+Every 30 minutes, each service receives:
+
+| Statistic | On bStats | Values |
+|-----------|-----------|--------|
+| `plugin_type` | `pluginType` | the jar in use, such as `PAPER` |
+| `detailed_plugin_version` | `detailedPluginVersion` | the version of Socialismus |
+| `config_type` | `configType` | `YAML` or `JSON` |
+| `chat_count` | `chatCount` | how many chats are loaded |
+| `modules` | `modules` | the names of Socialismus's own modules that run, and `custom` for any other |
+| `integrations` | `integrations` | the names of Socialismus's own integrations that are active, and `custom` for any other |
+| `messages_sent` | `messages_sent` | how many chat messages players of this server sent since the last submission |
+| `platform_type`, `server_version` | `platformType`, `serverVersion` | the server software and the Minecraft version; not from a proxy |
+
+The services add what they collect from every plugin, such as the player count, the Java version and the operating system.
+
+## What is never sent
+
+- what players write, in chat or in private messages
+- player names, unique ids and IP addresses
+- the ids and texts of your chats, or any other value of your files
+- the names of third-party modules and integrations, as a statistic
+
+## Error reports
+
+When Socialismus logs an error of its own code or of one of its own modules, FastStats receives the error's type, its stack trace and the wording of the log message, without the values in it.
+The error's own message is replaced with `[message hidden]`, because it may quote what a player wrote, unless Java itself wrote it about the code, such as that a value was `null`.
+
+A stack trace names the classes that called each other, which can include classes of other plugins and modules.
+Errors that started in a third-party module are left out, except what its Bukkit event handlers and tasks throw on Paper: FastStats collects those itself, with their messages hidden in the same way.
+A database or network that cannot be reached is left out too, because that is a setup problem.
+
+At most 100 errors are reported per 30 minutes.

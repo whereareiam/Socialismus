@@ -51,7 +51,7 @@ public class AnnouncersProvider extends ConfigProvider<List<Announcer>> {
 						announcers.addAll(addAnnouncersFromConfig(path.getParent().resolve(baseName)));
 					});
 		} catch (IOException e) {
-			Logger.severe("Failed to load announcers configurations", e);
+			Logger.severe(e, "Failed to load announcers configurations");
 			return Collections.emptyList();
 		}
 

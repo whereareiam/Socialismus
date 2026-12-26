@@ -30,7 +30,7 @@ final class ModuleLogger implements System.Logger {
 	@Override
 	public void log(Level level, @Nullable ResourceBundle bundle, String message, @Nullable Throwable thrown) {
 		if (thrown != null && level.getSeverity() >= Level.ERROR.getSeverity()) {
-			Logger.severe(message, thrown);
+			Logger.severe(thrown, "%s", message);
 			return;
 		}
 

@@ -11,7 +11,7 @@ import me.whereareiam.chassis.platform.Platform;
 import me.whereareiam.chassis.platform.velocity.VelocityPlatform;
 import me.whereareiam.socialismus.common.text.MessengerFactory;
 import me.whereareiam.socialismus.integration.Integration;
-import me.whereareiam.socialismus.integration.bstats.Metrics;
+import me.whereareiam.socialismus.integration.statistics.StatisticsPlatform;
 import me.whereareiam.socialismus.integration.papiproxybridge.PAPIProxyBridgeIntegration;
 import me.whereareiam.socialismus.listener.ListenerRegistrar;
 import me.whereareiam.socialismus.logging.LoggingHelper;
@@ -49,7 +49,7 @@ public class VelocityInjectorConfiguration extends AbstractModule {
 		bind(Platform.class).toInstance(new VelocityPlatform(proxyServer));
 		bind(new TypeLiteral<CommandManager<SocialismusSender>>() {}).toProvider(VelocityCommandManagerProvider.class);
 
-		bind(Metrics.class).to(VelocityMetrics.class);
+		bind(StatisticsPlatform.class).to(VelocityStatisticsPlatform.class);
 
 		Multibinder<Integration> integrations = Multibinder.newSetBinder(binder(), Integration.class, Names.named("integrationCandidates"));
 		integrations.addBinding().to(PAPIProxyBridgeIntegration.class);
