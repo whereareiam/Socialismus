@@ -1,3 +1,4 @@
+import me.whereareiam.socialismus.buildlogic.config.CheckConditionsLast
 import me.whereareiam.socialismus.buildlogic.module.CatalogVersionRule
 
 plugins {
@@ -117,6 +118,11 @@ val integrationTest = tasks.register<Test>("integrationTest") {
     shouldRunAfter(tasks.named("test"))
 }
 
+val checkConditionsLast = tasks.register<CheckConditionsLast>("checkConditionsLast") {
+    classes.from(sourceSets["main"].output.classesDirs)
+    report.set(layout.buildDirectory.file("reports/conditions-last.txt"))
+}
+
 tasks.named("check") {
-    dependsOn(integrationTest)
+    dependsOn(integrationTest, checkConditionsLast)
 }
