@@ -1,9 +1,10 @@
-package me.whereareiam.socialismus.module.mentionator.common.config.provider;
+package me.whereareiam.socialismus.config;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.socialismus.logging.Logger;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -19,9 +20,9 @@ import java.util.stream.Stream;
  * empty folder first gets the default files.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-final class ConfigFolder {
+public final class ConfigFolder {
 	/**
-	 * Reads every file of a folder.
+	 * Reads every file of a folder; one that cannot be read is logged and left out.
 	 *
 	 * @param configura reads and writes the files
 	 * @param folder    the folder
@@ -30,7 +31,12 @@ final class ConfigFolder {
 	 * @param <C>       the model of a file
 	 * @return the files, in the order of their names
 	 */
-	static <C> List<C> read(Configura configura, Path folder, Class<C> type, Supplier<Map<String, C>> defaults) {
+	public static <C> @NotNull List<C> read(
+			@NotNull Configura configura,
+			@NotNull Path folder,
+			@NotNull Class<C> type,
+			@NotNull Supplier<Map<String, C>> defaults
+	) {
 		try {
 			Files.createDirectories(folder);
 			if (names(folder).isEmpty()) defaults.get().forEach((name, file) -> configura.write(folder.resolve(name), file));
@@ -40,13 +46,13 @@ final class ConfigFolder {
 				try {
 					files.add(configura.read(folder.resolve(name), type));
 				} catch (RuntimeException failure) {
-					Logger.severe("Mentionator cannot read %s/%s: %s", folder.getFileName(), name, failure.getMessage());
+					Logger.severe(failure, "Could not read %s/%s", folder, name);
 				}
 			}
 
 			return files;
 		} catch (IOException failure) {
-			Logger.severe("Mentionator cannot read the folder %s: %s", folder, failure.getMessage());
+			Logger.severe(failure, "Could not read the folder %s", folder);
 			return List.of();
 		}
 	}
