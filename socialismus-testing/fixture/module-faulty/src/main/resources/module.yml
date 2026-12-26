@@ -1,0 +1,12 @@
+id: journey-faulty
+name: "@projectName@"
+version: "@projectVersion@"
+authors:
+  - whereareiam
+main: me.whereareiam.socialismus.testing.fixture.faulty.JourneyFaulty
+host: "@host@"
+platforms:
+  - name: paper
+  - name: spigot
+  - name: velocity
+  - name: neoforge
