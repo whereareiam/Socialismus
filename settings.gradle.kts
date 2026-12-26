@@ -186,6 +186,21 @@ project(":module-mentionator-network").projectDir = file("modules/module-mention
 include(":module-mentionator")
 project(":module-mentionator").projectDir = file("modules/module-mentionator/mentionator")
 
+include(":module-chatter-api")
+project(":module-chatter-api").projectDir = file("modules/module-chatter/chatter-api")
+
+include(":module-chatter-common")
+project(":module-chatter-common").projectDir = file("modules/module-chatter/chatter-common")
+
+include(":module-chatter-command")
+project(":module-chatter-command").projectDir = file("modules/module-chatter/chatter-command")
+
+include(":module-chatter-network")
+project(":module-chatter-network").projectDir = file("modules/module-chatter/chatter-network")
+
+include(":module-chatter")
+project(":module-chatter").projectDir = file("modules/module-chatter/chatter")
+
 include(":module-database-api")
 project(":module-database-api").projectDir = file("modules/module-database/database-api")
 

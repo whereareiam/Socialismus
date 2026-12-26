@@ -39,7 +39,7 @@
   and message palette. Ideal for adding a touch of personalization to your chat.
 - Warden *[WIP]* - The chat cop! Keep your server safe and friendly with
   automatic moderation. Ideal for filtering out bad language, spam, or anything else you don’t want to see.
-- Chatter *[WIP]* - Conditional chat helper! Your personal chat assistant
+- [Chatter](./modules/module-chatter) - Conditional chat helper! Your personal chat assistant
   that can help you with your chat needs. Great for adding a touch of automation to your server.
 - Statistics *[WIP]* - The data analyst! Keep track of your server’s
   activity with detailed statistics. Ideal for monitoring chat trends, player activity, and more.

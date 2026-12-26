@@ -9,6 +9,7 @@ public enum Module {
 	CHIRPER("chirper", "chirper"),
 	DIALOGUE("dialogue", "dialogue"),
 	MENTIONATOR("mentionator", "mentionator"),
+	CHATTER("chatter", "chatter"),
 	ESSENTIALS("essentials", "essentials"),
 	BUBBLER("bubbler", "bubbler"),
 	REDIS("redis", "socialismus-redis"),

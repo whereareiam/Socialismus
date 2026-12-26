@@ -44,6 +44,7 @@ body:
         - Bubbler
         - Dialogue
         - Mentionator
+        - Chatter
         - SocialismusRedis
         - SocialismusChannelizer
         - A new module
