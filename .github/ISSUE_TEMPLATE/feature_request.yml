@@ -45,6 +45,7 @@ body:
         - Dialogue
         - Mentionator
         - Chatter
+        - Swapper
         - SocialismusRedis
         - SocialismusChannelizer
         - A new module

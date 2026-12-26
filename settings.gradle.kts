@@ -203,6 +203,18 @@ project(":module-chatter-network").projectDir = file("modules/module-chatter/cha
 include(":module-chatter")
 project(":module-chatter").projectDir = file("modules/module-chatter/chatter")
 
+include(":module-swapper-api")
+project(":module-swapper-api").projectDir = file("modules/module-swapper/swapper-api")
+
+include(":module-swapper-common")
+project(":module-swapper-common").projectDir = file("modules/module-swapper/swapper-common")
+
+include(":module-swapper-command")
+project(":module-swapper-command").projectDir = file("modules/module-swapper/swapper-command")
+
+include(":module-swapper")
+project(":module-swapper").projectDir = file("modules/module-swapper/swapper")
+
 include(":module-database-api")
 project(":module-database-api").projectDir = file("modules/module-database/database-api")
 

@@ -29,7 +29,7 @@
   `/msg` and answer with `/reply`, on one server or across the network. Great for the words not meant for everyone.
 - [Mentionator](./modules/module-mentionator) - The @mention maestro! Summon anyone and everyone with ease. Great for
   announcements, jokes, or just making sure you’re heard.
-- Swapper *[WIP]* - The message magician! Transform words into emojis, phrases, or anything you fancy. Perfect for
+- [Swapper](./modules/module-swapper) - The message magician! Transform words into emojis, phrases, or anything you fancy. Perfect for
   adding a touch of surprise to your chat.
 - Roomster *[WIP]* - The group-chat guru! Create dedicated chat rooms, manage invites, and give your community a space
   for focused discussion.

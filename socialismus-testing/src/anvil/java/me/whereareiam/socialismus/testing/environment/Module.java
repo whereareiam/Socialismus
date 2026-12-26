@@ -10,6 +10,7 @@ public enum Module {
 	DIALOGUE("dialogue", "dialogue"),
 	MENTIONATOR("mentionator", "mentionator"),
 	CHATTER("chatter", "chatter"),
+	SWAPPER("swapper", "swapper"),
 	ESSENTIALS("essentials", "essentials"),
 	BUBBLER("bubbler", "bubbler"),
 	REDIS("redis", "socialismus-redis"),

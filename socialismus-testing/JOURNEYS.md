@@ -275,6 +275,21 @@ Chatter's answers to the questions of players, with its default answers unless a
 - [x] A proxy that owns chat answers, hides a question and runs `/ask`
 - [x] On Bukkit's platforms a question raises a bubble, and none with `question: HIDE`
 
+## swapper
+
+Swapper's swaps and catalogs, with its default files unless a journey writes its own.
+
+- [x] The default emojis, phrases and links are swapped for every recipient, and the writer hears the sound
+- [x] A swapper its `requires` refuses leaves the text as typed and tells the writer why
+- [x] A pattern of an own file swaps what it matches, and a word is swapped only as a word of its own
+- [x] With Dialogue, private messages are swapped
+- [x] A Velocity proxy swaps chat and opens the catalogs
+- [x] `/emojis` lists the default emojis in rows, without those the player may not use
+- [x] A catalog with `locked` marks what the player may not use, and a long one has pages
+- [x] Each catalog of a file has a command of its own, and one with nothing for the player says so
+- [ ] Clicking an entry of a catalog puts it into the chat box **needs Anvil**: players see messages as plain text, without their click events
+- [ ] Paper offers the written forms a player may use as chat completions
+
 ## database
 
 SocialismusDatabase on one server; its tests against PostgreSQL and MariaDB run in containers in

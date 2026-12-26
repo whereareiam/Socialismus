@@ -1,0 +1,172 @@
+---
+title: Swapper
+description: Swap what players write for emojis, phrases or clickable links, and let them look through what they can write.
+---
+
+Swapper replaces words and patterns in what players write with text or symbols of your choice: `:smile:` becomes ☺, `omw` becomes `on my way`, and a link becomes clickable. It works everywhere players write: in chat, in Dialogue's private messages and in Bubbler's bubbles.
+
+Install the Swapper jar in `plugins/Socialismus/modules/` (`plugins/socialismus/modules/` on Velocity) next to Socialismus. Its files are in `modules/swapper/`:
+
+```text
+modules/swapper/
+  languages/
+    en.yml              the texts you change, such as what a refused player is told
+  swappers/
+    emojis.yml          emojis, seasonal (needs a permission)
+    phrases.yml         phrases
+    links.yml           links
+  catalogs/
+    emojis.yml          /emojis
+```
+
+Swapper writes the files of `swappers/` and `catalogs/` only while the folder is empty. Add your own files next to them; every file of each folder is read, in the order of their names.
+
+## Swappers
+
+A swapper is a group of swaps that look, sound and are allowed alike:
+
+```yaml
+# swappers/emojis.yml
+swappers:
+  - id: "emojis"
+    hover: "<gray>{matched}"
+    sound: { sound: "minecraft:entity.experience_orb.pickup", volume: 0.5, pitch: 1.0 }
+    requires:
+      - permission: "socialismus.swapper.emojis"
+    swaps:
+      - { written: [":smile:", ":)"], content: "☺" }
+      - { written: [":dice:"], content: ["⚀", "⚁", "⚂"] }   # one of them at random
+```
+
+| Field | What it does |
+|-------|--------------|
+| `id` | the swapper's name, by which a catalog shows it |
+| `enabled` | what a disabled swapper swaps stays as typed |
+| `hover` | what readers see when they point at swapped text; none when absent |
+| `sound` | what the writer hears once their text was sent; none when absent. On a proxy no sound is played |
+| `requires` | the [conditions](../../../configuration/conditions/index.mdx) the writer must meet; otherwise the text stays as typed and the writer is told why |
+| `suggest` | `false` keeps the written forms out of the suggestions while typing |
+| `swaps` | what is swapped for what |
+
+Each swap has a `content` and says what it replaces with `written`, `pattern` or both:
+
+| Field | What it does |
+|-------|--------------|
+| `written` | the texts to swap, exactly as written, with their upper and lower case |
+| `pattern` | a regular expression whose matches are swapped; start it with `(?i)` to ignore case |
+| `content` | what takes the place, in MiniMessage; of several, one is picked at random |
+| `example` | how a catalog shows a swap that has only a `pattern`; without it, the catalog leaves the swap out |
+
+`{matched}` in `content` and `hover` is what the player typed.
+
+- A written text that starts or ends with a letter or digit is swapped only as a word of its own: `an` is not swapped in `banana`. `:smile:` is swapped anywhere, also in `hi:smile:`.
+- Where several swaps fit, the longest wins; among equally long ones, the first one the writer may use.
+- Swapped text is not swapped again.
+- Text whose content has colours of its own keeps them; plain content takes the colours around it.
+
+Write patterns in single quotes, so YAML leaves their backslashes alone. Inside a tag, put `{matched}` in double quotes, since `'{` starts text that is shown as it is:
+
+```yaml
+# swappers/links.yml
+swappers:
+  - id: "links"
+    swaps:
+      - pattern: 'https?://\S+'
+        example: "https://example.com"
+        content: '<aqua><click:open_url:"{matched}">{matched}</click></aqua>'
+```
+
+Warden and other moderation of Socialismus check a text before it is swapped, so they judge what the player typed.
+
+## Catalogs
+
+A catalog is a list players open with a command of its own to see what they can write. Catalogs are optional: a swapper no catalog shows is never listed, and with an empty list, `catalogs: []`, there is no command.
+
+```yaml
+# catalogs/emojis.yml
+catalogs:
+  - id: "emojis"
+    command: { aliases: ["emojis", "emoji"], permission: "", description: "See the emojis you can write." }
+    shows: ["emojis", "seasonal"]
+    message:
+      format:
+        - " "
+        - " <gold><bold>Emojis</bold>"
+        - " "
+        - "  <white>Click an emoji to put it in your chat.</white>"
+        - " "
+        - "  {entries}"
+        - " {pages}"
+        - " "
+      entry: "{content} <gray>{written}"
+      separator: "   "
+      perRow: 5
+      perPage: 50
+```
+
+| Field | What it does |
+|-------|--------------|
+| `command` | the command's `aliases`, the `permission` it needs, everyone when empty, and its `description` in the help |
+| `shows` | the swappers to list, by their `id`; the console warns of one that does not exist |
+| `message` | how the list looks in the chat |
+
+The `message` has these settings; each one left out keeps its default:
+
+| Field | What it does |
+|-------|--------------|
+| `format` | the message, line by line |
+| `entry` | a swap the player may use; clicking it puts it into their chat box |
+| `locked` | a swap the player may not use; without it, such swaps are hidden |
+| `separator` | what stands between two swaps of a row |
+| `perRow` | how many swaps stand in a row; `1` gives each a line of its own |
+| `perPage` | how many swaps a page holds, over all its rows; `/emojis 2` opens the second |
+
+The lines of `format` are yours to add, remove and reorder. Two of them are filled in:
+
+- `{entries}` is the list. Its line is repeated for every row, with whatever stands beside it, such as the two spaces above. Without this line the catalog lists nothing, and the console warns of it.
+- `{pages}` turns the pages. Its line is left out when there is only one.
+
+In `entry` and `locked`, `{written}` is the first way to write a swap and `{content}` the first of its contents. `{forms}` and `{contents}` are all of them, such as `:smile: :)` and `⚀ ⚁ ⚂`.
+
+Longer entries, such as phrases, read better on a line each, and `locked` shows players what a rank would give them:
+
+```yaml
+# catalogs/phrases.yml
+catalogs:
+  - id: "phrases"
+    command: { aliases: ["phrases"], description: "See the phrases you can write." }
+    shows: ["phrases"]
+    message:
+      format:
+        - "<gold>Phrases"
+        - "{entries}"
+        - "{pages}"
+      entry: "<gray>{forms} <dark_gray>- <white>{content}"
+      locked: "<dark_gray>{forms} (VIP)"
+      perRow: 1
+      perPage: 10
+```
+
+A row wider than a player's chat wraps between two entries, never inside one.
+
+`/socialismus reload` applies every change except a new or changed `command`, which needs a restart.
+
+## Suggestions
+
+On Paper, the chat offers the written forms a player may use while they type. Set `suggest: false` on swappers whose words nobody needs to look up, such as `phrases`.
+
+## Texts
+
+What a refused player is told is the [text](../../../configuration/texts/index.mdx) of the reason under `swapper.denied`, such as `swapper.denied.permission.missing`, or the `denied` text of the line in `requires`. `{written}` is what they typed.
+
+## Permissions
+
+| Permission | For |
+|------------|-----|
+| `socialismus.swapper.seasonal` | the default `seasonal` emojis |
+
+Other swappers and catalogs ship open to everyone; name any permission you like in their files.
+
+## For developers
+
+`me.whereareiam.socialismus.module:Swapper` holds the models of swappers and catalogs, `SwapperService` for the swappers a player may use, and `CatalogService` to show a catalog.

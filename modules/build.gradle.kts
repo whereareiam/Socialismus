@@ -12,6 +12,7 @@ tasks.register("moduleArtifacts") {
         ":module-dialogue:build",
         ":module-mentionator:build",
         ":module-chatter:build",
+        ":module-swapper:build",
         ":module-essentials:build",
         ":module-redis:build",
         ":module-channelizer:build"

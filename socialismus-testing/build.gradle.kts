@@ -151,6 +151,7 @@ anvil {
     artifact("dialogue", shadedJar(projects.moduleDialogue))
     artifact("mentionator", shadedJar(projects.moduleMentionator))
     artifact("chatter", shadedJar(projects.moduleChatter))
+    artifact("swapper", shadedJar(projects.moduleSwapper))
     artifact("essentials", shadedJar(projects.moduleEssentials))
     artifact("bubbler", shadedJar(projects.moduleBubbler))
     artifact("redis", shadedJar(projects.moduleRedis))

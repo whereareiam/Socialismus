@@ -44,6 +44,7 @@ How far a chat or a bubble reaches is a condition of its `reaches` like any othe
 | `modules/mentionator/tags/*.yml` | a tag's `targets` | each player the tag may tag, as `target`; `sender:` asks about the sender |
 | `modules/mentionator/tags/*.yml` | a format's `requires` and `reaches` | the sender, and each player who sees the tag |
 | `modules/mentionator/notifications/*.yml` | a content's `requires` | the tagged player, as `target` |
+| `modules/swapper/swappers/*.yml` | a swapper's `requires` | the player who writes, or who looks at a catalog |
 | any display, such as an announcement's `display` | the `requires` of a part: `chat`, `actionbar`, `title`, `bossbar` or `sound` | each player who reads it; the part is left out for the others |
 | `modules/mentionator/settings.yml` | `limits.perMessage` and `limits.received.bypass` | the sender |
 
