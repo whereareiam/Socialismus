@@ -3,6 +3,7 @@ package me.whereareiam.socialismus.service;
 import me.whereareiam.socialismus.type.BroadcastTarget;
 import me.whereareiam.socialismus.type.Version;
 import net.kyori.adventure.text.Component;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -30,6 +31,15 @@ public interface PlatformInteractor {
 	default void broadcast(Component component) {
 		broadcast(component, BroadcastTarget.ALL);
 	}
+
+	/**
+	 * Runs a command as the console, on the thread the platform runs commands on; it returns before the command ran.
+	 * On a proxy, the proxy's own console runs it, which does not know the commands of the servers behind it. The
+	 * console may do anything, so never put a text a player wrote into the command.
+	 *
+	 * @param command the command without its leading slash, such as {@code kit starter Steve}
+	 */
+	void runAsConsole(@NotNull String command);
 
 	/**
 	 * Checks if a player has a specific permission.

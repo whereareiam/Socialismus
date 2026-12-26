@@ -14,6 +14,7 @@ import net.kyori.adventure.text.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,6 +27,12 @@ public class NeoForgePlatformInteractor implements PlatformInteractor {
 	@Override
 	public void broadcast(Component component, BroadcastTarget target) {
 		server().map(MinecraftServerAudiences::of).ifPresent(audiences -> audience(audiences, target).sendMessage(component));
+	}
+
+	@Override
+	public void runAsConsole(@NotNull String command) {
+		server().ifPresent(server -> server.execute(() ->
+				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command)));
 	}
 
 	@Override
