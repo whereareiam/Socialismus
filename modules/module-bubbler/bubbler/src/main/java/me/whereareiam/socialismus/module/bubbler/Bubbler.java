@@ -10,6 +10,7 @@ import me.whereareiam.socialismus.Reloadable;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.module.ModuleContext;
 import me.whereareiam.socialismus.module.SocialisticModule;
+import me.whereareiam.socialismus.module.bubbler.api.model.bubble.BubbleMessage;
 import me.whereareiam.socialismus.module.bubbler.command.CommandRegistrar;
 import me.whereareiam.socialismus.module.bubbler.common.CommonConfiguration;
 import me.whereareiam.socialismus.module.bubbler.common.condition.ActivatorCondition;
@@ -25,6 +26,7 @@ import me.whereareiam.socialismus.service.PlatformInteractor;
 import me.whereareiam.socialismus.service.Scheduler;
 import me.whereareiam.socialismus.service.style.Styles;
 import me.whereareiam.socialismus.service.text.TextService;
+import me.whereareiam.socialismus.writing.Writings;
 import me.whereareiam.strata.Strata;
 import org.jetbrains.annotations.NotNull;
 
@@ -61,7 +63,8 @@ public class Bubbler implements SocialisticModule {
 								parentInjector.getInstance(PlayerRegistry.class),
 								eventManager,
 								parentInjector.getInstance(Styles.class),
-								texts
+								texts,
+								writings()
 						),
 						new CommonConfiguration(dataFolder));
 
@@ -75,6 +78,7 @@ public class Bubbler implements SocialisticModule {
 				injector.getInstance(BubbleTransitionListener.class)
 		).forEach(eventManager::register);
 
+		writings().addPlace(BubbleMessage.PLACE);
 		injector.getInstance(CommandRegistrar.class).registerCommands();
 	}
 
@@ -82,5 +86,10 @@ public class Bubbler implements SocialisticModule {
 	public void disable() {
 		injector.getInstance(Scheduler.class).cancelByModule("bubbler");
 		injector.getInstance(BubbleConditions.class).close();
+		writings().removePlace(BubbleMessage.PLACE);
+	}
+
+	private Writings writings() {
+		return parentInjector.getInstance(Writings.class);
 	}
 }

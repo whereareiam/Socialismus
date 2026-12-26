@@ -13,6 +13,7 @@ import me.whereareiam.socialismus.service.PlatformInteractor;
 import me.whereareiam.socialismus.service.Scheduler;
 import me.whereareiam.socialismus.service.style.Styles;
 import me.whereareiam.socialismus.service.text.TextService;
+import me.whereareiam.socialismus.writing.Writings;
 
 @RequiredArgsConstructor
 public class BubblerInjectorConfiguration extends AbstractModule {
@@ -27,6 +28,7 @@ public class BubblerInjectorConfiguration extends AbstractModule {
 	private final EventManager eventManager;
 	private final Styles styles;
 	private final TextService textService;
+	private final Writings writings;
 
 	@Override
 	protected void configure() {
@@ -41,5 +43,6 @@ public class BubblerInjectorConfiguration extends AbstractModule {
 		bind(EventManager.class).toInstance(eventManager);
 		bind(Styles.class).toInstance(styles);
 		bind(TextService.class).toInstance(textService);
+		bind(Writings.class).toInstance(writings);
 	}
 }

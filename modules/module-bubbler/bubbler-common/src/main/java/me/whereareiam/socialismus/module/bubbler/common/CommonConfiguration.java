@@ -19,6 +19,7 @@ import me.whereareiam.socialismus.module.bubbler.common.config.provider.BubblerS
 import me.whereareiam.socialismus.module.bubbler.common.config.provider.BubblesProvider;
 import me.whereareiam.socialismus.module.bubbler.common.processor.BubbleMessageProcessor;
 import me.whereareiam.socialismus.module.bubbler.common.worker.BubbleSelector;
+import me.whereareiam.socialismus.module.bubbler.common.worker.container.BubbleWriting;
 import me.whereareiam.socialismus.module.bubbler.common.worker.container.ContentArranger;
 import me.whereareiam.socialismus.module.bubbler.common.worker.container.ContentTimeEvaluator;
 import me.whereareiam.socialismus.module.bubbler.common.worker.container.StyleReader;
@@ -59,6 +60,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(RecipientSelector.class).asEagerSingleton();
 		bind(BubbleSelector.class).asEagerSingleton();
 		bind(StyleReader.class).asEagerSingleton();
+		bind(BubbleWriting.class).asEagerSingleton();
 		bind(ContentArranger.class).asEagerSingleton();
 		bind(ContentTimeEvaluator.class).asEagerSingleton();
 
