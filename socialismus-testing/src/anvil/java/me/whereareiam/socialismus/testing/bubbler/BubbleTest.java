@@ -55,9 +55,9 @@ class BubbleTest {
 		Player alice = Player.joins(anvil, "Alice").op();
 		Player bob = Player.joins(anvil, "Bob");
 
-		alice.command("socialismus bubble hello");
+		alice.command("socialismus bubble hello there");
 
-		SeenEntity bubble = bob.seesAbove(alice, "hello");
+		SeenEntity bubble = bob.seesAbove(alice, "hello there");
 		assertEquals(TEXT_DISPLAY, bubble.type());
 		bob.seesVanish(bubble);
 	}
@@ -83,9 +83,9 @@ class BubbleTest {
 		Player alice = Player.joins(anvil, "Alice").op();
 		Player bob = Player.joins(anvil, "Bob");
 
-		alice.command("socialismus bubble hello");
+		alice.command("socialismus bubble hello there");
 
-		SeenEntity bubble = bob.seesAbove(alice, "hello");
+		SeenEntity bubble = bob.seesAbove(alice, "hello there");
 		assertEquals(ARMOR_STAND, bubble.type());
 		bob.seesVanish(bubble);
 	}
