@@ -5,7 +5,7 @@ import me.whereareiam.semantica.declaration.Default;
 import me.whereareiam.semantica.declaration.Messages;
 
 /**
- * What Chatter tells players, in {@code modules/chatter/languages/<language>/chatter.yml}. The rules in
+ * What Chatter tells players, in {@code modules/chatter/languages/<language>.yml}. The rules in
  * {@code answers/} pull these texts in, such as {@code {@chatter.name}}, and any others admins add to the file.
  */
 @Messages("chatter")
