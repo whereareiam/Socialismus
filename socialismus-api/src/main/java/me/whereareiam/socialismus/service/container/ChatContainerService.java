@@ -20,11 +20,20 @@ public interface ChatContainerService {
 	void addChat(InternalChat chat);
 
 	/**
-	 * Adds a regular chat to the container.
+	 * Adds a chat to those of the chat files. It stays across reloads until it is {@linkplain #removeChat removed},
+	 * except while a chat of the files has the same id, which comes first.
 	 *
 	 * @param chat the chat to add
 	 */
 	void addChat(Chat chat);
+
+	/**
+	 * Removes a chat, so a module that added one takes it away when it stops. A chat of the chat files is back after
+	 * the next reload.
+	 *
+	 * @param id the ID of the chat to remove
+	 */
+	void removeChat(String id);
 
 	/**
 	 * Updates an existing chat identified by its ID.
