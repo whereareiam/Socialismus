@@ -7,7 +7,6 @@ import me.whereareiam.socialismus.module.chatter.api.model.AnswerRule;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -39,16 +38,5 @@ public final class Answer {
 		Display display = rule.getDisplay().with("player", asker);
 
 		return Optional.of(text == null ? display : display.with("answer", text));
-	}
-
-	/**
-	 * Returns the rule's commands with the asker's name in them.
-	 *
-	 * @return the commands
-	 */
-	public @NotNull List<String> commands() {
-		if (rule.getCommands() == null) return List.of();
-
-		return rule.getCommands().stream().map(command -> command.replace("{player}", asker)).toList();
 	}
 }

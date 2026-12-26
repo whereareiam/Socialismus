@@ -3,16 +3,15 @@ package me.whereareiam.socialismus.module.chatter.common.answer;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
-import me.whereareiam.socialismus.service.PlatformInteractor;
+import me.whereareiam.socialismus.service.PlayerCommands;
 import me.whereareiam.socialismus.service.text.TextService;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.regex.Pattern;
+import java.util.Map;
 
 /**
  * Gives answers: shows them to their readers, each in their own language, and runs their commands.
@@ -20,15 +19,9 @@ import java.util.regex.Pattern;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class AnswerDelivery {
-	/**
-	 * The names commands are run for. Without an account check a player picks their name, and one such as {@code @a}
-	 * would be a selector in a command.
-	 */
-	private static final Pattern SAFE_NAME = Pattern.compile("[\\w.*+-]+");
-
 	private final TextService texts;
 	private final PlayerRegistry players;
-	private final PlatformInteractor platform;
+	private final PlayerCommands commands;
 
 	/**
 	 * Shows an answer.
@@ -50,14 +43,7 @@ public class AnswerDelivery {
 	 * @param answer the answer
 	 */
 	public void runCommands(@NotNull Answer answer) {
-		List<String> commands = answer.commands();
-		if (commands.isEmpty()) return;
-
-		if (!SAFE_NAME.matcher(answer.getAsker()).matches()) {
-			Logger.warn("Not running the commands of the answer %s for %s, whose name could change them", answer.getRule().getId(), answer.getAsker());
-			return;
-		}
-
-		commands.forEach(platform::runAsConsole);
+		List<String> written = answer.getRule().getCommands();
+		if (written != null) commands.run("answers." + answer.getRule().getId(), written, answer.getAsker(), Map.of());
 	}
 }

@@ -179,6 +179,8 @@ show(note);
 note.recordings().record();
 ```
 
+A place whose text only its writer and its readers may see, such as a private message, is `WritingPlace.of(...).confidential()`: whoever reports on it, such as Warden to the staff, leaves the text out.
+
 ## Texts
 
 A module declares what it tells players as a Semantica `@Messages` interface, keyed under its id: each method is a text with its English default, its parameters the text's arguments. Semantica's processor checks every default when the module compiles and writes the implementation, `GeneratedGreeterMessages`, and the defaults into the jar:

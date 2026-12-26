@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
  * id, the way it names its conditions, and holds it where the text is:
  *
  * <pre>{@code
- * public static final WritingPlace<Message> PLACE = WritingPlace.of("dialogue:private", Message.class);
+ * public static final WritingPlace<Message> PLACE = WritingPlace.of("dialogue:private", Message.class).confidential();
  * }</pre>
  *
  * @param <T> what holds the text there
@@ -37,6 +37,12 @@ public final class WritingPlace<T extends Written> {
 	private final @NotNull Class<T> type;
 
 	/**
+	 * Whether what is written there is meant only for those it is sent to, such as a private message, so nobody else
+	 * is shown it, the staff included.
+	 */
+	private final boolean confidential;
+
+	/**
 	 * Names a place.
 	 *
 	 * @param name the module's id and the place, such as {@code dialogue:private}
@@ -49,6 +55,15 @@ public final class WritingPlace<T extends Written> {
 		if (!NAME.matcher(name).matches())
 			throw new IllegalArgumentException("A place's name is its module and the place in lower case, such as dialogue:private, not " + name);
 
-		return new WritingPlace<>(name, type);
+		return new WritingPlace<>(name, type, false);
+	}
+
+	/**
+	 * Returns the place as a {@linkplain #isConfidential() confidential} one.
+	 *
+	 * @return the place
+	 */
+	public @NotNull WritingPlace<T> confidential() {
+		return new WritingPlace<>(name, type, true);
 	}
 }
