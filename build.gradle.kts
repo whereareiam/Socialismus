@@ -57,6 +57,7 @@ toolkitDistribution {
     file("Mentionator", ":module-mentionator", "shadowJar")
     file("Chatter", ":module-chatter", "shadowJar")
     file("Swapper", ":module-swapper", "shadowJar")
+    file("Colorizer", ":module-colorizer", "shadowJar")
     file("Redis", ":module-redis", "shadowJar")
     file("Channelizer", ":module-channelizer", "shadowJar")
     file("Database", ":module-database", "shadowJar")

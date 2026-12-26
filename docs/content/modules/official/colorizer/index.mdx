@@ -1,0 +1,99 @@
+---
+title: Colorizer
+description: Players choose the color or gradient their messages are written in, from the palettes you define.
+---
+
+Colorizer lets players choose a color or a gradient for what they write. The palettes are yours: you name them, give them their colors and say who may use them.
+
+Install the Colorizer jar in `plugins/Socialismus/modules/` (`plugins/socialismus/modules/` on Velocity) next to Socialismus. Its files are in `modules/colorizer/`:
+
+```text
+modules/colorizer/
+  settings.yml          where messages are colored
+  commands.yml          /color
+  languages/
+    en.yml              the texts you change: the list of colors, and what a player is told
+  palettes/
+    colors.yml          red, coral, gold, lemon, lime, mint, teal, aqua, sky, blue, violet, pink
+    gradients.yml       sunset, ocean, candy, ember, forest, rainbow
+```
+
+Colorizer writes the files of `palettes/` only while the folder is empty. Add your own files next to them; every file of the folder is read.
+
+## Palettes
+
+```yaml
+# palettes/gradients.yml
+palettes:
+  - id: "sunset"
+    enabled: true
+    colors:
+      - "#ff5f6d"
+      - "#ffc371"
+    requires:
+      - permission: "socialismus.colorizer.palette.sunset"
+        denied: "<white>Only VIPs can use this color.</white>"
+```
+
+| Field | What it does |
+|-------|--------------|
+| `id` | the palette's name, one word, which players see and type |
+| `enabled` | a disabled palette is not offered, and colors no message |
+| `colors` | codes such as `"#ff5f6d"`, or names such as `gold`; one colors the whole message, several run through it as a gradient |
+| `requires` | who may use the palette, as a list of [conditions](../../../configuration/conditions/index.mdx) about the `sender`; everyone when left out |
+
+The default colors are open to everyone. The default gradients each need their permission, such as `socialismus.colorizer.palette.sunset`.
+
+A player who no longer meets what their palette requires writes without it, and has it back once they meet it again. A palette whose colors cannot be read is left out, and the console says which one.
+
+## What is colored
+
+Only the message has the color, never the player's name or the rest of the format:
+
+- A color the player types, where their [style](../../../configuration/styles/index.mdx) lets them, stays. The palette colors the rest of the message.
+- The palette wins over the color a format gives the message, such as `<white>{message}`.
+- Tags that another module puts into the message, such as Mentionator's, keep their own look.
+
+`settings.yml` says where:
+
+```yaml
+# settings.yml
+places: ["*"]
+excluded: ["chat/staff"]
+```
+
+| Place | What is written there |
+|-------|-----------------------|
+| `chat` | chat messages; `chat/<id>` is one chat, such as `chat/staff` |
+| `dialogue:private` | Dialogue's private messages |
+| `bubbler:bubble` | the text of `/socialismus bubble`; a bubble raised by a chat message looks as the message does |
+| `*` | every place |
+
+`excluded` is left out of `places`. A name no place has is reported in the console when the server starts.
+
+## Commands
+
+| Command | What it does | Permission |
+|---------|--------------|------------|
+| `/color` | shows the colors and gradients; a click on a name shows a message in it, and `[Equip]` chooses it | none |
+| `/color <palette>` | chooses a palette | none |
+| `/color off` | writes without a palette again | none |
+| `/color set <player> <palette>` | gives an online player a palette, whatever it requires, until they choose another; also from the console | `socialismus.admin` |
+
+Clicks in `/color` run `/color list <colors | gradients> [page]` and `/color preview <palette>`. Palettes a player may not use are listed too, with the reason in place of `[Equip]`: the line's `denied` text, or else the [text](../../../configuration/texts/index.mdx) of the reason under `colorizer.denied`, such as `colorizer.denied.permission.missing`.
+
+`commands.yml` holds the names and permissions of the commands, and how many palettes a page shows:
+
+```yaml
+# commands.yml
+behavior:
+  listPageSize: 20
+```
+
+## Across a network
+
+With SocialismusNetwork the choice holds on every server, and with SocialismusDatabase it outlives restarts. Install Colorizer, with the same palettes, wherever players write: on a proxy that owns chat, and on the servers that do.
+
+## For developers
+
+`me.whereareiam.socialismus.module:Colorizer` holds the `Palette` and `ColorizerService`, which lists the palettes, reads and changes what a player chose, and colors a component in a palette.

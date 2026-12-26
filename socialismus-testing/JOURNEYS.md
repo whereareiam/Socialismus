@@ -297,6 +297,17 @@ Swapper's swaps and catalogs, with its default files unless a journey writes its
 - [ ] Clicking an entry of a catalog puts it into the chat box **needs Anvil**: players see messages as plain text, without their click events
 - [ ] Paper offers the written forms a player may use as chat completions
 
+## colorizer
+
+Colorizer with its default palettes, and a global chat whose format has a colour of its own.
+
+- [x] `/color` shows the palettes and a preview; the chosen color is the one others see, and `/color off` takes it away
+- [x] A palette a player may not use says why; `/color set` from the console gives it to them, and its gradient runs through the message
+- [x] With a channel in `excluded`, chat stays as it is while private messages are colored
+- [x] With SocialismusNetwork, a player keeps their color on another backend
+- [x] On a proxy that owns chat, `/color` on the proxy colors what players write on its backends
+- [ ] A choice outlives a restart with SocialismusDatabase
+
 ## database
 
 SocialismusDatabase on one server; its tests against PostgreSQL and MariaDB run in containers in
