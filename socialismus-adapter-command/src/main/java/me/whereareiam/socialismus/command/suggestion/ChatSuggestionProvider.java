@@ -15,6 +15,17 @@ public final class ChatSuggestionProvider {
 	private final ChatContainerService chats;
 
 	/**
+	 * Suggests every chat, for commands about a chat, also those of modules.
+	 */
+	@Suggestions("chats")
+	public Collection<String> suggestChats() {
+		return chats.getChats().stream()
+				.map(Chat::getId)
+				.sorted()
+				.toList();
+	}
+
+	/**
 	 * Suggests the chats players may turn off.
 	 */
 	@Suggestions("toggleableChats")
