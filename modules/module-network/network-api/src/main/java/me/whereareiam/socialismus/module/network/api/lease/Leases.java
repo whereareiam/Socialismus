@@ -11,7 +11,8 @@ import java.util.Optional;
  * one lease lifetime and can be claimed by another.
  *
  * <p>A claim takes a key that nobody holds, that its holder lets expire, or that is held with a lower priority. Of
- * two claims at the same moment the higher priority wins; between equal ones, the newer.</p>
+ * two claims at the same moment the higher priority wins; between equal ones, the newer. {@link #takeOver} also takes
+ * a key from a holder of the same priority, when what the key stands for moved to this node.</p>
  *
  * <pre>{@code
  * Leases owners = network.leases("chat-owners");
@@ -29,6 +30,16 @@ public interface Leases {
 	 * @return whether this node holds the key after the claim, as far as it knows now
 	 */
 	boolean claim(@NotNull String key, int priority);
+
+	/**
+	 * Claims a key for this node like {@link #claim}, but also from a node that holds it with the same priority: what
+	 * the key stands for moved here, such as a player who joined this server and is only about to leave their old one.
+	 *
+	 * @param key      the key
+	 * @param priority the priority of the claim
+	 * @return whether this node holds the key after the claim, as far as it knows now
+	 */
+	boolean takeOver(@NotNull String key, int priority);
 
 	/**
 	 * Gives a key up, so another node can claim it right away.

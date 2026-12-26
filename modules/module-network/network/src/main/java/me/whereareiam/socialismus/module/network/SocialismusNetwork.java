@@ -33,6 +33,7 @@ import me.whereareiam.socialismus.module.network.common.config.NetworkSettings;
 import me.whereareiam.socialismus.module.network.common.config.defaults.NetworkSettingsDefaults;
 import me.whereareiam.socialismus.module.network.common.config.migration.CoreSyncImport;
 import me.whereareiam.socialismus.module.network.common.config.migration.NetworkConfigMigrations;
+import me.whereareiam.socialismus.module.network.common.node.ServerName;
 import me.whereareiam.socialismus.module.network.common.ownership.NetworkChatOwnership;
 import me.whereareiam.socialismus.module.network.common.replication.DefaultReplicationSystem;
 import me.whereareiam.socialismus.module.network.common.store.NetworkStoreReplication;
@@ -54,8 +55,6 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -81,6 +80,7 @@ public class SocialismusNetwork implements SocialisticModule, ResourceProvider, 
 	private ScheduledExecutorService executor;
 	private DefaultNetworkService network;
 	private NetworkChatOwnership ownership;
+	private ServerName serverName;
 	private NetworkStoreReplication storeReplication;
 	private Duration lifetime;
 
@@ -119,7 +119,9 @@ public class SocialismusNetwork implements SocialisticModule, ResourceProvider, 
 				executor
 		);
 		network = new DefaultNetworkService(replication, node, lifetime);
-		ownership = new NetworkChatOwnership(network.leases(NetworkChatOwnership.LEASES), network::self, network::nodes);
+		ownership = new NetworkChatOwnership(network.leases(NetworkChatOwnership.LEASES), network::self, network::nodes,
+				playerRegistry::getPlayerData);
+		serverName = new ServerName(network.directory(), network.players(), playerRegistry::getPlayers);
 		eventManager.register(new ChatRelay(
 				replication,
 				() -> settings.get().getChat(),
@@ -134,7 +136,6 @@ public class SocialismusNetwork implements SocialisticModule, ResourceProvider, 
 
 		eventManager.register(this);
 		playerRegistry.addSource(network.players());
-		network.players().onServerByProxy((player, server) -> executor.execute(this::learnServerName));
 		chatOwnershipService.register(ownership);
 		storeReplication = new NetworkStoreReplication(replication);
 		stores.addReplication(storeReplication);
@@ -174,6 +175,7 @@ public class SocialismusNetwork implements SocialisticModule, ResourceProvider, 
 	public void onPlayerRemoved(SocialismusPlayerRemovedEvent event) {
 		network.players().unhost(event.getPlayer().getUniqueId());
 		ownership.release(event.getPlayer());
+		serverName.left(event.getPlayer().getUniqueId());
 	}
 
 	@SocialisticEvent
@@ -187,10 +189,10 @@ public class SocialismusNetwork implements SocialisticModule, ResourceProvider, 
 	}
 
 	private void host(SocialismusPlayer player) {
-		if (network.self().getRole() == NodeRole.SERVER) nameServerOf(player);
-
+		serverName.give(player);
 		network.players().host(player);
-		ownership.review(player);
+		ownership.join(player);
+		serverName.joined(player);
 	}
 
 	private void attach(ReplicationTransport transport) {
@@ -199,63 +201,12 @@ public class SocialismusNetwork implements SocialisticModule, ResourceProvider, 
 
 	private void maintain() {
 		try {
-			learnServerName();
+			serverName.review();
 			network.players().renew(playerRegistry.getPlayers());
 			ownership.review(playerRegistry.getPlayers());
 			network.maintain();
 		} catch (RuntimeException failure) {
 			Logger.warn("Could not renew this node on the network: %s", failure);
 		}
-	}
-
-	/**
-	 * Gives a player who joins this server its name before they are judged or announced: the name it learned, or else
-	 * the one the proxy announces for the player, which this server then learns.
-	 */
-	private void nameServerOf(SocialismusPlayer player) {
-		String server = network.self().getServer();
-		if (server == null) {
-			server = nameByProxy(player.getUniqueId()).orElse(null);
-			if (server != null) executor.execute(this::learnServerName);
-		}
-
-		if (server != null && !server.equals(player.getServer())) player.setServer(server);
-	}
-
-	/**
-	 * Lets a server learn its own name from the proxy in front of it, which announces the server of each player, and
-	 * gives it to the players it hosts, so a server condition judges them here too.
-	 */
-	private void learnServerName() {
-		NetworkNode self = network.self();
-		if (self.getRole() != NodeRole.SERVER) return;
-
-		Optional<String> learned = playerRegistry.getPlayers().stream()
-				.map(player -> nameByProxy(player.getUniqueId()))
-				.flatMap(Optional::stream)
-				.findFirst();
-		if (learned.isEmpty()) return;
-
-		String server = learned.get();
-		if (!server.equals(self.getServer())) {
-			network.directory().update(self.toBuilder().server(server).build());
-			Logger.info("This node is the server %s of its proxy", server);
-		}
-		playerRegistry.getPlayers().forEach(player -> {
-			if (!server.equals(player.getServer())) player.setServer(server);
-		});
-	}
-
-	/**
-	 * Returns the server the proxy announces for a player of this server. A player who just came from another server
-	 * may still be announced there for a moment; a name another server of the network already holds is that one's,
-	 * never this server's.
-	 */
-	private Optional<String> nameByProxy(UUID player) {
-		NodeId me = network.self().getId();
-		return network.players().serverByProxy(player)
-				.filter(server -> network.nodes().stream()
-						.noneMatch(node -> node.getRole() == NodeRole.SERVER && !node.getId().equals(me)
-								&& server.equals(node.getServer())));
 	}
 }

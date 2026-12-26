@@ -6,6 +6,8 @@ import me.whereareiam.socialismus.module.network.common.DefaultNetworkService;
 import me.whereareiam.socialismus.module.network.common.TestNetwork;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
+
 import static me.whereareiam.socialismus.module.network.common.TestPlayers.player;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -77,7 +79,7 @@ class NetworkChatOwnershipTest {
 
 	/**
 	 * Before Minecraft 1.20.2 a player who switches servers joins the new one before they leave the old one, so the new
-	 * one cannot claim them yet and nobody holds them once the old one gives them up.
+	 * one takes them over from the old one.
 	 */
 	@Test
 	void onlyTheNewServerHandlesAPlayerWhoJoinsItBeforeLeavingTheOldOne() {
@@ -90,14 +92,81 @@ class NetworkChatOwnershipTest {
 		NetworkChatOwnership lobby = ownership(lobbyService);
 		NetworkChatOwnership survival = ownership(survivalService);
 		SocialismusPlayer bob = player("Bob", "survival");
-		lobby.review(bob);
+		lobby.join(bob);
 
-		survival.review(bob);
-		proxy.review(bob);
+		survival.join(bob);
+		proxy.join(bob);
 		lobby.release(bob);
 
 		assertTrue(survival.handles(bob));
 		assertFalse(proxy.handles(bob));
+	}
+
+	/**
+	 * A server learns its name from the first player the proxy announces on it, so the proxy cannot tell by the name yet
+	 * that this server handles their chat.
+	 */
+	@Test
+	void onlyTheNewServerHandlesAPlayerWhoJoinsItBeforeItKnowsItsName() {
+		DefaultNetworkService proxyService = network.node("proxy", NodeRole.PROXY, null).service();
+		DefaultNetworkService lobbyService = network.node("lobby").service();
+		DefaultNetworkService survivalService = network.node("survival").service();
+		lobbyService.directory().update(lobbyService.self().toBuilder().server("lobby").build());
+		NetworkChatOwnership proxy = ownership(proxyService);
+		NetworkChatOwnership lobby = ownership(lobbyService);
+		NetworkChatOwnership survival = ownership(survivalService);
+		SocialismusPlayer atProxy = player("Bob", "survival");
+		SocialismusPlayer atSurvival = player("Bob", null);
+		lobby.join(player("Bob", "lobby"));
+
+		survival.join(atSurvival);
+		proxy.join(atProxy);
+		assertFalse(proxy.handles(atProxy));
+		lobby.release(atSurvival);
+
+		assertTrue(survival.handles(atSurvival));
+		assertFalse(proxy.handles(atProxy));
+	}
+
+	@Test
+	void anotherNodeClaimsAPlayerItHostsAsSoonAsTheirHolderGivesThemUp() {
+		SocialismusPlayer bob = player("Bob", "survival");
+		DefaultNetworkService lobbyService = network.node("lobby").service();
+		DefaultNetworkService survivalService = network.node("survival").service();
+		NetworkChatOwnership lobby = ownership(lobbyService);
+		ownership(survivalService, bob);
+		lobby.join(bob);
+
+		lobby.release(bob);
+
+		assertTrue(survivalService.leases(NetworkChatOwnership.LEASES).holds(bob.getUniqueId().toString()));
+	}
+
+	@Test
+	void aNodeThatStopsDoesNotClaimItsPlayersAgain() {
+		SocialismusPlayer bob = player("Bob", null);
+		DefaultNetworkService lobbyService = network.node("lobby").service();
+		ownership(lobbyService, bob).join(bob);
+
+		lobbyService.leave();
+
+		assertTrue(lobbyService.leases(NetworkChatOwnership.LEASES).holder(bob.getUniqueId().toString()).isEmpty());
+	}
+
+	@Test
+	void theProxyHandlesAPlayerWhoSwitchedToAServerWithoutSocialismus() {
+		SocialismusPlayer atProxy = player("Bob", "minigames");
+		SocialismusPlayer atLobby = player("Bob", "lobby");
+		DefaultNetworkService proxyService = network.node("proxy", NodeRole.PROXY, null).service();
+		NetworkChatOwnership proxy = ownership(proxyService, atProxy);
+		NetworkChatOwnership lobby = ownership(network.node("lobby").service());
+		lobby.join(atLobby);
+
+		proxy.join(atProxy);
+		lobby.release(atLobby);
+
+		assertTrue(proxy.handles(atProxy));
+		assertTrue(proxyService.leases(NetworkChatOwnership.LEASES).holds(atProxy.getUniqueId().toString()));
 	}
 
 	@Test
@@ -119,7 +188,8 @@ class NetworkChatOwnershipTest {
 		assertTrue(proxy.handles(atProxy));
 	}
 
-	private static NetworkChatOwnership ownership(DefaultNetworkService service) {
-		return new NetworkChatOwnership(service.leases(NetworkChatOwnership.LEASES), service::self, service::nodes);
+	private static NetworkChatOwnership ownership(DefaultNetworkService service, SocialismusPlayer... hosted) {
+		return new NetworkChatOwnership(service.leases(NetworkChatOwnership.LEASES), service::self, service::nodes,
+				uniqueId -> Arrays.stream(hosted).filter(player -> player.getUniqueId().equals(uniqueId)).findFirst());
 	}
 }

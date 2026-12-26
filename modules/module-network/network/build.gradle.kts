@@ -11,4 +11,7 @@ socialismusModule {
 dependencies {
     implementation(projects.moduleNetworkApi)
     implementation(projects.moduleNetworkCommon)
+
+    testImplementation(testFixtures(projects.moduleNetworkCommon))
+    testImplementation(projects.socialismusModule.moduleApi)
 }

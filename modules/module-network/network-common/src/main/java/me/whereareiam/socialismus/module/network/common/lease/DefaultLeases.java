@@ -55,8 +55,17 @@ public final class DefaultLeases implements Leases {
 		Optional<LeaseRecord> current = records.get(key);
 		if (current.isPresent() && !isMine(current.get()) && current.get().getPriority() >= priority) return false;
 
-		held.put(key, priority);
-		records.put(key, new LeaseRecord(self.value(), priority), lifetime);
+		hold(key, priority);
+
+		return true;
+	}
+
+	@Override
+	public boolean takeOver(@NotNull String key, int priority) {
+		Optional<LeaseRecord> current = records.get(key);
+		if (current.isPresent() && !isMine(current.get()) && current.get().getPriority() > priority) return false;
+
+		hold(key, priority);
 
 		return true;
 	}
@@ -103,6 +112,11 @@ public final class DefaultLeases implements Leases {
 	 */
 	public void releaseAll() {
 		List.copyOf(held.keySet()).forEach(this::release);
+	}
+
+	private void hold(String key, int priority) {
+		held.put(key, priority);
+		records.put(key, new LeaseRecord(self.value(), priority), lifetime);
 	}
 
 	private void changed(String key, @Nullable LeaseRecord previous, @Nullable LeaseRecord current, Origin origin) {
