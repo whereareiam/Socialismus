@@ -179,7 +179,7 @@ show(note);
 note.recordings().record();
 ```
 
-A place whose text only its writer and its readers may see, such as a private message, is `WritingPlace.of(...).confidential()`: whoever reports on it, such as Warden to the staff, leaves the text out.
+A place whose text only its writer and its readers may see, such as a private message, is `WritingPlace.of(...).confidential()`: whoever reports on it, such as Warden to the staff, leaves the text out. In a place where only some texts are, `Written.isConfidential()` says so for each, and a chat worker below priority 90 marks a chat message with `setConfidential(true)`, as Roomster does in private rooms. Whoever reports on a text asks `writing.isConfidential()`, which knows both.
 
 ## Switching a player's chat
 

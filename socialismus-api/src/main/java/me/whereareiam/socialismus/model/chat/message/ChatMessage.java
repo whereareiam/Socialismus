@@ -86,6 +86,12 @@ public class ChatMessage implements Written {
 	private boolean senderOnly;
 
 	/**
+	 * Whether the message is meant only for its recipients, such as one written in a private room, so nobody else is
+	 * shown it, the staff included.
+	 */
+	private boolean confidential;
+
+	/**
 	 * What the message carries for those who know the keys, such as where it came from on a network.
 	 */
 	@Builder.Default

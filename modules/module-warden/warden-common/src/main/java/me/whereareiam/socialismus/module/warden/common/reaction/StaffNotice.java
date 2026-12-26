@@ -29,7 +29,7 @@ public final class StaffNotice {
 	private final @NotNull String place;
 
 	/**
-	 * What was written; {@code null} in a confidential place.
+	 * What was written; {@code null} when it is confidential.
 	 */
 	private final @Nullable String message;
 

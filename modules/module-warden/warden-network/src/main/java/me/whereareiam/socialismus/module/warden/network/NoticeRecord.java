@@ -34,7 +34,7 @@ public class NoticeRecord {
 	private String place;
 
 	/**
-	 * What they wrote; {@code null} in a confidential place.
+	 * What they wrote; {@code null} when it is confidential.
 	 */
 	private String message;
 
