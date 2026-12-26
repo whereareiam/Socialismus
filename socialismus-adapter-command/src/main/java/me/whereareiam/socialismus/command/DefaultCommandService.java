@@ -26,6 +26,7 @@ import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.annotations.AnnotationParser;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.internal.CommandRegistrationHandler;
+import org.incendo.cloud.meta.CommandMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -78,7 +79,10 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 	@Override
 	public void registerCommandInstance(@NotNull String key, @NotNull CommandDefinition definition, @NotNull Object commandInstance) {
 		registeredDefinitions.put(key, definition);
-		registerInternal(commandInstance);
+
+		// A command without @Definition is described by the key it is registered under, so one class can serve several.
+		CommandMeta described = CommandMeta.builder().with(CommandantKeys.DEFINITION_ID, key).build();
+		register(createAnnotationParser(described), commandInstance);
 	}
 
 	@Override
@@ -135,13 +139,14 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 	}
 
 	private void registerInternal(@NotNull Object @NotNull ... commandInstances) {
-		CommandManager<SocialismusSender> commandManager = commandManagerProvider.get();
-		if (annotationParser == null) {
-			annotationParser = createAnnotationParser(commandManager);
-		}
+		if (annotationParser == null) annotationParser = createAnnotationParser(CommandMeta.empty());
 
-		Collection<Command<SocialismusSender>> parsed = annotationParser.parse(commandInstances);
-		processParsedCommands(parsed, commandManager);
+		register(annotationParser, commandInstances);
+	}
+
+	private void register(@NotNull AnnotationParser<SocialismusSender> parser, @NotNull Object @NotNull ... commandInstances) {
+		Collection<Command<SocialismusSender>> parsed = parser.parse(commandInstances);
+		processParsedCommands(parsed, commandManagerProvider.get());
 	}
 
 	private void processParsedCommands(
@@ -163,10 +168,11 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 		}
 	}
 
-	private @NotNull AnnotationParser<SocialismusSender> createAnnotationParser(@NotNull CommandManager<SocialismusSender> commandManager) {
+	private @NotNull AnnotationParser<SocialismusSender> createAnnotationParser(@NotNull CommandMeta undeclared) {
 		AnnotationParser<SocialismusSender> parser = new AnnotationParser<>(
-				new RecordingCommandManager(commandManager),
-				SocialismusSender.class
+				new RecordingCommandManager(commandManagerProvider.get()),
+				SocialismusSender.class,
+				parameters -> undeclared
 		);
 		parser.registerBuilderModifier(
 				Definition.class,
