@@ -24,6 +24,7 @@ import me.whereareiam.socialismus.common.condition.type.relation.SeesCondition;
 import me.whereareiam.socialismus.common.config.SerializationServiceAdapter;
 import me.whereareiam.socialismus.common.config.SocialismusConfiguraModule;
 import me.whereareiam.socialismus.common.store.DefaultStores;
+import me.whereareiam.socialismus.config.ConfigFolder;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorSettings;
 import me.whereareiam.socialismus.module.mentionator.api.model.notification.Notification;

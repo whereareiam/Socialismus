@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import me.whereareiam.socialismus.Reloadable;
+import me.whereareiam.socialismus.config.ConfigFolder;
 import me.whereareiam.socialismus.config.ConfigProvider;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.Tag;
 import me.whereareiam.socialismus.module.mentionator.common.config.defaults.TagsDefaults;
