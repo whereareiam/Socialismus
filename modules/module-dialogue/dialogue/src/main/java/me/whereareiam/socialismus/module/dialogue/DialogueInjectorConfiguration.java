@@ -14,6 +14,7 @@ import me.whereareiam.socialismus.service.SerializationService;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.style.Styles;
 import me.whereareiam.socialismus.service.text.TextService;
+import me.whereareiam.socialismus.writing.Writings;
 
 @RequiredArgsConstructor
 public class DialogueInjectorConfiguration extends AbstractModule {
@@ -27,6 +28,7 @@ public class DialogueInjectorConfiguration extends AbstractModule {
 	private final SerializationService serializationService;
 	private final EventManager eventManager;
 	private final Styles styles;
+	private final Writings writings;
 
 	@Override
 	protected void configure() {
@@ -42,5 +44,6 @@ public class DialogueInjectorConfiguration extends AbstractModule {
 		bind(SerializationService.class).toInstance(serializationService);
 		bind(EventManager.class).toInstance(eventManager);
 		bind(Styles.class).toInstance(styles);
+		bind(Writings.class).toInstance(writings);
 	}
 }

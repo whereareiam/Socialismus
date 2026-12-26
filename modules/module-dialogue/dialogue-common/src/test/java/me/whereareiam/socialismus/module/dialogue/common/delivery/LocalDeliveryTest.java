@@ -13,7 +13,6 @@ import me.whereareiam.socialismus.module.dialogue.api.model.config.ModerationFor
 import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
 import me.whereareiam.socialismus.module.dialogue.common.TestDataBuilder;
 import me.whereareiam.socialismus.module.dialogue.common.TestDialogueConditions;
-import me.whereareiam.socialismus.module.dialogue.common.TestStyles;
 import me.whereareiam.socialismus.module.dialogue.common.condition.DialogueConditions;
 import me.whereareiam.socialismus.module.dialogue.common.control.RecipientControl;
 import me.whereareiam.socialismus.module.dialogue.common.store.InMemoryIgnoreStore;
@@ -53,7 +52,7 @@ class LocalDeliveryTest {
 
 		DialogueConditions conditions = TestDialogueConditions.bound(TestDataBuilder::defaultSettings, () -> formats, ModerationFormats::new);
 		RecipientControl control = new RecipientControl(TestDataBuilder::defaultSettings, toggles, ignores);
-		delivery = new LocalDelivery(playerRegistry, new MessageRenderer(() -> formats, ModerationFormats::new, conditions, new TestStyles(), TestTexts.of()), eventManager, control);
+		delivery = new LocalDelivery(playerRegistry, new MessageRenderer(() -> formats, ModerationFormats::new, conditions, TestTexts.of()), eventManager, control);
 	}
 
 	@DisplayName("Fills the names and the message into both formats")
@@ -61,7 +60,7 @@ class LocalDeliveryTest {
 	void fillsBothFormats() {
 		when(playerRegistry.getPlayerData("Bob")).thenReturn(Optional.of(bob));
 
-		delivery.deliver(TestDataBuilder.messageFrom(alice, "Bob").content("hello").build(), true);
+		delivery.deliver(TestDataBuilder.messageFrom(alice, "Bob").content(Component.text("hello")).build(), true);
 
 		assertEquals("To Bob: hello", received(alice));
 		assertEquals("Alice -> Bob: hello", received(bob));
@@ -72,7 +71,7 @@ class LocalDeliveryTest {
 	void showsAMessageFromAnotherServerOnlyToTheRecipient() {
 		when(playerRegistry.getPlayerData("Bob")).thenReturn(Optional.of(bob));
 
-		delivery.deliver(TestDataBuilder.messageFrom(alice, "Bob").content("hello").build(), false);
+		delivery.deliver(TestDataBuilder.messageFrom(alice, "Bob").content(Component.text("hello")).build(), false);
 
 		verify(alice, never()).sendMessage(any(Component.class));
 		assertEquals("Alice -> Bob: hello", received(bob));
@@ -82,7 +81,7 @@ class LocalDeliveryTest {
 	@Test
 	void announcesTheDelivery() {
 		when(playerRegistry.getPlayerData("Bob")).thenReturn(Optional.of(bob));
-		Message message = TestDataBuilder.messageFrom(alice, "Bob").content("hello").build();
+		Message message = TestDataBuilder.messageFrom(alice, "Bob").content(Component.text("hello")).build();
 
 		delivery.deliver(message, false);
 

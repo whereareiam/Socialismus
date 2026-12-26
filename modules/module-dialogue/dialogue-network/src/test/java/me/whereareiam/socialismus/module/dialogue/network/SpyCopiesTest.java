@@ -5,6 +5,8 @@ import me.whereareiam.socialismus.module.dialogue.api.event.DialogueDeliveredEve
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
 import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
 import me.whereareiam.socialismus.module.dialogue.common.moderation.Spying;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -19,6 +21,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class SpyCopiesTest {
+	private static final Component HELLO = Component.text("hello", NamedTextColor.GOLD);
+
 	private final TestNodes nodes = new TestNodes();
 
 	@Test
@@ -36,7 +40,7 @@ class SpyCopiesTest {
 		ArgumentCaptor<Message> copied = ArgumentCaptor.forClass(Message.class);
 		ArgumentCaptor<SocialismusPlayer> recipient = ArgumentCaptor.forClass(SocialismusPlayer.class);
 		verify(survivalSpying).showToSpies(copied.capture(), recipient.capture());
-		assertEquals("hello", copied.getValue().getContent());
+		assertEquals(HELLO, copied.getValue().getContent());
 		assertEquals("Alice", copied.getValue().getSender().getUsername());
 		assertEquals("Bob", recipient.getValue().getUsername());
 		verify(lobbySpying, never()).showToSpies(any(), any());
@@ -59,7 +63,7 @@ class SpyCopiesTest {
 				.id("m-1")
 				.sender(player("Alice"))
 				.recipientName("Bob")
-				.content("hello")
+				.content(HELLO)
 				.timestamp(Instant.now())
 				.deliveryStatus(DeliveryStatus.DELIVERED_LOCALLY)
 				.build();

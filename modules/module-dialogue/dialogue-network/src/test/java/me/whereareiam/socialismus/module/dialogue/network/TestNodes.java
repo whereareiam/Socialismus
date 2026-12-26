@@ -1,5 +1,6 @@
 package me.whereareiam.socialismus.module.dialogue.network;
 
+import me.whereareiam.socialismus.common.config.SerializationServiceAdapter;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
@@ -9,7 +10,6 @@ import me.whereareiam.socialismus.module.network.api.type.NodeRole;
 import me.whereareiam.socialismus.module.network.common.DefaultNetworkService;
 import me.whereareiam.socialismus.module.network.common.replication.DefaultReplicationSystem;
 import me.whereareiam.socialismus.module.network.testing.InMemoryHub;
-import me.whereareiam.socialismus.module.network.testing.JsonSerialization;
 import me.whereareiam.socialismus.module.network.testing.MutableClock;
 
 import java.time.Duration;
@@ -31,7 +31,7 @@ public final class TestNodes {
 
 	public DefaultNetworkService node(String name) {
 		NodeId id = NodeId.of(name);
-		DefaultReplicationSystem replication = new DefaultReplicationSystem(id, clock, new JsonSerialization(), Runnable::run);
+		DefaultReplicationSystem replication = new DefaultReplicationSystem(id, clock, new SerializationServiceAdapter(), Runnable::run);
 		DefaultNetworkService network = new DefaultNetworkService(replication,
 				NetworkNode.builder().id(id).role(NodeRole.SERVER).version("dev").build(), Duration.ofSeconds(15));
 		network.attach(hub.transport(name), null);

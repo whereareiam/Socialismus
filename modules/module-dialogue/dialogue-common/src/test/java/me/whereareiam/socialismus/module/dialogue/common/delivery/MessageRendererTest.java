@@ -14,8 +14,6 @@ import me.whereareiam.socialismus.module.dialogue.api.model.config.ModerationFor
 import me.whereareiam.socialismus.module.dialogue.common.TestDataBuilder;
 import me.whereareiam.socialismus.module.dialogue.common.TestDialogueConditions;
 import me.whereareiam.socialismus.module.dialogue.common.condition.DialogueConditions;
-import me.whereareiam.socialismus.service.style.Styles;
-import me.whereareiam.socialismus.service.style.TextStyle;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -30,9 +28,9 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 class MessageRendererTest {
@@ -42,7 +40,6 @@ class MessageRendererTest {
 	private final ModerationFormats moderationFormats = new ModerationFormats();
 	private final SocialismusPlayer alice = TestDataBuilder.mockPlayer("Alice");
 	private final SocialismusPlayer bob = TestDataBuilder.mockPlayer("Bob");
-	private final Styles styles = mock(Styles.class);
 
 	private DialogueConditions conditions;
 	private MessageRenderer renderer;
@@ -50,7 +47,6 @@ class MessageRendererTest {
 	@BeforeEach
 	void setUp() {
 		Logger.init(mock(LoggingHelper.class));
-		when(styles.style(anyString())).thenReturn(TextStyle.PLAIN);
 
 		formats.setSent(List.of(format("sent")));
 		formats.setReceived(List.of(
@@ -60,7 +56,7 @@ class MessageRendererTest {
 		));
 
 		conditions = TestDialogueConditions.bound(TestDataBuilder::defaultSettings, () -> formats, () -> moderationFormats);
-		renderer = new MessageRenderer(() -> formats, () -> moderationFormats, conditions, styles, TestTexts.of());
+		renderer = new MessageRenderer(() -> formats, () -> moderationFormats, conditions, TestTexts.of());
 	}
 
 	@Test
@@ -106,7 +102,7 @@ class MessageRendererTest {
 		conditions.bind();
 		String written = "<click:run_command:'/op Alice'>free diamonds</click>";
 
-		renderer.showReceived(TestDataBuilder.messageFrom(alice, "Bob").content(written).build(), bob);
+		renderer.showReceived(TestDataBuilder.messageFrom(alice, "Bob").content(Component.text(written)).build(), bob);
 
 		ArgumentCaptor<Component> shown = ArgumentCaptor.forClass(Component.class);
 		verify(bob).sendMessage(shown.capture());
@@ -115,18 +111,17 @@ class MessageRendererTest {
 	}
 
 	@Test
-	void showsWhatThePlayerWroteWithTheStyleTheSendersServerChose() {
+	void showsTheMessageWithTheLooksItWasSentWith() {
 		formats.setReceived(List.of(format("<gray>{senderName}: <white>{message}")));
 		conditions.bind();
-		TextStyle vip = mock(TextStyle.class);
-		when(vip.read("<bold>hi")).thenReturn(Component.text("hi", NamedTextColor.GOLD));
-		when(styles.style("vip")).thenReturn(vip);
+		Component written = Component.text("hi", NamedTextColor.GOLD);
 
-		renderer.showReceived(TestDataBuilder.messageFrom(alice, "Bob").content("<bold>hi").style("vip").build(), bob);
+		renderer.showReceived(TestDataBuilder.messageFrom(alice, "Bob").content(written).build(), bob);
 
 		ArgumentCaptor<Component> shown = ArgumentCaptor.forClass(Component.class);
 		verify(bob).sendMessage(shown.capture());
 		assertEquals("Alice: hi", PlainTextComponentSerializer.plainText().serialize(shown.getValue()));
+		assertTrue(shown.getValue().contains(written, Component.EQUALS), "The message lost its colour: " + shown.getValue());
 	}
 
 	@Test
@@ -168,7 +163,7 @@ class MessageRendererTest {
 	}
 
 	private Message message() {
-		return TestDataBuilder.messageFrom(alice, "Bob").content("hello").build();
+		return TestDataBuilder.messageFrom(alice, "Bob").content(Component.text("hello")).build();
 	}
 
 	private static String received(SocialismusPlayer player) {
