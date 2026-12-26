@@ -29,6 +29,7 @@ public class PlayerChatListener implements DynamicListener<AsyncChatEvent> {
 	private final ChatRenderService chatRenderService;
 	private final PlayerRegistry playerRegistry;
 	private final ChatOwnershipService chatOwnership;
+	private final ChatDeliveryListener delivery;
 
 	@Override
 	public void onEvent(AsyncChatEvent event) {
@@ -76,5 +77,6 @@ public class PlayerChatListener implements DynamicListener<AsyncChatEvent> {
 		event.viewers().addAll(nonPlayerAudiences);
 
 		event.renderer(new SocialismusRenderer(formatted, chatRenderService, playerRegistry));
+		delivery.expect(event, formatted);
 	}
 }
