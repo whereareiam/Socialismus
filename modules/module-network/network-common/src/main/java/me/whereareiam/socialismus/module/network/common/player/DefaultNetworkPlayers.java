@@ -57,6 +57,13 @@ public final class DefaultNetworkPlayers implements NetworkPlayers, PlayerSource
 	}
 
 	/**
+	 * Returns whether this node announces a player as one it hosts.
+	 */
+	public boolean hosts(@NotNull UUID player) {
+		return records.get(key(player, self.get().getId())).isPresent();
+	}
+
+	/**
 	 * Takes back the announcement of a player this node no longer hosts.
 	 */
 	public void unhost(@NotNull UUID player) {

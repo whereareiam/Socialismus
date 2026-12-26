@@ -41,6 +41,22 @@ class DefaultLeasesTest {
 	}
 
 	@Test
+	void aKeyIsTakenOverFromTheSamePriorityButNotFromAHigherOne() {
+		Leases lobby = leases(network.node("lobby"));
+		Leases survival = leases(network.node("survival"));
+		Leases proxy = leases(network.node("proxy"));
+		lobby.claim(KEY, 10);
+
+		assertFalse(survival.claim(KEY, 10));
+		assertTrue(survival.takeOver(KEY, 10));
+		assertFalse(proxy.takeOver(KEY, 1));
+		lobby.release(KEY);
+
+		assertFalse(lobby.holds(KEY));
+		assertTrue(survival.holds(KEY));
+	}
+
+	@Test
 	void theKeyOfANodeThatStopsExpiresAndCanBeClaimed() {
 		TestNetwork.Node server = network.node("server");
 		TestNetwork.Node proxy = network.node("proxy");
