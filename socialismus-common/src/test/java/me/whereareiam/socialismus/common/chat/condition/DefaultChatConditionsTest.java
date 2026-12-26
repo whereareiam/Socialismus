@@ -28,6 +28,7 @@ import me.whereareiam.socialismus.model.condition.ConditionLists;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.service.chat.ChatPlaces;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,6 +67,8 @@ class DefaultChatConditionsTest {
 				new NamedPermissions()
 		);
 		chatConditions = new DefaultChatConditions(conditions, new DefaultConditionTexts(TestTexts.of()), new TestStyles());
+		when(alice.getUniqueId()).thenReturn(UUID.randomUUID());
+		when(bob.getUniqueId()).thenReturn(UUID.randomUUID());
 		when(alice.hasPermission("socialismus.chat.local")).thenReturn(true);
 	}
 
@@ -165,7 +168,6 @@ class DefaultChatConditionsTest {
 
 	@Test
 	void aCooldownCountsOnlyWhatWasRecorded_PerLine_OrPerKeyAcrossLines() {
-		when(alice.getUniqueId()).thenReturn(java.util.UUID.randomUUID());
 		Chat global = chat("global", "- cooldown: 1m", "[]");
 		Chat shout = chat("shout", "- cooldown: { duration: 1m, key: loud }", "[]");
 		Chat yell = chat("yell", "- cooldown: { duration: 1m, key: loud }", "[]");
@@ -185,6 +187,42 @@ class DefaultChatConditionsTest {
 		((Verdict.Passed) chatConditions.of(shout).orElseThrow().writes(message(alice))).record();
 
 		assertFalse(chatConditions.of(yell).orElseThrow().writes(message(alice)).passed());
+	}
+
+	@Test
+	void aSharedCooldownCountsTheUseOfOnePlayerForAll() {
+		Chat global = chat("global", "- cooldown: { duration: 1m, shared: true }", "[]");
+		Chat own = chat("own", "- cooldown: 1m", "[]");
+		List.of(global, own).forEach(chatConditions::bind);
+		chatConditions.start();
+
+		((Verdict.Passed) places(global).writes(message(alice))).record();
+		((Verdict.Passed) places(own).writes(message(alice))).record();
+
+		assertFalse(places(global).writes(message(bob)).passed());
+		assertTrue(places(own).writes(message(bob)).passed());
+	}
+
+	@Test
+	void contentIsWrittenAsATextOrAsWords() {
+		Chat help = chat("help", "- content: { words: [\"how claim*|protect* land\", claim help] }", "[]");
+		Chat one = chat("one", "- content: { words: claim help }", "[]");
+		List.of(help, one).forEach(chatConditions::bind);
+		chatConditions.start();
+
+		assertTrue(places(help).writes(says("How to protect my land?")).passed());
+		assertFalse(places(help).writes(says("nice land")).passed());
+		assertTrue(places(one).writes(says("help me claim")).passed());
+	}
+
+	@Test
+	void anEntryWithoutAWordStopsTheStartWithItsPath() {
+		chatConditions.bind(chat("help", "- content: { words: [\"claim |\"] }", "[]"));
+
+		ConditionException exception = assertThrows(ConditionException.class, chatConditions::start);
+
+		assertEquals("chats.help.requires[0].content", exception.getPath());
+		assertTrue(exception.getMessage().contains("stands without a word in \"claim |\""), exception.getMessage());
 	}
 
 	@Test
@@ -244,6 +282,10 @@ class DefaultChatConditionsTest {
 
 	private static ChatMessage message(SocialismusPlayer sender) {
 		return ChatMessage.builder().id(1).sender(sender).build();
+	}
+
+	private ChatMessage says(String text) {
+		return ChatMessage.builder().id(1).sender(alice).content(Component.text(text)).build();
 	}
 
 	// A module's type about no part, as a shop module would register it.
