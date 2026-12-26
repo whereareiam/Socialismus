@@ -38,6 +38,9 @@ updates:
       # Each NeoForge jar brings the Cloud made for its Minecraft version, and Dependabot would move all of them to one.
       - dependency-name: "org.incendo:cloud-neoforge"
         update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      # An old release named after its Minecraft version, which sorts above the newest ones.
+      - dependency-name: "maven.modrinth:proxy-compatible-forge"
+        versions: ["1.16.5-1.0.0"]
     groups:
       # The exception: our own libraries share one pull request, major updates included.
       own-libraries:
