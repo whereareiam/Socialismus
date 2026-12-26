@@ -5,7 +5,9 @@ import me.whereareiam.conditia.ConditionType;
 import me.whereareiam.conditia.model.Line;
 import me.whereareiam.conditia.result.Outcome;
 import me.whereareiam.conditia.result.Reason;
+import me.whereareiam.socialismus.model.condition.WaitingReason;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
+import me.whereareiam.socialismus.util.DurationUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -83,22 +85,10 @@ public final class CooldownCondition implements ConditionType.Recording<Socialis
 	 *
 	 * @param remaining how long
 	 */
-	public record Waiting(@NotNull Duration remaining) implements Reason {
+	public record Waiting(@NotNull Duration remaining) implements WaitingReason {
 		@Override
 		public @NotNull Map<String, String> values() {
-			return Map.of("remaining", spoken(remaining));
-		}
-
-		// 1h 5m, 2m 30s, 12s: the largest units, with seconds rounded up so a player never reads 0s.
-		private static String spoken(Duration remaining) {
-			long seconds = Math.max(1, (remaining.toMillis() + 999) / 1000);
-			long hours = seconds / 3600;
-			long minutes = seconds % 3600 / 60;
-			long rest = seconds % 60;
-			if (hours > 0) return minutes > 0 ? hours + "h " + minutes + "m" : hours + "h";
-			if (minutes > 0) return rest > 0 ? minutes + "m " + rest + "s" : minutes + "m";
-
-			return rest + "s";
+			return Map.of("remaining", DurationUtil.spoken(remaining));
 		}
 	}
 }

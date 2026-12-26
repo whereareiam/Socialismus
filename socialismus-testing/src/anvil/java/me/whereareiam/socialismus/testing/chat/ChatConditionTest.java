@@ -32,6 +32,24 @@ class ChatConditionTest {
 	private static final String SLOW_DOWN = "Wait {remaining} before {chat} again";
 
 	@Test
+	@Socialismus(configure = SlowShout.class)
+	void aMessageItsChatMakesWaitForDoesNotReachTheFallback_AndEachGroupWaitsItsOwnTime(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice").op();
+		Player bob = Player.joins(anvil, "Bob");
+
+		bob.chat("!first shout");
+		alice.sees("[S] Bob: first shout");
+		bob.chat("!second shout");
+		bob.sees("Shout again in 5m");
+		alice.neverSees("second shout");
+
+		alice.chat("!staff shout");
+		bob.sees("[S] Alice: staff shout");
+		alice.chat("!staff again");
+		alice.sees("Shout again in 10m");
+	}
+
+	@Test
 	@Socialismus(configure = StaffChat.class)
 	void permissionDecidesWhoMaySendInAChatAndWhoReceivesIt(ScenarioContext anvil) {
 		Player alice = Player.joins(anvil, "Alice").op();
@@ -228,6 +246,34 @@ class ChatConditionTest {
 					.build());
 			files.put(CHAT_SETTINGS, Map.of("notifications", Map.of("nobody", true)));
 			files.texts(CHAT_TEXTS, Map.of("denied", Map.of("recipient", Map.of("nearby", Map.of("outside", UNHEARD)))));
+		}
+	}
+
+	/**
+	 * A chat behind {@code !} with a longer cooldown for operators, beside a fallback chat open to everyone.
+	 */
+	static final class SlowShout implements Consumer<ServerFiles> {
+		@Override
+		public void accept(ServerFiles files) {
+			files.text(CHATS, """
+					chats:
+					  - id: shout
+					    priority: 1
+					    enabled: true
+					    triggers: [ { type: SYMBOL, strip: true, symbol: "!" } ]
+					    formats: [ { format: "[S] {playerName}: {message}" } ]
+					    requires:
+					      - cooldown: 10m
+					        when: { permission: socialismus.chat.shout }
+					      - cooldown: 5m
+					        when: { not: { permission: socialismus.chat.shout } }
+					  - id: fallback
+					    priority: 0
+					    enabled: true
+					    triggers: []
+					    formats: [ { format: "[F] {playerName}: {message}" } ]
+					""");
+			files.texts(CHAT_TEXTS, Map.of("denied", Map.of("cooldown", Map.of("waiting", "Shout again in {remaining}"))));
 		}
 	}
 

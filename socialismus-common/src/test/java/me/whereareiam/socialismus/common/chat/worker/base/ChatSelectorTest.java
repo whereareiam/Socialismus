@@ -16,6 +16,7 @@ import me.whereareiam.socialismus.model.chat.InternalChat;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.model.chat.trigger.SymbolChatTrigger;
 import me.whereareiam.socialismus.model.condition.ConditionParts;
+import me.whereareiam.socialismus.model.condition.WaitingReason;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.chat.ChatPlaces;
@@ -24,11 +25,13 @@ import me.whereareiam.socialismus.type.chat.TriggerType;
 import me.whereareiam.socialismus.util.ComponentUtil;
 import me.whereareiam.socialismus.util.EventUtil;
 import net.kyori.adventure.text.Component;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -145,6 +148,45 @@ class ChatSelectorTest {
 		assertEquals(List.of("fallback chat only works in the overworld."), audience.shown());
 	}
 
+	@Test
+	void selectChatKeepsAMessageItsChatMakesWaitFor_OutOfTheFallback() {
+		verdicts.put("global", waiting("Wait for {chat}."));
+		when(containerService.getChat("fallback")).thenReturn(Optional.of(symbolChat("fallback", "")));
+
+		ChatMessage result = createSelector(symbolChat("global", "!"), true).selectChat(createTriggeredMessage("!again"));
+
+		assertTrue(result.isCancelled());
+		assertNull(result.getChat());
+		assertEquals(List.of("Wait for global."), audience.shown());
+	}
+
+	@Test
+	void selectChatKeepsAMessageAnotherChatOfTheSymbolMakesWaitFor_OutOfTheFallback() {
+		verdicts.put("staff", failedBy("staff"));
+		verdicts.put("global", waiting("Wait for {chat}."));
+		InternalChat staff = symbolChat("staff", "!");
+		ChatSelector selector = createSelector(staff, true);
+		when(containerService.getChatBySymbol("!")).thenReturn(List.of(staff, symbolChat("global", "!")));
+		when(containerService.getChat("fallback")).thenReturn(Optional.of(symbolChat("fallback", "")));
+
+		ChatMessage result = selector.selectChat(createTriggeredMessage("!again"));
+
+		assertTrue(result.isCancelled());
+		assertEquals(List.of("Wait for global."), audience.shown());
+	}
+
+	@Test
+	void selectChatTellsHowLongTheFallbackMakesTheSenderWait_NotWhyTheChatBeforeRefused() {
+		verdicts.put("staff", failedBy("staff"));
+		verdicts.put("fallback", waiting("Wait for {chat}."));
+		when(containerService.getChat("fallback")).thenReturn(Optional.of(symbolChat("fallback", "")));
+
+		ChatMessage result = createSelector(symbolChat("staff", "#"), true).selectChat(createTriggeredMessage("#hello"));
+
+		assertTrue(result.isCancelled());
+		assertEquals(List.of("Wait for fallback."), audience.shown());
+	}
+
 	private ChatSelector createSelector(InternalChat chat, boolean fallbackEnabled) {
 		String symbol = ((SymbolChatTrigger) chat.getTriggers().getFirst()).getSymbol();
 		when(containerService.hasChatBySymbol(symbol)).thenReturn(true);
@@ -178,6 +220,11 @@ class ChatSelectorTest {
 
 		return new Verdict.Failed("chats.test.requires[0]." + type, type, List.of(ConditionParts.SENDER), Optional.of(new Refusal()),
 				Map.of("denied", denied));
+	}
+
+	private static Verdict waiting(String denied) {
+		return new Verdict.Failed("chats.test.requires[0].cooldown", "cooldown", List.of(ConditionParts.SENDER),
+				Optional.of(new Wait(Duration.ofSeconds(12))), Map.of("denied", denied));
 	}
 
 	private static InternalChat symbolChat(String id, String symbol) {
@@ -242,5 +289,8 @@ class ChatSelectorTest {
 	}
 
 	private record Refusal() implements Reason {
+	}
+
+	private record Wait(@NotNull Duration remaining) implements WaitingReason {
 	}
 }
