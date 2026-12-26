@@ -48,7 +48,7 @@ public class ReloadCommand {
 			try {
 				reloadable.reload();
 			} catch (Exception failure) {
-				Logger.severe("Failed to reload " + reloadable.getClass().getSimpleName(), failure);
+				Logger.severe(failure, "Failed to reload %s", reloadable.getClass().getSimpleName());
 				failures.add(failure.getMessage() != null ? failure.getMessage() : failure.getClass().getSimpleName());
 			}
 		}

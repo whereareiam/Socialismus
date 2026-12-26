@@ -162,8 +162,7 @@ public class EventController implements EventManager, RuntimeLifecycle {
 	 * @param e        The exception that occurred
 	 */
 	private void logExecutionError(Event event, RegisteredListener listener, Exception e) {
-		Logger.severe("Failed to call event " + event.getClass().getSimpleName() +
-				" for listener " + listener.getListener().getClass().getSimpleName());
-		e.printStackTrace();
+		Logger.severe(e, "Failed to call event %s for listener %s",
+				event.getClass().getSimpleName(), listener.getListener().getClass().getSimpleName());
 	}
 }

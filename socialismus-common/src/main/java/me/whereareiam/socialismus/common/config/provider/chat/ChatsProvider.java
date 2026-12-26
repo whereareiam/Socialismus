@@ -37,7 +37,7 @@ public class ChatsProvider extends DefaultConfigProvider<List<Chat>> {
 		try {
 			Files.createDirectories(getPath());
 		} catch (IOException e) {
-			Logger.severe("Failed to create the chat list directory", e);
+			Logger.severe(e, "Failed to create the chat list directory");
 			return Collections.emptyList();
 		}
 
@@ -52,7 +52,7 @@ public class ChatsProvider extends DefaultConfigProvider<List<Chat>> {
 				loaded.addAll(addChatsFromConfig(path.getParent().resolve(baseName)));
 			});
 		} catch (IOException e) {
-			Logger.severe("Failed to load chat configurations", e);
+			Logger.severe(e, "Failed to load chat configurations");
 			return Collections.emptyList();
 		}
 

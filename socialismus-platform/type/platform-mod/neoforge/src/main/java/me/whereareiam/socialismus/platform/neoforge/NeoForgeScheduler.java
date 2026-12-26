@@ -55,7 +55,7 @@ public class NeoForgeScheduler extends PlatformScheduler<Future<?>> {
 			try {
 				task.getRunnable().run();
 			} catch (RuntimeException failure) {
-				Logger.severe("A scheduled task failed", failure);
+				Logger.severe(failure, "A scheduled task failed");
 			}
 		};
 	}
