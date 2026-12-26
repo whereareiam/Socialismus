@@ -14,7 +14,6 @@ import me.whereareiam.socialismus.module.dialogue.api.model.Message;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.MessagingFormats;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.ModerationFormats;
 import me.whereareiam.socialismus.module.dialogue.common.condition.DialogueConditions;
-import me.whereareiam.socialismus.service.style.Styles;
 import me.whereareiam.socialismus.service.text.TextService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
@@ -33,7 +32,6 @@ public class MessageRenderer {
 	private final Provider<MessagingFormats> formats;
 	private final Provider<ModerationFormats> moderationFormats;
 	private final DialogueConditions conditions;
-	private final Styles styles;
 	private final TextService texts;
 
 	/**
@@ -99,14 +97,14 @@ public class MessageRenderer {
 
 	/**
 	 * Renders a text of a format for its viewer. The message goes in after the text is parsed, so what a player
-	 * wrote is never read as the format's own formatting, such as a click that runs a command; it is read only with
-	 * the tags of the style the sender's server chose for it.
+	 * wrote is never read as the format's own formatting, such as a click that runs a command; the
+	 * sender's server read it with the tags of their style.
 	 */
 	private Component render(SocialismusPlayer viewer, Message message, String text) {
 		return texts.word(viewer, Display.chat(Content.of(text))
 				.with("senderName", message.getSender().getUsername())
 				.with("recipientName", message.getRecipientName())
-				.with("message", texts.value(styles.style(message.getStyle()).read(message.getContent()))));
+				.with("message", texts.value(message.getContent())));
 	}
 
 	private @Nullable DialogueFormat select(

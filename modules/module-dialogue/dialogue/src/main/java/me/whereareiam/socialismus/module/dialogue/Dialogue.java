@@ -13,6 +13,7 @@ import me.whereareiam.socialismus.event.EventListener;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.module.ModuleContext;
 import me.whereareiam.socialismus.module.SocialisticModule;
+import me.whereareiam.socialismus.module.dialogue.api.model.Message;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueCommands;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.MessagingFormats;
@@ -36,6 +37,7 @@ import me.whereareiam.socialismus.service.SerializationService;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.style.Styles;
 import me.whereareiam.socialismus.service.text.TextService;
+import me.whereareiam.socialismus.writing.Writings;
 import me.whereareiam.strata.Strata;
 import org.jetbrains.annotations.NotNull;
 
@@ -76,7 +78,8 @@ public class Dialogue implements SocialisticModule {
 						texts,
 						parentInjector.getInstance(SerializationService.class),
 						parentInjector.getInstance(EventManager.class),
-						parentInjector.getInstance(Styles.class)
+						parentInjector.getInstance(Styles.class),
+						parentInjector.getInstance(Writings.class)
 				),
 				new CommonConfiguration(dataFolder)
 		);
@@ -93,6 +96,7 @@ public class Dialogue implements SocialisticModule {
 		// dialogue:ignores, for other modules' lists, such as the players Mentionator tags.
 		context.conditions().register(injector.getInstance(IgnoresCondition.class));
 
+		injector.getInstance(Writings.class).addPlace(Message.PLACE);
 		injector.getInstance(CommandRegistrar.class).registerCommands();
 		if (isNetworkEnabled())
 			network = DialogueNetwork.attach(parentInjector.getInstance(ResourceRegistry.class), injector).orElse(null);
@@ -108,6 +112,7 @@ public class Dialogue implements SocialisticModule {
 		listeners().forEach(eventManager()::unregister);
 		injector.getInstance(Scheduler.class).cancelByModule(ID);
 		injector.getInstance(DialogueConditions.class).close();
+		injector.getInstance(Writings.class).removePlace(Message.PLACE);
 	}
 
 	private List<EventListener> listeners() {

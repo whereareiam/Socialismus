@@ -4,10 +4,8 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.DialogueService;
-import me.whereareiam.socialismus.module.dialogue.api.event.DialogueSendEvent;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
 import me.whereareiam.socialismus.module.dialogue.api.model.conversation.Conversation;
@@ -15,7 +13,6 @@ import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
 import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationModes;
 import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationService;
 import me.whereareiam.socialismus.module.dialogue.common.delivery.MessageDeliveryCoordinator;
-import me.whereareiam.socialismus.module.dialogue.common.delivery.MessageFactory;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import org.jetbrains.annotations.NotNull;
 
@@ -27,13 +24,12 @@ import java.util.Optional;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class DefaultDialogueService implements DialogueService {
 	private final ConversationService conversationService;
-	private final MessageFactory messageFactory;
+	private final PrivateWriting writing;
 	private final MessagingConditions conditions;
 	private final MessageDeliveryCoordinator deliveryCoordinator;
 	private final DialogueNotices notices;
 	private final PlayerRegistry playerRegistry;
 	private final Provider<DialogueSettings> settings;
-	private final EventManager eventManager;
 	private final ConversationModes conversationModes;
 	private final SenderPrivileges privileges;
 
@@ -59,16 +55,16 @@ public final class DefaultDialogueService implements DialogueService {
 			return;
 		}
 
-		DialogueSendEvent event = new DialogueSendEvent(sender, recipientAsSpelled, recipient.orElse(null), content);
-		eventManager.call(event);
-		if (event.isCancelled()) return;
+		Message message = writing.write(sender, recipientAsSpelled, content).orElse(null);
+		if (message == null) return;
 
 		Conversation conversation = conversationService.getOrCreateConversation(sender.getUsername(), recipientAsSpelled);
-		Message message = messageFactory.createMessage(sender, recipientAsSpelled, event.getContent(), conversation.getId());
+		message.setConversationId(conversation.getId());
 
 		privileges.grant(message);
 		deliveryCoordinator.processMessageDelivery(message);
 		verdict.record();
+		message.recordings().record();
 		// A message the recipient refused belongs to no conversation of theirs.
 		if (message.getDeliveryStatus() != DeliveryStatus.MESSAGES_OFF && message.getDeliveryStatus() != DeliveryStatus.IGNORED)
 			conversationService.addMessage(conversation, message);

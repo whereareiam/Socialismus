@@ -6,6 +6,7 @@ import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSetti
 import me.whereareiam.socialismus.module.dialogue.api.model.conversation.Conversation;
 import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
 import me.whereareiam.socialismus.module.dialogue.common.config.defaults.DialogueSettingsDefaults;
+import net.kyori.adventure.text.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -38,7 +39,7 @@ public class TestDataBuilder {
 				.recipientName(recipientName)
 				.timestamp(Instant.now())
 				.deliveryStatus(DeliveryStatus.PENDING_DELIVERY)
-				.content("Test message");
+				.content(Component.text("Test message"));
 	}
 
 	public static SocialismusPlayer mockPlayer(String username) {

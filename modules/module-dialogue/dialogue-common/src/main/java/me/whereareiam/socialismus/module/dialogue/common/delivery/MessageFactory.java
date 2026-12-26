@@ -4,6 +4,7 @@ import com.google.inject.Singleton;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
 import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
+import net.kyori.adventure.text.Component;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -13,7 +14,7 @@ import java.util.UUID;
  */
 @Singleton
 public class MessageFactory {
-	public Message createMessage(SocialismusPlayer sender, String recipient, String content, String conversationId) {
+	public Message createMessage(SocialismusPlayer sender, String recipient, Component content) {
 		return Message.builder()
 				.id(UUID.randomUUID().toString())
 				.sender(sender)
@@ -21,7 +22,6 @@ public class MessageFactory {
 				.content(content)
 				.timestamp(Instant.now())
 				.deliveryStatus(DeliveryStatus.PENDING_DELIVERY)
-				.conversationId(conversationId)
 				.build();
 	}
 }

@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import net.kyori.adventure.text.Component;
 
 /**
  * A private message delivered on one node, as it travels to the spies on the others.
@@ -20,7 +21,6 @@ public class SpyRecord {
 	private String recipient;
 	private String recipientName;
 	private String recipientServer;
-	private String content;
+	private Component content;
 	private long timestamp;
-	private String style;
 }

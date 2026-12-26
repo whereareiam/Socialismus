@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import net.kyori.adventure.text.Component;
 
 /**
  * A private message as it travels to the node its recipient is on.
@@ -21,11 +22,10 @@ public class MessageRecord {
 	private String senderName;
 	private String senderServer;
 	private String recipientName;
-	private String content;
+	private Component content;
 	private long timestamp;
 	private String conversationId;
 	private boolean bypassesToggle;
 	private boolean exemptFromIgnore;
 	private boolean hiddenFromSpies;
-	private String style;
 }

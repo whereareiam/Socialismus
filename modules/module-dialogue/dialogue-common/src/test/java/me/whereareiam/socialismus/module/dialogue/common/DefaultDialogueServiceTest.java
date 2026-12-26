@@ -2,18 +2,16 @@ package me.whereareiam.socialismus.module.dialogue.common;
 
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Content;
-import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
-import me.whereareiam.socialismus.module.dialogue.api.event.DialogueSendEvent;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
 import me.whereareiam.socialismus.module.dialogue.api.model.conversation.Conversation;
 import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationModes;
 import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationService;
 import me.whereareiam.socialismus.module.dialogue.common.delivery.MessageDeliveryCoordinator;
-import me.whereareiam.socialismus.module.dialogue.common.delivery.MessageFactory;
 import me.whereareiam.socialismus.module.dialogue.common.store.InMemoryConversationStore;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
+import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -35,7 +33,7 @@ class DefaultDialogueServiceTest {
 	private final MessageDeliveryCoordinator deliveryCoordinator = mock(MessageDeliveryCoordinator.class);
 	private final DialogueNotices notices = mock(DialogueNotices.class);
 	private final PlayerRegistry playerRegistry = mock(PlayerRegistry.class);
-	private final EventManager eventManager = mock(EventManager.class);
+	private final PrivateWriting writing = mock(PrivateWriting.class);
 	private final ConversationModes conversationModes = new ConversationModes();
 	private final DialogueSettings settings = TestDataBuilder.defaultSettings();
 	private final ConversationService conversationService =
@@ -50,16 +48,19 @@ class DefaultDialogueServiceTest {
 	void setUp() {
 		when(playerRegistry.getPlayerData(anyString())).thenReturn(Optional.empty());
 		when(conditions.judge(any(), any(), any())).thenReturn(MessagingConditions.Judgement.ALLOWED);
+		when(writing.write(any(), anyString(), anyString())).thenAnswer(call -> Optional.of(TestDataBuilder
+				.messageFrom(call.getArgument(0), call.getArgument(1))
+				.content(Component.text(call.getArgument(2, String.class)))
+				.build()));
 
 		dialogueService = new DefaultDialogueService(
 				conversationService,
-				new MessageFactory(),
+				writing,
 				conditions,
 				deliveryCoordinator,
 				notices,
 				playerRegistry,
 				() -> settings,
-				eventManager,
 				conversationModes,
 				mock(SenderPrivileges.class)
 		);
@@ -73,17 +74,14 @@ class DefaultDialogueServiceTest {
 
 		Message message = delivered();
 		assertEquals("Bob", message.getRecipientName());
-		assertEquals("hello", message.getContent());
+		assertEquals(Component.text("hello"), message.getContent());
 		assertEquals(List.of(message), conversationService.getOrCreateConversation("Alice", "Bob").getMessages());
 	}
 
 	@Test
-	void anAddOnStopsAMessageByCancellingTheSendEvent() {
+	void aRefusedMessageReachesNobodyAndStartsNoConversation() {
 		online(bob);
-		doAnswer(call -> {
-			call.getArgument(0, DialogueSendEvent.class).setCancelled(true);
-			return null;
-		}).when(eventManager).call(any(DialogueSendEvent.class));
+		when(writing.write(alice, "Bob", "hello")).thenReturn(Optional.empty());
 
 		dialogueService.send(alice, "bob", "hello");
 
@@ -92,28 +90,17 @@ class DefaultDialogueServiceTest {
 	}
 
 	@Test
-	void anAddOnChangesWhatIsSent() {
+	void whatAHandlerKeptForASentMessageHappensOnceItIsSent() {
 		online(bob);
-		doAnswer(call -> {
-			call.getArgument(0, DialogueSendEvent.class).setContent("h*llo");
-			return null;
-		}).when(eventManager).call(any(DialogueSendEvent.class));
+		Runnable sent = mock(Runnable.class);
+		Message message = TestDataBuilder.messageFrom(alice, "Bob").build();
+		message.recordings().add(sent);
+		when(writing.write(alice, "Bob", "hello")).thenReturn(Optional.of(message));
 
 		dialogueService.send(alice, "bob", "hello");
 
-		assertEquals("h*llo", delivered().getContent());
-	}
-
-	@Test
-	void theSendEventNamesTheRecipientAsTheySpellThemselves() {
-		online(bob);
-
-		dialogueService.send(alice, "bob", "hello");
-
-		ArgumentCaptor<DialogueSendEvent> event = ArgumentCaptor.forClass(DialogueSendEvent.class);
-		verify(eventManager).call(event.capture());
-		assertEquals("Bob", event.getValue().getRecipientName());
-		assertEquals(bob, event.getValue().getRecipient());
+		verify(sent).run();
+		assertEquals(conversationService.getOrCreateConversation("Alice", "Bob").getId(), delivered().getConversationId());
 	}
 
 	@Test

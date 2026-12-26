@@ -2,6 +2,7 @@ package me.whereareiam.socialismus.module.dialogue.api.model.conversation;
 
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
+import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -44,7 +45,7 @@ class ConversationTest {
 		return Message.builder()
 				.sender(sender)
 				.recipientName("bob")
-				.content("hello")
+				.content(Component.text("hello"))
 				.timestamp(Instant.now())
 				.build();
 	}

@@ -11,5 +11,6 @@ dependencies {
     testImplementation(projects.moduleDialogueCommon)
     testImplementation(projects.moduleNetworkApi)
     testImplementation(projects.moduleNetworkCommon)
+    testImplementation(projects.socialismusCommon)
     testImplementation(testFixtures(projects.moduleNetworkCommon))
 }

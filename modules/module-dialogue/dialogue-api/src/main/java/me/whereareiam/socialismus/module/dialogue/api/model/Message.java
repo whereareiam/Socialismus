@@ -1,13 +1,18 @@
 package me.whereareiam.socialismus.module.dialogue.api.model;
 
+import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+import me.whereareiam.socialismus.model.condition.Recordings;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
-import me.whereareiam.socialismus.service.style.TextStyle;
+import me.whereareiam.socialismus.writing.WritingPlace;
+import me.whereareiam.socialismus.writing.Writings;
+import me.whereareiam.socialismus.writing.Written;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;
@@ -20,7 +25,12 @@ import java.time.Instant;
 @Setter
 @SuperBuilder
 @NoArgsConstructor
-public class Message {
+public class Message implements Written {
+	/**
+	 * Private messages as a place where players write.
+	 */
+	public static final WritingPlace<Message> PLACE = WritingPlace.of("dialogue:private", Message.class);
+
 	/**
 	 * Unique identifier of the message, which a delivery confirmation names.
 	 */
@@ -37,9 +47,9 @@ public class Message {
 	private String recipientName;
 
 	/**
-	 * What the sender wrote.
+	 * What the sender wrote, read with their style and as the {@linkplain Writings handlers} on their server left it.
 	 */
-	private String content;
+	private Component content;
 
 	/**
 	 * When the message was sent.
@@ -74,9 +84,15 @@ public class Message {
 	private boolean hiddenFromSpies;
 
 	/**
-	 * The id of the style of {@code styles.yml} the message is shown with, as {@code messaging.styles} chose it on the
-	 * sender's server; {@code plain} for none.
+	 * What is recorded once the message was sent.
 	 */
 	@Builder.Default
-	private @NotNull String style = TextStyle.PLAIN.id();
+	@Getter(AccessLevel.NONE)
+	@Setter(AccessLevel.NONE)
+	private Recordings recordings = new Recordings();
+
+	@Override
+	public @NotNull Recordings recordings() {
+		return recordings;
+	}
 }

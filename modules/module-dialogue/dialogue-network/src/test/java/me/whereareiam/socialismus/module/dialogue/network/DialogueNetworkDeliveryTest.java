@@ -1,5 +1,6 @@
 package me.whereareiam.socialismus.module.dialogue.network;
 
+import me.whereareiam.socialismus.common.config.SerializationServiceAdapter;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
@@ -14,10 +15,11 @@ import me.whereareiam.socialismus.module.network.api.type.NodeRole;
 import me.whereareiam.socialismus.module.network.common.DefaultNetworkService;
 import me.whereareiam.socialismus.module.network.common.replication.DefaultReplicationSystem;
 import me.whereareiam.socialismus.module.network.testing.InMemoryHub;
-import me.whereareiam.socialismus.module.network.testing.JsonSerialization;
 import me.whereareiam.socialismus.module.network.testing.MutableClock;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.service.Scheduler;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -41,6 +43,8 @@ import static org.mockito.Mockito.when;
  * delivery.
  */
 class DialogueNetworkDeliveryTest {
+	private static final Component HELLO = Component.text("hello", NamedTextColor.GOLD);
+
 	private final InMemoryHub hub = new InMemoryHub();
 	private final MutableClock clock = new MutableClock();
 
@@ -65,7 +69,7 @@ class DialogueNetworkDeliveryTest {
 		ArgumentCaptor<Message> delivered = ArgumentCaptor.forClass(Message.class);
 		verify(survival.local).deliver(delivered.capture(), eq(false));
 		assertEquals("Alice", delivered.getValue().getSender().getUsername());
-		assertEquals("hello", delivered.getValue().getContent());
+		assertEquals(HELLO, delivered.getValue().getContent());
 		verify(creative.local, never()).deliver(any(), anyBoolean());
 		verify(lobby.renderer).showSent(message, null);
 		assertEquals(DeliveryStatus.DELIVERED_REMOTELY, message.getDeliveryStatus());
@@ -100,7 +104,7 @@ class DialogueNetworkDeliveryTest {
 
 	private Side side(String name) {
 		NodeId id = NodeId.of(name);
-		DefaultReplicationSystem replication = new DefaultReplicationSystem(id, clock, new JsonSerialization(), Runnable::run);
+		DefaultReplicationSystem replication = new DefaultReplicationSystem(id, clock, new SerializationServiceAdapter(), Runnable::run);
 		DefaultNetworkService network = new DefaultNetworkService(replication,
 				NetworkNode.builder().id(id).role(NodeRole.SERVER).version("dev").build(), Duration.ofSeconds(15));
 		network.attach(hub.transport(name), null);
@@ -121,7 +125,7 @@ class DialogueNetworkDeliveryTest {
 				.id(UUID.randomUUID().toString())
 				.sender(player("Alice"))
 				.recipientName(recipient)
-				.content("hello")
+				.content(HELLO)
 				.timestamp(Instant.now())
 				.deliveryStatus(DeliveryStatus.PENDING_DELIVERY)
 				.conversationId("conversation")
