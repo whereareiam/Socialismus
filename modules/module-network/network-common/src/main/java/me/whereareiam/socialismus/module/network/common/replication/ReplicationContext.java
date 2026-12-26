@@ -31,8 +31,10 @@ interface ReplicationContext {
 
 	/**
 	 * Sends an envelope to the other nodes; dropped while there is no transport.
+	 *
+	 * @return whether it went out over a connected transport
 	 */
-	void send(@NotNull Envelope envelope);
+	boolean send(@NotNull Envelope envelope);
 
 	/**
 	 * Returns the store, or {@code null} while the transport cannot store.

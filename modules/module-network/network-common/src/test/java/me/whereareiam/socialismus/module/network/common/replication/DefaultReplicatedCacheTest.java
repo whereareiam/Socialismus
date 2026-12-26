@@ -1,9 +1,11 @@
 package me.whereareiam.socialismus.module.network.common.replication;
 
+import me.whereareiam.socialismus.module.network.api.model.NodeId;
 import me.whereareiam.socialismus.module.network.api.replication.ReplicatedCache;
 import me.whereareiam.socialismus.module.network.api.replication.Versioned;
 import me.whereareiam.socialismus.module.network.common.TestNetwork;
 import me.whereareiam.socialismus.module.network.testing.InMemoryStore;
+import me.whereareiam.socialismus.module.network.testing.JsonSerialization;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -151,6 +153,51 @@ class DefaultReplicatedCacheTest {
 		ReplicatedCache<String> late = cache(network.node("late", store));
 
 		assertEquals(Optional.of("stored"), late.get("alice"));
+	}
+
+	@Test
+	void whatChangedWhileANodeWasAloneReachesTheOthers() {
+		TestNetwork.Node nodeA = network.node("a");
+		ReplicatedCache<String> a = cache(nodeA);
+		ReplicatedCache<String> b = cache(network.node("b"));
+		a.put("bob", "spying");
+
+		nodeA.transport().disconnect();
+		a.put("alice", "written alone");
+		a.remove("bob");
+		nodeA.transport().reconnect();
+
+		assertEquals(Optional.of("written alone"), b.get("alice"));
+		assertTrue(b.get("bob").isEmpty());
+	}
+
+	@Test
+	void whatChangedBeforeTheTransportCameReachesTheStoreAndTheOthers() {
+		InMemoryStore store = new InMemoryStore(network.clock);
+		ReplicatedCache<String> b = cache(network.node("b", store));
+		DefaultReplicationSystem starting = new DefaultReplicationSystem(NodeId.of("a"), network.clock, new JsonSerialization(), Runnable::run);
+		starting.cache(CACHE, String.class).put("alice", "written early");
+
+		starting.attach(network.hub.transport("a"), store);
+
+		assertEquals(Optional.of("written early"), b.get("alice"));
+		assertEquals(Optional.of("written early"), cache(network.node("late", store)).get("alice"));
+	}
+
+	@Test
+	void whatWentOutBeforeDoesNotComeBackThroughANodeThatWasAway() {
+		InMemoryStore store = new InMemoryStore(network.clock);
+		TestNetwork.Node nodeA = network.node("a", store);
+		ReplicatedCache<String> a = cache(nodeA);
+		ReplicatedCache<String> b = cache(network.node("b", store));
+		a.put("alice", "spying");
+
+		nodeA.transport().disconnect();
+		b.remove("alice");
+		nodeA.transport().reconnect();
+
+		assertTrue(b.get("alice").isEmpty());
+		assertTrue(store.get(CACHE, "alice").isEmpty());
 	}
 
 	@Test
