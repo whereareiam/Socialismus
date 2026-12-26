@@ -148,6 +148,7 @@ One server unless stated otherwise.
 - [x] The game's join message is hidden when `vanilla.joinMessage` is off
 - [x] The game's quit message is hidden when `vanilla.quitMessage` is off
 - [x] NeoForge servers behind a Velocity proxy share chat, private messages and tags; the journeys of `sync` and `mentionator` run on them
+- [x] A server and a proxy send how they are set up and their own errors, and nothing players wrote or a third-party module did
 - [ ] The BUKKIT jar on Paper 1.21.10 or newer recommends the PAPER jar
 - [ ] The PAPER jar refuses to start on Paper below 1.21.10 with a reason
 

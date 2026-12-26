@@ -66,7 +66,10 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 			MinecraftServer.MinecraftServerBuilder server = network.server(backend);
 			WorkspacePlan.WorkspacePlanBuilder workspace = WorkspacePlan.builder();
 			if (network.proxied() && Platform.CURRENT == Platform.NEOFORGE) forward(network, backend, server, workspace);
-			if (network.socialismus().contains(backend)) install(workspace, network, backend, socialismus, files);
+			if (network.socialismus().contains(backend)) {
+				install(workspace, network, backend, socialismus, files);
+				statistics(workspace, network, backend, socialismus).forEach(server::jvmArgument);
+			}
 			scenario.server(server.workspace(workspace.build()).build());
 		}
 		if (!network.proxied()) return scenario.entrypoint(network.entryServer()).build();
@@ -82,6 +85,7 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 				instantiate(change).accept(proxyFiles);
 			WorkspacePlan.WorkspacePlanBuilder workspace = WorkspacePlan.builder();
 			install(workspace, network, Network.PROXY, socialismus, proxyFiles);
+			statistics(workspace, network, Network.PROXY, socialismus).forEach(proxy::jvmArgument);
 			proxy.workspace(workspace.build());
 		}
 
@@ -175,6 +179,30 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 				.build()));
 	}
 
+	/**
+	 * Points FastStats at the journeys' stand-in, with the file an admin's server has since its second start, or turns
+	 * it off.
+	 *
+	 * @return the options of the process's Java
+	 */
+	private static List<String> statistics(
+			WorkspacePlan.WorkspacePlanBuilder workspace,
+			Network network,
+			String process,
+			Socialismus socialismus
+	) {
+		if (!socialismus.statistics()) return List.of("-Dfaststats.enabled=false");
+
+		workspace.asset(WorkspaceAsset.builder()
+				.group("statistics")
+				.source(AssetSource.text(StatisticsReceiver.config(name(socialismus))))
+				.target(Path.of(network.data(process)).resolveSibling("faststats").resolve("config.properties"))
+				.build());
+
+		String address = StatisticsReceiver.address();
+		return List.of("-Dfaststats.metrics-server=" + address, "-Dfaststats.error-tracker-server=" + address);
+	}
+
 	private static WorkspaceAsset moduleJar(String data, String artifact, String id) {
 		return WorkspaceAsset.builder()
 				.group("socialismus-modules")
@@ -231,7 +259,8 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 						Arrays.stream(socialismus.configure()).map(SocialismusScenarios::changeName).collect(Collectors.joining("+")),
 						Arrays.stream(socialismus.proxyConfigure()).map(SocialismusScenarios::changeName).collect(Collectors.joining("+")),
 						Versions.MINECRAFT,
-						network.proxied() ? "velocity" + Versions.VELOCITY : "")
+						network.proxied() ? "velocity" + Versions.VELOCITY : "",
+						socialismus.statistics() ? "statistics" : "")
 				.filter(part -> !part.isBlank())
 				.collect(Collectors.joining("-"))
 				.toLowerCase(Locale.ROOT);

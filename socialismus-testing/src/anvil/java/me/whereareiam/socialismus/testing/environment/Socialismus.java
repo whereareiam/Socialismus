@@ -81,4 +81,10 @@ public @interface Socialismus {
 	 * handling apart from its servers'.
 	 */
 	Class<? extends Consumer<ServerFiles>>[] proxyConfigure() default {};
+
+	/**
+	 * Whether Socialismus sends its statistics, to the {@link StatisticsReceiver} that stands for FastStats. They are off
+	 * otherwise, so no journey reports to the real one.
+	 */
+	boolean statistics() default false;
 }

@@ -20,7 +20,13 @@ public enum ModuleFixture {
 	 * A module that depends on {@link #JOURNEY_LIBRARY} and on the PacketEvents plugin, and logs what it reaches of
 	 * them and whether the library still serves it while it stops.
 	 */
-	JOURNEY_CONSUMER("module-journey-consumer", "journey-consumer");
+	JOURNEY_CONSUMER("module-journey-consumer", "journey-consumer"),
+
+	/**
+	 * A module that stands for a third-party one: when a player writes {@code fail}, it makes a listener of Socialismus
+	 * fail, and then fails itself.
+	 */
+	JOURNEY_FAULTY("module-journey-faulty", "journey-faulty");
 
 	private final String artifact;
 	private final String id;
