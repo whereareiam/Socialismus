@@ -17,6 +17,7 @@ import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.model.chat.trigger.RegexChatTrigger;
 import me.whereareiam.socialismus.model.chat.trigger.SymbolChatTrigger;
 import me.whereareiam.socialismus.model.condition.Recordings;
+import me.whereareiam.socialismus.model.condition.WaitingReason;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
@@ -101,9 +102,16 @@ public class ChatSelector {
 		// If nothing or conditions fail → alternative / fallback / notify
 		Optional<Verdict> senderResult = match == null ? Optional.empty() : writes(match.chat, message);
 		if (match == null || !passed(senderResult)) {
-			ChatMatch alternative = findSameSymbolAlternative(leadingSymbol, match != null ? match.chat : null, message, settings);
+			// A chat that only makes the sender wait keeps the message, so no other chat shows what it held back.
+			if (match != null && waits(senderResult)) return refuse(message, settings, match.chat, senderResult);
+
+			Candidate candidate = findSameSymbolAlternative(leadingSymbol, match != null ? match.chat : null, message, settings);
+			if (candidate != null && waits(candidate.result())) return refuse(message, settings, candidate.match().chat, candidate.result());
+
+			ChatMatch alternative = candidate == null ? null : candidate.match();
 			if (alternative == null) {
 				Fallback fallback = findFallback(message, settings);
+				if (waits(fallback.result())) return refuse(message, settings, fallback.chat(), fallback.result());
 				if (fallback.match() == null) {
 					// The sender hears why the chat they wrote for refused them; without one, why the fallback did.
 					if (match != null) notifyRefusal(message, settings, match.chat, senderResult, fallback.missing());
@@ -147,6 +155,24 @@ public class ChatSelector {
 
 	private static boolean passed(Optional<Verdict> verdict) {
 		return verdict.filter(Verdict::passed).isPresent();
+	}
+
+	/**
+	 * Returns whether a chat would take the sender's message, only not yet, such as while a cooldown runs.
+	 */
+	private static boolean waits(Optional<Verdict> verdict) {
+		return verdict.filter(Verdict.Failed.class::isInstance)
+				.map(Verdict.Failed.class::cast)
+				.flatMap(Verdict.Failed::reason)
+				.filter(WaitingReason.class::isInstance)
+				.isPresent();
+	}
+
+	private ChatMessage refuse(ChatMessage message, ChatSettings settings, InternalChat chat, Optional<Verdict> refusal) {
+		notifyRefusal(message, settings, chat, refusal, false);
+		message.setCancelled(true);
+
+		return message;
 	}
 
 	private Optional<String> detectLeadingSymbol(String plain) {
@@ -231,24 +257,21 @@ public class ChatSelector {
 	}
 
 	/**
-	 * Finds another chat bound to the same symbol whose sender conditions the sender meets, highest priority first.
+	 * Finds another chat bound to the same symbol that takes the sender or only makes them wait, highest priority first.
 	 */
-	private ChatMatch findSameSymbolAlternative(Optional<String> leadingSymbol, InternalChat current, ChatMessage msg, ChatSettings settings) {
+	private Candidate findSameSymbolAlternative(Optional<String> leadingSymbol, InternalChat current, ChatMessage msg, ChatSettings settings) {
 		if (leadingSymbol.isEmpty()) return null;
 
 		// Alternate chats for the same symbol, without stripping again.
 		String symbol = leadingSymbol.get();
-		InternalChat alt = containerService.getChatBySymbol(symbol).stream()
+		return containerService.getChatBySymbol(symbol).stream()
 				.filter(c -> !Objects.equals(c, current))
 				.filter(c -> !Objects.equals(c.getId(), settings.getFallback().getChat()))
 				.sorted(BY_PRIORITY_DESC)
-				.filter(c -> passed(writes(c, msg)))
+				.map(c -> new Candidate(new ChatMatch(c, findSymbolTrigger(c, symbol).orElse(null), true), writes(c, msg)))
+				.filter(candidate -> passed(candidate.result()) || waits(candidate.result()))
 				.findFirst()
 				.orElse(null);
-		if (alt == null) return null;
-
-		SymbolChatTrigger trig = findSymbolTrigger(alt, symbol).orElse(null);
-		return new ChatMatch(alt, trig, true);
 	}
 
 	/**
@@ -346,6 +369,12 @@ public class ChatSelector {
 		private final InternalChat chat;
 		private final ChatTrigger trigger;
 		private final boolean stripLeadingSymbol;
+	}
+
+	/**
+	 * Another chat of the message's symbol, and what it makes of the sender.
+	 */
+	private record Candidate(ChatMatch match, Optional<Verdict> result) {
 	}
 
 	/**

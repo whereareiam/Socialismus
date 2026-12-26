@@ -37,6 +37,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 import static me.whereareiam.conditia.testing.TestRequirements.yaml;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -187,6 +188,34 @@ class DefaultChatConditionsTest {
 	}
 
 	@Test
+	void aCooldownCountsOnlyForWhoeverMeetsItsWhen() {
+		Chat global = chat("global", """
+				- cooldown: 10s
+				  when: { permission: socialismus.chat.trusted }
+				- cooldown: 5m
+				  when: { not: { permission: socialismus.chat.trusted } }
+				""", "[]");
+		chatConditions.bind(global);
+		chatConditions.start();
+
+		assertEquals("5m", waitsAfterAMessage(global, alice));
+
+		SocialismusPlayer carol = mock(SocialismusPlayer.class);
+		when(carol.getUniqueId()).thenReturn(UUID.randomUUID());
+		when(carol.hasPermission("socialismus.chat.trusted")).thenReturn(true);
+		assertEquals("10s", waitsAfterAMessage(global, carol));
+	}
+
+	@Test
+	void aWhenThatNamesAnUnknownConditionStopsTheStartWithItsPath() {
+		chatConditions.bind(chat("global", "- { cooldown: 1m, when: { nothing: here } }", "[]"));
+
+		ConditionException exception = assertThrows(ConditionException.class, chatConditions::start);
+
+		assertEquals("chats.global.requires[0].when.nothing", exception.getPath());
+	}
+
+	@Test
 	void choosesTheLastFormatTheSenderMeets() {
 		ChatFormat plain = new ChatFormat(Content.of("plain"), Requirements.none());
 		ChatFormat local = new ChatFormat(Content.of("local"), ConditionLists.permission("socialismus.chat.local"));
@@ -200,6 +229,13 @@ class DefaultChatConditionsTest {
 
 	private ChatPlaces places(Chat chat) {
 		return chatConditions.of(chat).orElseThrow();
+	}
+
+	private String waitsAfterAMessage(Chat chat, SocialismusPlayer player) {
+		assertInstanceOf(Verdict.Passed.class, places(chat).writes(message(player))).record();
+		Verdict.Failed waiting = assertInstanceOf(Verdict.Failed.class, places(chat).writes(message(player)));
+
+		return waiting.reason().orElseThrow().values().get("remaining");
 	}
 
 	private static Chat chat(String id, String requires, String reaches) {

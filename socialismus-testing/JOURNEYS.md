@@ -96,6 +96,7 @@ One server unless stated otherwise.
 - [x] `same: world` keeps a chat to the players of the sender's world, however far
 - [x] A message that reaches nobody is kept back and tells its sender why, in the `chat.denied.recipient` text of the reason
 - [x] A `cooldown` in a chat's `requires` keeps a sender from writing again until it ends; another sender writes on
+- [x] A message a `cooldown` refuses reaches no fallback chat, and a line with a `when` counts only for the senders who meet it
 - [x] A `permission` condition decides who may send in a chat and who receives it
 - [x] A `world` condition keeps a chat to the players of its worlds
 - [x] A sender a chat's conditions refuse is told why in the `chat.denied` texts, or in the `conditions.denied` texts of
