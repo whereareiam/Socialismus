@@ -22,6 +22,9 @@ public class ChatMessageFactory {
         this.playerRegistry = playerRegistry;
     }
 
+    /**
+     * Makes the message of a chat event, which can carry it to its readers.
+     */
     public ChatMessage createChatMessage(UUID sender, Set<UUID> recipients, Component component) {
         final Random random = new Random();
 
@@ -37,7 +40,7 @@ public class ChatMessageFactory {
                 .recipients(socialismusRecipients)
                 .content(component)
                 .cancelled(false)
-                .vanillaSending(false)
+                .vanillaSending(true)
                 .build();
     }
 }

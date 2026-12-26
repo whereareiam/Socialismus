@@ -74,7 +74,8 @@ public class ChatMessage implements Written {
 	private boolean cancelled;
 
 	/**
-	 * Whether the message should be sent through Minecraft's vanilla chat system.
+	 * Whether a chat event of the server carries the message, so it may be sent through Minecraft's vanilla chat system.
+	 * Socialismus itself sends a message without one, such as one a command writes or another server relayed.
 	 */
 	private boolean vanillaSending;
 
