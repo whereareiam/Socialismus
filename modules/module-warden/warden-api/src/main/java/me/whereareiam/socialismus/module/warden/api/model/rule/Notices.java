@@ -27,7 +27,7 @@ public class Notices {
 
 	/**
 	 * What the staff is told, or nothing when left out; it knows {@code {player}}, {@code {rules}}, {@code {place}}
-	 * and {@code {message}}, which hides what was written in a confidential place.
+	 * and {@code {message}}, which hides a confidential text.
 	 */
 	@Merge(present = WhenPresent.KEEP_AS_WRITTEN)
 	private Display staff;

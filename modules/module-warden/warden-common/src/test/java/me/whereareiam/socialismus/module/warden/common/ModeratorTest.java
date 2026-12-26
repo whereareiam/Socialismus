@@ -148,6 +148,17 @@ class ModeratorTest {
 	}
 
 	@Test
+	void theStaffDoesNotReadAConfidentialChatMessage() {
+		warden.rules("rules:\n" + CENSORED.replace("outcome: censor", "outcome: censor, notify: { staff: \"{@warden.staff-notice}\" }"));
+		ChatMessage message = warden.message(alice, "rooms", "a badword");
+		message.setConfidential(true);
+
+		warden.writes(message);
+
+		assertTrue(told(staff).getFirst().endsWith("in chat rooms: (not shown, it is private)"), told(staff)::toString);
+	}
+
+	@Test
 	void aRuleLooksOnlyWhereItSays() {
 		warden.rules("""
 				rules:

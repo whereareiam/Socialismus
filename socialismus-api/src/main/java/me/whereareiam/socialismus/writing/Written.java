@@ -48,4 +48,15 @@ public interface Written {
 	default @NotNull Optional<String> channel() {
 		return Optional.empty();
 	}
+
+	/**
+	 * Returns whether this text is meant only for those it is sent to, wherever it was written, such as a chat message
+	 * for the members of a private group. What is written in a {@linkplain WritingPlace#confidential() confidential
+	 * place} is so without saying it.
+	 *
+	 * @return whether nobody else may be shown it, the staff included
+	 */
+	default boolean isConfidential() {
+		return false;
+	}
 }

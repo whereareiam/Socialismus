@@ -123,7 +123,7 @@ public class Reactions {
 						.player(writing.sender().getUsername())
 						.rules(broken.stream().map(each -> each.getRule().getId()).toList())
 						.place(place)
-						.message(writing.getPlace().isConfidential() ? null : text)
+						.message(writing.isConfidential() ? null : text)
 						.wordedBy(wording.getRule().getId())
 						.step(wording.getStep())
 						.build()));

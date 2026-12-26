@@ -69,6 +69,16 @@ public final class Writing {
 	}
 
 	/**
+	 * Returns whether the text is meant only for those it is sent to, because of its place or by itself. Whoever
+	 * reports on the text, such as to the staff, leaves it out then.
+	 *
+	 * @return whether nobody else may be shown it
+	 */
+	public boolean isConfidential() {
+		return place.isConfidential() || written.isConfidential();
+	}
+
+	/**
 	 * Returns what holds the text, for a handler that knows the place.
 	 *
 	 * @param place the place

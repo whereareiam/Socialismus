@@ -31,7 +31,7 @@ public interface WardenMessages {
 	Message staffNotice(String player, String rules, String place, String message);
 
 	/**
-	 * What the staff reads as {@code {message}} when the text was written in a confidential place.
+	 * What the staff reads as {@code {message}} when the text is confidential.
 	 */
 	@Default("<dark_gray>(not shown, it is private)</dark_gray>")
 	Message hidden();

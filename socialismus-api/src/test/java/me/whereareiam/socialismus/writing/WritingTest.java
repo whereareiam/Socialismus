@@ -36,6 +36,15 @@ class WritingTest {
 	}
 
 	@Test
+	void aTextIsConfidentialByItsPlaceOrByItself() {
+		assertFalse(writing.isConfidential());
+		assertTrue(new Writing(ChatMessage.PLACE.confidential(), message).isConfidential());
+
+		message.setConfidential(true);
+		assertTrue(writing.isConfidential());
+	}
+
+	@Test
 	void aKeptPartMovesWithTheTextAndIsNotReplaced() {
 		writing.replace(List.of(new ContentEdits.Edit(4, 7, Component.text("[2]!"), true)));
 		writing.replace(List.of(
