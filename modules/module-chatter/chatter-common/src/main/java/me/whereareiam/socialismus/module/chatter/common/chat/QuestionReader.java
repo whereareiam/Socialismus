@@ -23,7 +23,8 @@ import org.jetbrains.annotations.NotNull;
 public class QuestionReader {
 	/**
 	 * Where questions are read among the chat workers: after the chat (50) and its players (75) are known, before
-	 * Mentionator tags players (90) and the recipients are chosen (100), so a hidden question tags nobody.
+	 * the text goes through Writings (90), where Mentionator tags players, and the recipients are chosen (100), so a
+	 * hidden question tags nobody.
 	 */
 	public static final int PRIORITY = 80;
 

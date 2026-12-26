@@ -11,8 +11,8 @@ Install the Chatter jar in `plugins/Socialismus/modules/` (`plugins/socialismus/
 modules/chatter/
   settings.yml          how long an answer takes
   commands.yml          /ask
-  languages/en/
-    chatter.yml         the name answers are signed with, and the texts of the default answers
+  languages/
+    en.yml              the name answers are signed with, and the texts of the default answers
   answers/
     default.yml         commands, server-address, claim-help and starter-kit
 ```
@@ -102,10 +102,10 @@ In chat, a refused question stays unanswered. A question asked with `/ask` is in
 
 ## Texts and languages
 
-An answer may be written into its `display`, or pull in a text of a language file as `{@chatter.answers.claim-help}`, so each player reads it in their own language. Add texts under any key to `languages/<language>/chatter.yml`:
+An answer may be written into its `display`, or pull in a text of a language file as `{@chatter.answers.claim-help}`, so each player reads it in their own language. Add texts under any key to `languages/<language>.yml`:
 
 ```yaml
-# languages/de/chatter.yml
+# languages/de.yml
 name: "<aqua>Helfer</aqua>"
 answers:
   claim-help: "Halte eine goldene Schaufel und klicke zwei Ecken deines Landes an."
