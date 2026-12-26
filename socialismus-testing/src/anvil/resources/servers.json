@@ -2,7 +2,7 @@
   "minecraft": "26.3",
   "platforms": {
     "paper": {
-      "suites": ["chat", "commands", "platform", "sync", "upgrade", "modules", "chirper", "dialogue", "essentials", "bubbler", "database", "mentionator", "chatter", "swapper", "colorizer", "warden"],
+      "suites": ["chat", "commands", "platform", "sync", "upgrade", "modules", "chirper", "dialogue", "essentials", "bubbler", "database", "mentionator", "chatter", "swapper", "colorizer", "warden", "roomster"],
       "builds": {
         "1.16.5": "794",
         "1.19.4": "550",
@@ -15,7 +15,7 @@
       }
     },
     "spigot": {
-      "suites": ["chat", "commands", "platform", "sync", "upgrade", "modules", "chirper", "dialogue", "essentials", "bubbler", "database", "mentionator", "chatter", "swapper", "colorizer", "warden"],
+      "suites": ["chat", "commands", "platform", "sync", "upgrade", "modules", "chirper", "dialogue", "essentials", "bubbler", "database", "mentionator", "chatter", "swapper", "colorizer", "warden", "roomster"],
       "checks": ["platform", "bubbler"],
       "builds": {
         "1.16.5": "e8db52306a7a465a48a4acf6e346664667dec3ed9f6521ba3087efd6892d004c",
@@ -29,7 +29,7 @@
       }
     },
     "neoforge": {
-      "suites": ["chat", "commands", "platform", "sync", "modules", "chirper", "dialogue", "essentials", "database", "mentionator", "chatter", "swapper", "colorizer", "warden"],
+      "suites": ["chat", "commands", "platform", "sync", "modules", "chirper", "dialogue", "essentials", "database", "mentionator", "chatter", "swapper", "colorizer", "warden", "roomster"],
       "builds": {
         "1.21.1": "21.1.256",
         "1.21.11": "21.11.48",

@@ -317,9 +317,23 @@ Warden's rules on what players write, with rules of the journey's own unless it 
 - [x] A player with the bypass permission writes anything
 - [x] The default rules lower capitals, refuse links, and stop repeated messages and floods
 - [x] A private message of Dialogue is checked, and the staff is told of it without its text
+- [x] What is written in a private room of Roomster is checked, and the staff is told of it without its text
 - [x] On Bukkit's platforms the text of `/socialismus bubble` is checked
 - [x] With SocialismusNetwork, the staff on another backend is told, and offences follow the player there
 - [x] A proxy that owns chat moderates it
+
+## roomster
+
+Roomster's chat rooms, with its default files unless a journey writes its own.
+
+- [x] A player makes a room, invites another, and what they write with `/g` reaches its members only
+- [x] `/g` alone switches the chat into the room and back, and what was meant for a room the player lost reaches nobody
+- [x] With Dialogue, `/g` ends a conversation, and the player is told
+- [x] A member who muted the room no longer sees it, and one who was removed neither
+- [x] A public room is listed and joined without an invite; only players with the permission make one
+- [x] Rooms and their chat survive `/socialismus reload`
+- [x] With SocialismusNetwork, a player on another backend is invited, joins and reads the room there
+- [x] With SocialismusDatabase, a room and its members are back after a restart
 
 ## database
 

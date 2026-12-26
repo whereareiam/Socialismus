@@ -49,6 +49,7 @@ body:
         - label: Swapper
         - label: Colorizer
         - label: Warden
+        - label: Roomster
         - label: SocialismusRedis
         - label: SocialismusChannelizer
 

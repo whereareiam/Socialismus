@@ -141,6 +141,20 @@ public final class Player {
 	}
 
 	/**
+	 * Comes back to the network's entry server after {@link #leaves()}, and waits until the player can take messages.
+	 */
+	@NotNull
+	public Player returns() {
+		server = Network.of(anvil).entryServer();
+		PlayerWatch arrivals = anvil.processes().server(server).capability(Players.class).watch();
+		player.capability(Session.class).connect();
+		arrivals.joined(player, TIMEOUT);
+		takesMessages();
+
+		return this;
+	}
+
+	/**
 	 * Sends a chat message.
 	 */
 	@NotNull

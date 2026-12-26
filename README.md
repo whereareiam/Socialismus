@@ -35,7 +35,7 @@
   adding a touch of surprise to your chat.
 - [Colorizer](./modules/module-colorizer) - The chat colorist! Players choose the color or gradient of their messages.
   Ideal for adding a touch of personalization to your chat.
-- Roomster *[WIP]* - The group-chat guru! Create dedicated chat rooms, manage invites, and give your community a space
+- [Roomster](./modules/module-roomster) - The group-chat guru! Create dedicated chat rooms, manage invites, and give your community a space
   for focused discussion.
 - Bridger *[WIP]* - The connection expert! Seamlessly link your server with
   Discord using DiscordSRV and similar plugins.

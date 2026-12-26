@@ -36,6 +36,7 @@ public final class OfficialModules {
 			"dialogue",
 			"essentials",
 			"mentionator",
+			"roomster",
 			"socialismus-channelizer",
 			"socialismus-database",
 			"socialismus-link",
