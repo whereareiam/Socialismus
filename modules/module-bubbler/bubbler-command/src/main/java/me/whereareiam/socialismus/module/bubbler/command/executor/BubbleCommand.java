@@ -9,6 +9,7 @@ import me.whereareiam.socialismus.module.bubbler.api.BubbleCoordinationService;
 import me.whereareiam.socialismus.module.bubbler.api.model.bubble.BubbleMessage;
 import me.whereareiam.socialismus.module.bubbler.api.type.ActivatorType;
 import net.kyori.adventure.text.Component;
+import org.incendo.cloud.annotation.specifier.Greedy;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 
@@ -21,7 +22,7 @@ public class BubbleCommand {
 
 	@Definition("bubble")
 	@Command("socialismus bubble <message>")
-	public void onCommand(SocialismusPlayer player, @Argument(value = "message") String message) {
+	public void onCommand(SocialismusPlayer player, @Argument(value = "message") @Greedy String message) {
 		coordinationService.coordinate(BubbleMessage.builder()
 				.sender(player)
 				.recipients(Set.of())
