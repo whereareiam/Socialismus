@@ -5,7 +5,10 @@ import lombok.experimental.SuperBuilder;
 import me.whereareiam.socialismus.model.attribute.AttributeKey;
 import me.whereareiam.socialismus.model.chat.Chat;
 import me.whereareiam.socialismus.model.chat.ChatTrigger;
+import me.whereareiam.socialismus.model.condition.Recordings;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
+import me.whereareiam.socialismus.writing.WritingPlace;
+import me.whereareiam.socialismus.writing.Written;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -28,7 +31,12 @@ import java.util.concurrent.ConcurrentHashMap;
 @SuperBuilder(toBuilder = true)
 @NoArgsConstructor(force = true)
 @AllArgsConstructor
-public class ChatMessage {
+public class ChatMessage implements Written {
+	/**
+	 * Chat as a place where players write; its channel is the id of the chat.
+	 */
+	public static final WritingPlace<ChatMessage> PLACE = WritingPlace.of("chat", ChatMessage.class);
+
 	/**
 	 * Unique identifier for the message.
 	 */
@@ -77,6 +85,16 @@ public class ChatMessage {
 	@Getter(AccessLevel.NONE)
 	@Setter(AccessLevel.NONE)
 	private Map<AttributeKey<?>, Object> attributes = new ConcurrentHashMap<>();
+
+	@Override
+	public @NotNull Recordings recordings() {
+		return Recordings.of(this);
+	}
+
+	@Override
+	public @NotNull Optional<String> channel() {
+		return Optional.ofNullable(chat).map(Chat::getId);
+	}
 
 	/**
 	 * Returns an attribute of the message.

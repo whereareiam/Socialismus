@@ -16,11 +16,11 @@ import me.whereareiam.socialismus.module.mentionator.api.model.tagging.Tagging;
 import me.whereareiam.socialismus.module.mentionator.api.type.Mode;
 import me.whereareiam.socialismus.module.mentionator.common.condition.Catalog;
 import me.whereareiam.socialismus.module.mentionator.common.condition.MentionatorConditions;
-import me.whereareiam.socialismus.module.mentionator.common.tagging.ContentEdits;
 import me.whereareiam.socialismus.module.mentionator.common.tagging.Form;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.type.PlatformType;
 import me.whereareiam.socialismus.util.EventUtil;
+import me.whereareiam.socialismus.writing.ContentEdits;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

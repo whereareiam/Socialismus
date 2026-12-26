@@ -135,6 +135,50 @@ greet(player);
 passed.record();
 ```
 
+## Text players write
+
+Whatever a player writes, in chat, in a private message of Dialogue or with `/socialismus bubble`, passes the handlers of Socialismus's `Writings` before it is sent. A module that checks or changes text adds a handler for one step, and it works in every place:
+
+```java
+@RequiredArgsConstructor
+public final class NightlyQuiet implements WritingHandler {
+    private final GreeterMessages messages;
+
+    public WritingStep step() { return WritingStep.ADMIT; }
+
+    public void handle(Writing writing) {
+        if (isNight()) writing.refuse(messages.quietAtNight());      // nobody gets it, and the writer is told why
+    }
+}
+
+Writings writings = parentInjector.getInstance(Writings.class);
+writings.add(quiet);                                                 // in enable
+writings.remove(quiet);                                              // in disable
+```
+
+| Step | For |
+|------|-----|
+| `ADMIT` | whether the player may write here now, whatever the text says |
+| `MODERATE` | what the text says: refuse it, or replace parts of it |
+| `SWAP` | words that become others |
+| `TAG` | players the text names |
+| `COLOUR` | how the text looks, without changing what it says |
+
+The steps run in this order, and within one the handlers with the lower `order()` first. A handler reads `text()`, replaces parts of it with `replace(edits)`, and changes only its looks with `restyle(content)`. An edit may be `kept`, as a tag with its own colours is, and later handlers leave that part alone: ask `isChangeable(start, end)` before replacing one. `getPlace()` and `channel()` say where the text was written, such as `chat` and the id of the chat, and `in(ChatMessage.PLACE)` returns the chat message itself.
+
+A refusal is final: no later handler sees the text, no other chat takes it, and nothing is recorded. What should only happen once the text was sent, such as the `cooldown` of a passed verdict, goes into `whenSent`. A handler of `ADMIT` or `MODERATE` that throws refuses the text; at the other steps the text goes on without it. Handlers run on the thread the text arrives on, so they answer from memory.
+
+A module in which players write something of its own hands it in too, once, on the server that hosts the writer. What holds the text implements `Written`, and its place is named after the module's id:
+
+```java
+public static final WritingPlace<Note> PLACE = WritingPlace.of("greeter:note", Note.class);
+
+writings.addPlace(Note.PLACE);                                       // in enable
+if (writings.process(Note.PLACE, note).isRefused()) return;          // the writer was told why
+show(note);
+note.recordings().record();
+```
+
 ## Texts
 
 A module declares what it tells players as a Semantica `@Messages` interface, keyed under its id: each method is a text with its English default, its parameters the text's arguments. Semantica's processor checks every default when the module compiles and writes the implementation, `GeneratedGreeterMessages`, and the defaults into the jar:

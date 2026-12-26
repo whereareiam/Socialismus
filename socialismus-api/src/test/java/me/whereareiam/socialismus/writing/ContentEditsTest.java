@@ -1,4 +1,4 @@
-package me.whereareiam.socialismus.module.mentionator.common.tagging;
+package me.whereareiam.socialismus.writing;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -31,8 +31,21 @@ class ContentEditsTest {
 	}
 
 	@Test
-	void aPartAcrossTwoComponentsCannotBeChanged() {
-		assertTrue(ContentEdits.changeable(content, 3, 9));
-		assertFalse(ContentEdits.changeable(content, 7, 12));
+	void aPartAcrossTwoComponentsTakesTheLooksOfWhereItStarts() {
+		assertTrue(ContentEdits.changeable(content, 7, 12));
+
+		Component changed = ContentEdits.apply(content, List.of(new ContentEdits.Edit(7, 14, Component.text("***"))));
+
+		assertEquals("hi @Ste***\\@everyone", PlainTextComponentSerializer.plainText().serialize(changed));
+		assertEquals(NamedTextColor.WHITE, changed.color());
+		assertTrue(changed.children().contains(Component.text("***")));
+	}
+
+	@Test
+	void whatTheClientWordsItselfCannotBeChanged() {
+		Component item = Component.text("look: ").append(Component.translatable("item.minecraft.stone")).append(Component.text(" nice"));
+
+		assertFalse(ContentEdits.changeable(item, 4, 8));
+		assertTrue(ContentEdits.changeable(item, 0, 6));
 	}
 }

@@ -13,7 +13,6 @@ import me.whereareiam.socialismus.Reloadable;
 import me.whereareiam.socialismus.event.EventListener;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.integration.Integration;
-import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.model.scheduler.PeriodicalRunnableTask;
 import me.whereareiam.socialismus.module.ModuleContext;
 import me.whereareiam.socialismus.module.SocialisticModule;
@@ -36,7 +35,6 @@ import me.whereareiam.socialismus.module.mentionator.common.value.PlaceholderVal
 import me.whereareiam.socialismus.module.mentionator.network.MentionatorNetwork;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.registry.ResourceRegistry;
-import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.Scheduler;
@@ -45,6 +43,7 @@ import me.whereareiam.socialismus.service.chat.render.ChatMessageTransformer;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.store.Stores;
+import me.whereareiam.socialismus.writing.Writings;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -85,7 +84,7 @@ public class Mentionator implements SocialisticModule {
 						texts,
 						parentInjector.getInstance(EventManager.class),
 						parentInjector.getInstance(Stores.class),
-						parentInjector.getInstance(Key.get(new TypeLiteral<WorkerProcessor<ChatMessage>>() {})),
+						parentInjector.getInstance(Writings.class),
 						parentInjector.getInstance(ChatConditions.class),
 						parentInjector.getProvider(Key.get(new TypeLiteral<Set<Integration>>() {}))
 				),
@@ -106,7 +105,7 @@ public class Mentionator implements SocialisticModule {
 
 		listeners().forEach(eventManager()::register);
 		transformers().register(injector.getInstance(TagHighlighter.class));
-		injector.getInstance(Tagger.class).start();
+		injector.getInstance(Writings.class).add(injector.getInstance(Tagger.class));
 		injector.getInstance(Scheduler.class).schedule(PeriodicalRunnableTask.builder()
 				.module(ID)
 				.delay(REFRESH_MILLIS)
@@ -119,7 +118,7 @@ public class Mentionator implements SocialisticModule {
 	@Override
 	public void disable() {
 		injector.getInstance(Scheduler.class).cancelByModule(ID);
-		injector.getInstance(Tagger.class).stop();
+		injector.getInstance(Writings.class).remove(injector.getInstance(Tagger.class));
 		transformers().unregister(injector.getInstance(TagHighlighter.class));
 		listeners().forEach(eventManager()::unregister);
 		if (network != null) {
