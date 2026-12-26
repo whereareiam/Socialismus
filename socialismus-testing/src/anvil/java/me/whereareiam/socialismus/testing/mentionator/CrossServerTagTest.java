@@ -6,6 +6,7 @@ import me.whereareiam.socialismus.testing.environment.Module;
 import me.whereareiam.socialismus.testing.environment.Network;
 import me.whereareiam.socialismus.testing.environment.ServerFiles;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
+import me.whereareiam.socialismus.testing.environment.ThroughRedis;
 import me.whereareiam.socialismus.testing.journey.Player;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,7 @@ class CrossServerTagTest {
 			network = Network.BACKENDS,
 			containers = Container.REDIS,
 			modules = {Module.NETWORK, Module.REDIS, Module.MENTIONATOR},
-			configure = GlobalChatThroughRedis.class
+			configure = {ThroughRedis.class, GlobalChat.class}
 	)
 	void aPlayerOnAnotherBackendIsTaggedAndNotifiedThere(ScenarioContext anvil) {
 		Player alice = Player.joins(anvil, "Alice");
@@ -37,21 +38,10 @@ class CrossServerTagTest {
 		bob.hears("minecraft:block.note_block.pling");
 	}
 
-	/**
-	 * Global chat on every backend, and SocialismusRedis at the Redis container of the network.
-	 */
-	static final class GlobalChatThroughRedis implements Consumer<ServerFiles> {
+	static final class GlobalChat implements Consumer<ServerFiles> {
 		@Override
 		public void accept(ServerFiles files) {
 			MentionatorFiles.globalChat(files);
-			files.text("modules/socialismus-redis/settings.yml", """
-					redis:
-					  host: "${anvil.process.redis.host}"
-					  port: ${anvil.process.redis.port}
-					  password: ""
-					  ssl: false
-					  timeout: 2000
-					""");
 		}
 	}
 }

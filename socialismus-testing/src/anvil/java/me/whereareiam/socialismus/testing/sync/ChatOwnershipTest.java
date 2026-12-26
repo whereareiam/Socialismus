@@ -6,6 +6,7 @@ import me.whereareiam.socialismus.testing.environment.Module;
 import me.whereareiam.socialismus.testing.environment.Network;
 import me.whereareiam.socialismus.testing.environment.ServerFiles;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
+import me.whereareiam.socialismus.testing.environment.ThroughRedis;
 import me.whereareiam.socialismus.testing.journey.Console;
 import me.whereareiam.socialismus.testing.journey.Player;
 import org.junit.jupiter.api.Tag;
