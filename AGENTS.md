@@ -78,6 +78,7 @@ modules/module-dialogue/
 - modules stop in reverse dependency order, so a module still reaches what it depends on while it stops
 - a folder of files that each hold a list, such as `tags/` or `answers/`, is read with `ConfigFolder`
 - a module that keeps a chat message from everyone but its sender sets `ChatMessage.setSenderOnly(true)` in a chat worker below priority 90, before Mentionator tags players; the relay, bubbles and tags leave such a message alone
+- what has to follow a chat message, such as an answer to it, starts at `ChatDeliveredEvent`; at `ChatBroadcastEvent` the message is still to be sent, which takes a while on a busy server
 - run a command as the console with `PlatformInteractor.runAsConsole(command)`, and never put a text a player wrote into it
 - a module sees of Socialismus only the packages `ModuleHostFactory` exports: Socialismus's own, the libraries it provides and the server's API; a new library modules use joins that list
 - text players write passes the handlers of `Writings` (`me.whereareiam.socialismus.writing`) once, on the writer's server, before it is sent: a module that checks or changes text adds a `WritingHandler` for its step (`ADMIT`, `MODERATE`, `SWAP`, `TAG`, `COLOUR`), never a chat worker, and a module in which players write something of its own hands it in under a `WritingPlace` named `<module id>:<name>`, such as `dialogue:private`; neither side knows the other

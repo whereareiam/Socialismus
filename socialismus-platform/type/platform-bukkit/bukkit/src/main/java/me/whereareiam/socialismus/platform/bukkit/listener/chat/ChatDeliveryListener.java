@@ -3,6 +3,8 @@ package me.whereareiam.socialismus.platform.bukkit.listener.chat;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.socialismus.event.EventManager;
+import me.whereareiam.socialismus.event.chat.ChatDeliveredEvent;
 import me.whereareiam.socialismus.listener.DynamicListener;
 import me.whereareiam.socialismus.model.chat.message.FormattedChatMessage;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
@@ -31,6 +33,7 @@ public class ChatDeliveryListener implements DynamicListener<AsyncPlayerChatEven
 	private final ChatRenderService chatRenderService;
 	private final ChatHistoryContainerService chatHistory;
 	private final PlayerRegistry playerRegistry;
+	private final EventManager eventManager;
 
 	// The events another plugin ended before their last step are forgotten with the event.
 	private final Map<AsyncPlayerChatEvent, Delivery> deliveries = Collections.synchronizedMap(new WeakHashMap<>());
@@ -56,6 +59,12 @@ public class ChatDeliveryListener implements DynamicListener<AsyncPlayerChatEven
 			return;
 		}
 
+		deliver(event, delivery);
+		eventManager.call(new ChatDeliveredEvent(message));
+	}
+
+	private void deliver(AsyncPlayerChatEvent event, Delivery delivery) {
+		FormattedChatMessage message = delivery.message();
 		boolean edited = !event.getMessage().equals(delivery.text());
 		if (edited) message.setContent(ComponentUtil.getLEGACY_SECTION_SERIALIZER().deserialize(event.getMessage()));
 
