@@ -4,6 +4,7 @@ import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.socialismus.testing.environment.Container;
 import me.whereareiam.socialismus.testing.environment.Module;
 import me.whereareiam.socialismus.testing.environment.Network;
+import me.whereareiam.socialismus.testing.environment.ProxyOwnsChat;
 import me.whereareiam.socialismus.testing.environment.ServerFiles;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
 import me.whereareiam.socialismus.testing.environment.ThroughRedis;
@@ -11,7 +12,6 @@ import me.whereareiam.socialismus.testing.journey.Player;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.util.Map;
 import java.util.function.Consumer;
 
 import static me.whereareiam.socialismus.testing.environment.ServerFiles.chat;
@@ -40,21 +40,6 @@ class ProxyChatOwnerTest {
 		bob.sees("[P] Alice: through the proxy");
 		alice.neverSees("through the proxy");
 		bob.neverSees("through the proxy");
-	}
-
-	/**
-	 * The servers' SocialismusNetwork leaves chat to the proxy.
-	 */
-	static final class ProxyOwnsChat implements Consumer<ServerFiles> {
-		@Override
-		public void accept(ServerFiles files) {
-			files.put("modules/socialismus-network/settings.yml", Map.of("chat", Map.of(
-					"enabled", true,
-					"owner", "PROXY",
-					"preserveFormat", true,
-					"clearHistory", true
-			)));
-		}
 	}
 
 	/**

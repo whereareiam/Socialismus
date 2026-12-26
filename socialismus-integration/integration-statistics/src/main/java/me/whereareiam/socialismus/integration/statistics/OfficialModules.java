@@ -32,6 +32,7 @@ public final class OfficialModules {
 			"bubbler",
 			"chatter",
 			"chirper",
+			"colorizer",
 			"dialogue",
 			"essentials",
 			"mentionator",

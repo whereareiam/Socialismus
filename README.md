@@ -33,12 +33,12 @@
   before they write. Great for keeping busy chats calm.
 - [Swapper](./modules/module-swapper) - The message magician! Transform words into emojis, phrases, or anything you fancy. Perfect for
   adding a touch of surprise to your chat.
+- [Colorizer](./modules/module-colorizer) - The chat colorist! Players choose the color or gradient of their messages.
+  Ideal for adding a touch of personalization to your chat.
 - Roomster *[WIP]* - The group-chat guru! Create dedicated chat rooms, manage invites, and give your community a space
   for focused discussion.
 - Bridger *[WIP]* - The connection expert! Seamlessly link your server with
   Discord using DiscordSRV and similar plugins.
-- Colorizer *[WIP]* - The chat colorist! Allow players to select chat color
-  and message palette. Ideal for adding a touch of personalization to your chat.
 - Warden *[WIP]* - The chat cop! Keep your server safe and friendly with
   automatic moderation. Ideal for filtering out bad language, spam, or anything else you don’t want to see.
 - [Chatter](./modules/module-chatter) - Conditional chat helper! Your personal chat assistant

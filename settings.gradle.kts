@@ -185,6 +185,18 @@ project(":module-dialogue-network").projectDir = file("modules/module-dialogue/d
 include(":module-dialogue")
 project(":module-dialogue").projectDir = file("modules/module-dialogue/dialogue")
 
+include(":module-colorizer-api")
+project(":module-colorizer-api").projectDir = file("modules/module-colorizer/colorizer-api")
+
+include(":module-colorizer-common")
+project(":module-colorizer-common").projectDir = file("modules/module-colorizer/colorizer-common")
+
+include(":module-colorizer-command")
+project(":module-colorizer-command").projectDir = file("modules/module-colorizer/colorizer-command")
+
+include(":module-colorizer")
+project(":module-colorizer").projectDir = file("modules/module-colorizer/colorizer")
+
 include(":module-mentionator-api")
 project(":module-mentionator-api").projectDir = file("modules/module-mentionator/mentionator-api")
 

@@ -11,6 +11,7 @@ public enum Module {
 	MENTIONATOR("mentionator", "mentionator"),
 	CHATTER("chatter", "chatter"),
 	SWAPPER("swapper", "swapper"),
+	COLORIZER("colorizer", "colorizer"),
 	ESSENTIALS("essentials", "essentials"),
 	BUBBLER("bubbler", "bubbler"),
 	REDIS("redis", "socialismus-redis"),
