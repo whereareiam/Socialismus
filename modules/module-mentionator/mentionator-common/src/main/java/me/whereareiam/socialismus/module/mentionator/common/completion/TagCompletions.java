@@ -4,9 +4,6 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.socialismus.event.EventListener;
-import me.whereareiam.socialismus.event.base.SocialisticEvent;
-import me.whereareiam.socialismus.event.player.SocialismusPlayerAddedEvent;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.mentionator.api.MentionatorService;
 import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorSettings;
@@ -14,54 +11,30 @@ import me.whereareiam.socialismus.module.mentionator.api.model.tag.Tag;
 import me.whereareiam.socialismus.module.mentionator.common.tagging.Candidate;
 import me.whereareiam.socialismus.module.mentionator.common.tagging.Candidates;
 import me.whereareiam.socialismus.module.mentionator.common.tagging.Form;
-import me.whereareiam.socialismus.registry.PlayerRegistry;
-import me.whereareiam.socialismus.type.PlatformType;
+import me.whereareiam.socialismus.service.completion.ChatCompletionSource;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * Offers each player, as they type in chat, the tags they may use: a literal tag such as {@code @everyone} as it is
+ * The tags a player may use, to complete as they type in chat: a literal tag such as {@code @everyone} as it is
  * written, and a tag naming a player or a value with each name or value it may name. Bare forms are left to the
- * client, which completes names by itself. Only clients of game servers show them.
+ * client, which completes names by itself.
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
-public class ChatCompletions implements EventListener {
-	private final PlayerRegistry players;
+public class TagCompletions implements ChatCompletionSource {
 	private final MentionatorService service;
 	private final Candidates candidates;
 	private final Provider<MentionatorSettings> settings;
 
-	@SocialisticEvent
-	public void onAdded(SocialismusPlayerAddedEvent event) {
-		if (!PlatformType.isGameServer()) return;
-
-		offer(event.getPlayer(), candidates.all());
-	}
-
-	/**
-	 * Offers every player this server hosts their completions again, as players come and go.
-	 */
-	public void refresh() {
-		if (!PlatformType.isGameServer()) return;
-
-		List<Candidate> all = candidates.all();
-		players.getPlayers().forEach(player -> offer(player, all));
-	}
-
-	/**
-	 * Takes the offered completions back from every player, such as when Mentionator stops.
-	 */
-	public void clear() {
-		players.getPlayers().forEach(player -> player.setChatCompletions(List.of()));
-	}
-
-	private void offer(SocialismusPlayer player, List<Candidate> all) {
-		player.setChatCompletions(completions(player, service.usableTags(player), all, isSelfAllowed()));
+	@Override
+	public @NotNull Collection<String> words(@NotNull SocialismusPlayer player) {
+		return completions(player, service.usableTags(player), candidates.all(), isSelfAllowed());
 	}
 
 	/**

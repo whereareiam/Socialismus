@@ -20,7 +20,7 @@ import me.whereareiam.socialismus.module.mentionator.api.model.config.Mentionato
 import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorSettings;
 import me.whereareiam.socialismus.module.mentionator.command.CommandRegistrar;
 import me.whereareiam.socialismus.module.mentionator.common.CommonConfiguration;
-import me.whereareiam.socialismus.module.mentionator.common.completion.ChatCompletions;
+import me.whereareiam.socialismus.module.mentionator.common.completion.TagCompletions;
 import me.whereareiam.socialismus.module.mentionator.common.condition.MentionatorConditions;
 import me.whereareiam.socialismus.module.mentionator.common.condition.ReachedCondition;
 import me.whereareiam.socialismus.module.mentionator.common.condition.TargetedCondition;
@@ -40,6 +40,7 @@ import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.Scheduler;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.chat.render.ChatMessageTransformer;
+import me.whereareiam.socialismus.service.completion.ChatCompletions;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.store.Stores;
@@ -57,8 +58,7 @@ public class Mentionator implements SocialisticModule {
 	private static final String NETWORK = "socialismus-network";
 	private static final String DIALOGUE = "dialogue";
 	/**
-	 * How often placeholder values and chat completions are looked at again; each tag's {@code refresh} decides
-	 * whether its values are read.
+	 * How often placeholder values are looked at again; each tag's {@code refresh} decides whether its values are read.
 	 */
 	private static final long REFRESH_MILLIS = 5_000;
 
@@ -106,11 +106,12 @@ public class Mentionator implements SocialisticModule {
 		listeners().forEach(eventManager()::register);
 		transformers().register(injector.getInstance(TagHighlighter.class));
 		injector.getInstance(Writings.class).add(injector.getInstance(Tagger.class));
+		completions().add(injector.getInstance(TagCompletions.class));
 		injector.getInstance(Scheduler.class).schedule(PeriodicalRunnableTask.builder()
 				.module(ID)
 				.delay(REFRESH_MILLIS)
 				.period(REFRESH_MILLIS)
-				.runnable(this::refresh)
+				.runnable(injector.getInstance(PlaceholderValues.class)::refresh)
 				.build());
 		injector.getInstance(PlayerRegistry.class).getPlayers().forEach(player -> injector.getInstance(PlaceholderValues.class).read(player));
 	}
@@ -125,7 +126,7 @@ public class Mentionator implements SocialisticModule {
 			network.detach();
 			network = null;
 		}
-		injector.getInstance(ChatCompletions.class).clear();
+		completions().remove(injector.getInstance(TagCompletions.class));
 		injector.getInstance(MentionatorConditions.class).close();
 		Stream.of(
 				MentionatorSettingsProvider.class,
@@ -135,22 +136,20 @@ public class Mentionator implements SocialisticModule {
 		).map(injector::getInstance).forEach(reloadableRegistry::unregister);
 	}
 
-	private void refresh() {
-		injector.getInstance(PlaceholderValues.class).refresh();
-		injector.getInstance(ChatCompletions.class).refresh();
-	}
-
 	private List<EventListener> listeners() {
 		return List.of(
 				injector.getInstance(MentionatorConditions.class),
 				injector.getInstance(TagDispatch.class),
-				injector.getInstance(PlaceholderValues.class),
-				injector.getInstance(ChatCompletions.class)
+				injector.getInstance(PlaceholderValues.class)
 		);
 	}
 
 	private Registry<ChatMessageTransformer> transformers() {
 		return parentInjector.getInstance(Key.get(new TypeLiteral<Registry<ChatMessageTransformer>>() {}));
+	}
+
+	private ChatCompletions completions() {
+		return parentInjector.getInstance(ChatCompletions.class);
 	}
 
 	/**
