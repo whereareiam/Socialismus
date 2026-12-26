@@ -2,11 +2,18 @@ package me.whereareiam.socialismus.module.dialogue.common;
 
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Content;
+import me.whereareiam.socialismus.common.chat.DefaultChatFocus;
+import me.whereareiam.socialismus.common.event.EventController;
+import me.whereareiam.socialismus.event.chat.ChatReceivedEvent;
+import me.whereareiam.socialismus.logging.Logger;
+import me.whereareiam.socialismus.logging.LoggingHelper;
+import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
 import me.whereareiam.socialismus.module.dialogue.api.model.conversation.Conversation;
-import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationModes;
+import me.whereareiam.socialismus.module.dialogue.api.text.GeneratedDialogueMessages;
+import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationMode;
 import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationService;
 import me.whereareiam.socialismus.module.dialogue.common.delivery.MessageDeliveryCoordinator;
 import me.whereareiam.socialismus.module.dialogue.common.store.InMemoryConversationStore;
@@ -34,7 +41,9 @@ class DefaultDialogueServiceTest {
 	private final DialogueNotices notices = mock(DialogueNotices.class);
 	private final PlayerRegistry playerRegistry = mock(PlayerRegistry.class);
 	private final PrivateWriting writing = mock(PrivateWriting.class);
-	private final ConversationModes conversationModes = new ConversationModes();
+	private final EventController events = new EventController();
+	private final ConversationMode conversationMode =
+			new ConversationMode(new DefaultChatFocus(playerRegistry, events), new GeneratedDialogueMessages());
 	private final DialogueSettings settings = TestDataBuilder.defaultSettings();
 	private final ConversationService conversationService =
 			new ConversationService(new InMemoryConversationStore(), () -> settings);
@@ -46,6 +55,7 @@ class DefaultDialogueServiceTest {
 
 	@BeforeEach
 	void setUp() {
+		Logger.init(mock(LoggingHelper.class));
 		when(playerRegistry.getPlayerData(anyString())).thenReturn(Optional.empty());
 		when(conditions.judge(any(), any(), any())).thenReturn(MessagingConditions.Judgement.ALLOWED);
 		when(writing.write(any(), anyString(), anyString())).thenAnswer(call -> Optional.of(TestDataBuilder
@@ -61,7 +71,7 @@ class DefaultDialogueServiceTest {
 				notices,
 				playerRegistry,
 				() -> settings,
-				conversationModes,
+				conversationMode,
 				mock(SenderPrivileges.class)
 		);
 	}
@@ -109,11 +119,22 @@ class DefaultDialogueServiceTest {
 
 		dialogueService.converse(alice, "bob");
 		assertEquals(Optional.of("Bob"), dialogueService.conversationPartner(alice));
-		verify(notices).conversationEntered(alice, "Bob");
 
 		dialogueService.converse(alice, "BOB");
 		assertEquals(Optional.empty(), dialogueService.conversationPartner(alice));
-		verify(notices).conversationLeft(alice, "Bob");
+	}
+
+	@Test
+	void theChatOfAPlayerInConversationModeGoesToTheirPartner() {
+		online(bob);
+		dialogueService.converse(alice, "bob");
+		ChatReceivedEvent event = new ChatReceivedEvent(ChatMessage.builder().sender(alice).content(Component.text("hi there")).build());
+
+		events.call(event);
+
+		assertTrue(event.isCancelled());
+		assertEquals("Bob", delivered().getRecipientName());
+		assertEquals(Component.text("hi there"), delivered().getContent());
 	}
 
 	@Test

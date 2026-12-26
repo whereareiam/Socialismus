@@ -53,14 +53,6 @@ public class DialogueNotices {
 		send(player, messages.messaging().conversationMode().unavailable());
 	}
 
-	public void conversationEntered(@NotNull SocialismusPlayer player, @NotNull String partner) {
-		send(player, messages.messaging().conversationMode().entered(partner));
-	}
-
-	public void conversationLeft(@NotNull SocialismusPlayer player, @NotNull String partner) {
-		send(player, messages.messaging().conversationMode().left(partner));
-	}
-
 	/**
 	 * Tells the sender why their message did not reach the recipient.
 	 *

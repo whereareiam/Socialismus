@@ -10,7 +10,7 @@ import me.whereareiam.socialismus.module.dialogue.api.model.Message;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
 import me.whereareiam.socialismus.module.dialogue.api.model.conversation.Conversation;
 import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
-import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationModes;
+import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationMode;
 import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationService;
 import me.whereareiam.socialismus.module.dialogue.common.delivery.MessageDeliveryCoordinator;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
@@ -30,7 +30,7 @@ public final class DefaultDialogueService implements DialogueService {
 	private final DialogueNotices notices;
 	private final PlayerRegistry playerRegistry;
 	private final Provider<DialogueSettings> settings;
-	private final ConversationModes conversationModes;
+	private final ConversationMode conversationMode;
 	private final SenderPrivileges privileges;
 
 	@Override
@@ -108,19 +108,16 @@ public final class DefaultDialogueService implements DialogueService {
 			return;
 		}
 
-		Optional<String> current = conversationModes.partnerOf(player.getUniqueId());
-		if (current.isPresent() && current.get().equalsIgnoreCase(partner)) {
-			conversationModes.leave(player.getUniqueId());
-			notices.conversationLeft(player, current.get());
+		if (conversationMode.partnerOf(player).filter(partner::equalsIgnoreCase).isPresent()) {
+			conversationMode.leave(player);
 			return;
 		}
 
-		conversationModes.enter(player.getUniqueId(), partner);
-		notices.conversationEntered(player, partner);
+		conversationMode.enter(player, partner, text -> send(player, partner, text));
 	}
 
 	@Override
 	public @NotNull Optional<String> conversationPartner(@NotNull SocialismusPlayer player) {
-		return conversationModes.partnerOf(player.getUniqueId());
+		return conversationMode.partnerOf(player);
 	}
 }

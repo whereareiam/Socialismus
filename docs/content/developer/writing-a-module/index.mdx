@@ -181,6 +181,34 @@ note.recordings().record();
 
 A place whose text only its writer and its readers may see, such as a private message, is `WritingPlace.of(...).confidential()`: whoever reports on it, such as Warden to the staff, leaves the text out.
 
+## Switching a player's chat
+
+A module can switch what a player writes in chat to something of its own, as Dialogue does for a conversation and Roomster for a room. It hands Socialismus's `ChatFocus` a target:
+
+```java
+@RequiredArgsConstructor
+public final class NoteTarget implements FocusTarget {
+    private final GreeterMessages messages;
+    private final Notes notes;
+
+    public String module() { return "greeter"; }
+
+    public Message entered() { return messages.noteStarted(); }       // told when the chat goes here
+    public Message left() { return messages.noteClosed(); }           // told when it goes here no longer
+
+    public boolean take(ChatMessage message) {
+        notes.add(message.getSender(), message.getContent());
+        return false;                                                // it does not go on through chat
+    }
+}
+
+ChatFocus focus = parentInjector.getInstance(ChatFocus.class);
+focus.enter(player, target);                                         // focus.leave(player) switches back
+focus.close("greeter");                                              // in disable
+```
+
+A player's chat goes to one target at a time: a new one replaces the old, whichever module it is from, and the player is told both. It ends when the player leaves the server. A target that returns `true` lets the message go on through chat and gives it its chat with `setChat` first. Only what is written in chat is switched; a message a command writes into a chat goes there. When a target throws, the message is sent nowhere.
+
 ## Texts
 
 A module declares what it tells players as a Semantica `@Messages` interface, keyed under its id: each method is a text with its English default, its parameters the text's arguments. Semantica's processor checks every default when the module compiles and writes the implementation, `GeneratedGreeterMessages`, and the defaults into the jar:
