@@ -5,6 +5,7 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.conditia.result.Verdict;
 import me.whereareiam.socialismus.common.chat.toggle.ChatToggles;
+import me.whereareiam.socialismus.event.chat.ChatHeldBackEvent;
 import me.whereareiam.socialismus.event.chat.recipient.RecipientsSelectedEvent;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.model.Worker;
@@ -27,7 +28,7 @@ import java.util.Set;
 /**
  * Keeps the players a message reaches: those its chat's {@code reaches} lets through and who did not turn the chat
  * off. A message that reaches nobody but its sender is kept back when {@code notifications.nobody} is on, and the
- * sender is told why.
+ * sender is told why, unless a listener of {@link ChatHeldBackEvent} lets it go out to them.
  */
 @Singleton
 public class RecipientSelector {
@@ -63,6 +64,11 @@ public class RecipientSelector {
 
 		Chat chat = chatMessage.getChat();
 		SocialismusPlayer sender = chatMessage.getSender();
+		if (chatMessage.isSenderOnly()) {
+			chatMessage.setRecipients(new HashSet<>(Set.of(sender)));
+			return chatMessage;
+		}
+
 		ChatSettings settings = settingsProvider.get();
 		int beforeCount = chatMessage.getRecipients().size();
 
@@ -85,10 +91,22 @@ public class RecipientSelector {
 		boolean reachesOthers = finalRecipients.stream().anyMatch(recipient -> recipient != sender);
 		if (reachesOthers || !settings.getNotifications().isNobody()) return chatMessage;
 
-		if (sender.isHostedHere()) nobody.tell(sender, chat, refusals);
-		chatMessage.setCancelled(true);
+		holdBack(chatMessage, refusals);
 
 		return chatMessage;
+	}
+
+	// A message of a player hosted elsewhere that reaches nobody here is simply not shown here.
+	private void holdBack(ChatMessage message, List<Verdict.Failed> refusals) {
+		if (!message.getSender().isHostedHere()) {
+			message.setCancelled(true);
+			return;
+		}
+
+		EventUtil.callEvent(new ChatHeldBackEvent(message), () -> {
+			nobody.tell(message.getSender(), message.getChat(), refusals);
+			message.setCancelled(true);
+		});
 	}
 
 	private Set<SocialismusPlayer> reached(ChatPlaces places, ChatMessage message, List<Verdict.Failed> refusals, boolean reachesToggledOff) {

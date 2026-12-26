@@ -75,6 +75,18 @@ class ChatRelayTest {
 	}
 
 	@Test
+	void aMessageForItsSenderOnlyIsNotSentOn() {
+		Side lobby = side("lobby");
+		Side survival = side("survival");
+		FormattedChatMessage message = message(player("Alice", null), GLOBAL);
+		message.setSenderOnly(true);
+
+		lobby.relay.onChatBroadcast(new ChatBroadcastEvent(message, false));
+
+		verify(survival.coordination, never()).relay(any(FormattedChatMessage.class));
+	}
+
+	@Test
 	void aMessageFromAnotherNodeOrCancelledIsNotSentOn() {
 		Side lobby = side("lobby");
 		Side survival = side("survival");

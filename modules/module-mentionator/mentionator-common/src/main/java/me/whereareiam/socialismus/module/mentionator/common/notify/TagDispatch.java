@@ -22,7 +22,8 @@ public class TagDispatch implements EventListener {
 	@SocialisticEvent(EventOrder.HIGHEST)
 	public void onBroadcast(ChatBroadcastEvent event) {
 		FormattedChatMessage message = event.getChatMessage();
-		if (event.isCancelled() || message == null || message.isCancelled() || !message.getSender().isHostedHere()) return;
+		if (event.isCancelled() || message == null || message.isCancelled() || message.isSenderOnly()) return;
+		if (!message.getSender().isHostedHere()) return;
 
 		message.getAttribute(Tagging.ATTRIBUTE).ifPresent(tagging -> notifier.dispatch(message, tagging));
 	}

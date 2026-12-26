@@ -79,6 +79,12 @@ public class ChatMessage implements Written {
 	private boolean vanillaSending;
 
 	/**
+	 * Whether only its sender sees the message, such as a question a module answers without showing it to others: it
+	 * is written like any other, but reaches no other player, goes to no other server and raises no bubble or tag.
+	 */
+	private boolean senderOnly;
+
+	/**
 	 * What the message carries for those who know the keys, such as where it came from on a network.
 	 */
 	@Builder.Default

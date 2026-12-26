@@ -7,6 +7,7 @@ import me.whereareiam.socialismus.common.config.SerializationServiceAdapter;
 import me.whereareiam.socialismus.common.config.defaults.chat.ChatSettingsDefaults;
 import me.whereareiam.socialismus.common.store.DefaultStores;
 import me.whereareiam.socialismus.event.EventManager;
+import me.whereareiam.socialismus.event.chat.ChatHeldBackEvent;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.model.Worker;
@@ -46,6 +47,7 @@ class RecipientSelectorTest {
 	private final ChatPlaces places = mock(ChatPlaces.class);
 	private final ChatToggleConditions toggleConditions = mock(ChatToggleConditions.class);
 	private final NobodyNotice nobody = mock(NobodyNotice.class);
+	private final EventManager events = mock(EventManager.class);
 	private final SocialismusPlayer alice = player("Alice");
 	private final SocialismusPlayer bob = player("Bob");
 	private final SocialismusPlayer carol = player("Carol");
@@ -56,7 +58,7 @@ class RecipientSelectorTest {
 	@SuppressWarnings("unchecked")
 	void setUp() {
 		Logger.init(mock(LoggingHelper.class));
-		EventUtil.initialize(mock(EventManager.class));
+		EventUtil.initialize(events);
 		WorkerProcessor<ChatMessage> processor = mock(WorkerProcessor.class);
 		when(conditions.of(any())).thenReturn(Optional.of(places));
 		when(places.reaches(any(), any())).thenReturn(new Verdict.Passed());
@@ -106,6 +108,36 @@ class RecipientSelectorTest {
 
 		assertTrue(message.isCancelled());
 		verify(nobody).tell(alice, message.getChat(), List.of(far, far));
+	}
+
+	@Test
+	void aListenerThatTakesTheMessageLetsItGoOutToItsSender() {
+		settings.getNotifications().setNobody(true);
+		when(places.reaches(any(), any())).thenReturn(refused("chats.global.reaches[0].nearby"));
+		when(places.reaches(eq(alice), any())).thenReturn(new Verdict.Passed());
+		doAnswer(call -> {
+			call.<ChatHeldBackEvent>getArgument(0).setCancelled(true);
+			return null;
+		}).when(events).call(any(ChatHeldBackEvent.class));
+
+		ChatMessage message = selector.apply(message(chat(true)));
+
+		assertFalse(message.isCancelled());
+		assertEquals(Set.of(alice), Set.copyOf(message.getRecipients()));
+		verify(nobody, never()).tell(any(), any(), any());
+	}
+
+	@Test
+	void aMessageForItsSenderOnlyReachesNobodyElse_AndNobodyIsMissed() {
+		settings.getNotifications().setNobody(true);
+		ChatMessage message = message(chat(true));
+		message.setSenderOnly(true);
+
+		selector.apply(message);
+
+		assertFalse(message.isCancelled());
+		assertEquals(Set.of(alice), Set.copyOf(message.getRecipients()));
+		verify(events, never()).call(any());
 	}
 
 	@Test

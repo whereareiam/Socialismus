@@ -18,7 +18,7 @@ public class ChatBroadcastListener implements EventListener {
 
 	@SocialisticEvent(EventOrder.NORMAL)
 	public void onChatBroadcast(ChatBroadcastEvent event) {
-		if (!event.getChatMessage().getSender().isHostedHere()) return;
+		if (!event.getChatMessage().getSender().isHostedHere() || event.getChatMessage().isSenderOnly()) return;
 
 		coordinationService.coordinate(BubbleMessage.builder()
 				.sender(event.getChatMessage().getSender())

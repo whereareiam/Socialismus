@@ -32,6 +32,7 @@ public class FormattedChatMessage extends ChatMessage {
 				.chat(msg.getChat())
 				.cancelled(msg.isCancelled())
 				.vanillaSending(vanillaSending)
+				.senderOnly(msg.isSenderOnly())
 				.format(format)
 				.build();
 		msg.getAttributes().forEach((key, value) -> copy(formatted, key, value));

@@ -114,6 +114,14 @@ class TaggerTest {
 	}
 
 	@Test
+	void aMessageForItsSenderOnlyTagsNobody() {
+		ChatMessage message = message(alex, "hi steve");
+		message.setSenderOnly(true);
+
+		assertTrue(tag(message).getAttribute(Tagging.ATTRIBUTE).isEmpty());
+	}
+
+	@Test
 	void aPlayerDoesNotTagThemselves() {
 		ChatMessage message = tag(message(alex, "I am @Alex"));
 
