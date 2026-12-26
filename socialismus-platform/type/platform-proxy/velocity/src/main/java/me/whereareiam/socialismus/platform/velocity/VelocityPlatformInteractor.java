@@ -9,6 +9,7 @@ import me.whereareiam.socialismus.service.PlatformInteractor;
 import me.whereareiam.socialismus.type.BroadcastTarget;
 import me.whereareiam.socialismus.type.Version;
 import net.kyori.adventure.text.Component;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -24,6 +25,11 @@ public class VelocityPlatformInteractor implements PlatformInteractor {
 			case PLAYERS -> proxyServer.getAllPlayers().forEach(player -> player.sendMessage(component));
 			case CONSOLE -> proxyServer.getConsoleCommandSource().sendMessage(component);
 		}
+	}
+
+	@Override
+	public void runAsConsole(@NotNull String command) {
+		proxyServer.getCommandManager().executeAsync(proxyServer.getConsoleCommandSource(), command);
 	}
 
 	@Override
