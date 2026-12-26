@@ -15,13 +15,8 @@ import java.util.List;
  * Component content = place.of(sender).read(text);
  * }</pre>
  *
- * <p>Text read somewhere the writer's conditions cannot be checked, such as on another server of a network, carries
- * the id of the style chosen where it was written, and is read with {@link #style(String)} there:</p>
- *
- * <pre>{@code
- * message.setStyle(place.of(sender).id());                         // where the player wrote
- * Component content = styles.style(message.getStyle()).read(text); // wherever it is shown
- * }</pre>
+ * <p>A text is read once, on the server that hosts its writer, where their conditions can be checked, and travels to
+ * other servers as it was read.</p>
  *
  * <p>Tags that act on whoever reads a message or make the server look something up ({@code click}, {@code insert},
  * {@code nbt}, {@code selector}, {@code score}, {@code newline}, {@code reset}) are never read, whatever a style
@@ -38,12 +33,4 @@ public interface Styles {
 	 *                        then is checked when they are
 	 */
 	@NotNull StylePlace place(@NotNull String path, @NotNull List<String> accepted);
-
-	/**
-	 * Finds a style by its id, for text whose style was chosen elsewhere.
-	 *
-	 * @param id the style's id
-	 * @return the style, {@link TextStyle#PLAIN} when no style has the id, such as one another server defines
-	 */
-	@NotNull TextStyle style(@NotNull String id);
 }

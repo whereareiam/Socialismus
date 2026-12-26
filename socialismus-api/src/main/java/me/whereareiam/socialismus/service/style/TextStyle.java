@@ -28,8 +28,7 @@ public interface TextStyle {
 	};
 
 	/**
-	 * Returns the style's id, which travels with text read elsewhere, such as a private message on another server;
-	 * {@code plain} for {@link #PLAIN}.
+	 * Returns the style's id; {@code plain} for {@link #PLAIN}.
 	 *
 	 * @return the id
 	 */
