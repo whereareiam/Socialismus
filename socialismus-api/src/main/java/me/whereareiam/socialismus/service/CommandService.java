@@ -59,8 +59,15 @@ public interface CommandService {
 	 * Registers a pre-instantiated command object with its definition.
 	 * Use this when your module has its own injector with custom bindings.
 	 * The command object should contain Cloud annotations (@Command, @Definition, etc.).
+	 * <p>
+	 * Leave {@link @Definition} out for a command an administrator creates in a file: its definition is then the one
+	 * given here, so one class serves as many commands as there are keys.
+	 * <pre>{@code
+	 * for (Catalog catalog : catalogs)
+	 *     commands.registerCommandInstance("swapper:" + catalog.getId(), catalog.getCommand(), new CatalogCommand(catalog));
+	 * }</pre>
 	 *
-	 * @param key the key that matches the @Definition annotation value
+	 * @param key the key that matches the @Definition annotation value, or names the command where it has none
 	 * @param definition the CommandDefinition for this command
 	 * @param commandInstance the pre-instantiated command object
 	 */
