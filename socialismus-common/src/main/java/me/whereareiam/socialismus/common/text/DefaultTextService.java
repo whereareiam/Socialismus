@@ -12,6 +12,7 @@ import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.catalog.Catalog;
 import me.whereareiam.semantica.catalog.Layer;
 import me.whereareiam.semantica.common.Semantica;
+import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.issue.Issue;
 import me.whereareiam.semantica.source.file.ClasspathSource;
 import me.whereareiam.semantica.source.file.FileSource;
@@ -44,6 +45,12 @@ import java.util.stream.Stream;
  */
 @Singleton
 public class DefaultTextService implements TextService, EventListener {
+	/**
+	 * The tags the texts of files may hold: every one, also clicks and hovers, since the files are the
+	 * administrator's. What a player wrote is a value of a text, whose tags are never read.
+	 */
+	public static final TagPolicy POLICY = TagPolicy.of(TagPolicy.Group.values());
+
 	/**
 	 * The language the declared defaults are written in.
 	 */
@@ -180,7 +187,7 @@ public class DefaultTextService implements TextService, EventListener {
 				: DEFAULTS;
 		boolean clientLanguage = language == null || language.getPlayers() != Settings.Language.Players.FALLBACK;
 
-		Messenger<SocialismusSender, Component> built = messengers.create(semantica, fallback, clientLanguage, conditions);
+		Messenger<SocialismusSender, Component> built = messengers.create(semantica, POLICY, fallback, clientLanguage, conditions);
 		displays.forEach((owner, file) -> addDisplay(built, owner, file));
 
 		return built;
