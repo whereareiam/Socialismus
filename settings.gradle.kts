@@ -239,6 +239,21 @@ project(":module-swapper-command").projectDir = file("modules/module-swapper/swa
 include(":module-swapper")
 project(":module-swapper").projectDir = file("modules/module-swapper/swapper")
 
+include(":module-warden-api")
+project(":module-warden-api").projectDir = file("modules/module-warden/warden-api")
+
+include(":module-warden-common")
+project(":module-warden-common").projectDir = file("modules/module-warden/warden-common")
+
+include(":module-warden-command")
+project(":module-warden-command").projectDir = file("modules/module-warden/warden-command")
+
+include(":module-warden-network")
+project(":module-warden-network").projectDir = file("modules/module-warden/warden-network")
+
+include(":module-warden")
+project(":module-warden").projectDir = file("modules/module-warden/warden")
+
 include(":module-database-api")
 project(":module-database-api").projectDir = file("modules/module-database/database-api")
 

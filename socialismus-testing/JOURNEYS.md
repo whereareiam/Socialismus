@@ -308,6 +308,19 @@ Colorizer with its default palettes, and a global chat whose format has a colour
 - [x] On a proxy that owns chat, `/color` on the proxy colors what players write on its backends
 - [ ] A choice outlives a restart with SocialismusDatabase
 
+## warden
+
+Warden's rules on what players write, with rules of the journey's own unless it names the default ones.
+
+- [x] A broken rule takes the words out of a message or refuses it, the writer reads why, and the staff reads what was written
+- [x] The second offence of a rule gets a stricter reaction, whose command the console runs; `/socialismus offences` lists offences and `/socialismus forgive` forgets them
+- [x] A player with the bypass permission writes anything
+- [x] The default rules lower capitals, refuse links, and stop repeated messages and floods
+- [x] A private message of Dialogue is checked, and the staff is told of it without its text
+- [x] On Bukkit's platforms the text of `/socialismus bubble` is checked
+- [x] With SocialismusNetwork, the staff on another backend is told, and offences follow the player there
+- [x] A proxy that owns chat moderates it
+
 ## database
 
 SocialismusDatabase on one server; its tests against PostgreSQL and MariaDB run in containers in

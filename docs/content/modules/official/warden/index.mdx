@@ -1,0 +1,215 @@
+---
+title: Warden
+description: Rules on what players write - bad language, links, spam and capitals - and what happens when one is broken.
+---
+
+Warden reads what players write and holds it to your rules. A rule says what it looks for, where, and what happens: the text is refused, the words are taken out of it, or only the staff hears of it.
+
+Install the Warden jar in `plugins/Socialismus/modules/` (`plugins/socialismus/modules/` on Velocity) next to Socialismus. Its files are in `modules/warden/`:
+
+```text
+modules/warden/
+  settings.yml          a few times, who is not checked, and who counts as staff
+  commands.yml          /socialismus offences and /socialismus forgive
+  languages/
+    en.yml              what players and staff are told
+  rules/
+    language.yml        insults and slurs
+    links.yml           links and addresses
+    spam.yml            repeated messages, floods and capitals
+  dictionaries/
+    insults.yml         words that rules look for or leave alone
+    slurs.yml
+    harmless.yml
+    websites.yml
+```
+
+Warden writes its rules and dictionaries only while their folder is empty. Add your own files next to them; every file is read. After a change, run `/socialismus reload`: a rule that cannot work is named in the console, and the previous rules stay in force.
+
+Every default rule is on except `slurs`: which words your server never tolerates is for you to write into `dictionaries/slurs.yml` before you enable it. Put your own website into `dictionaries/websites.yml`, or players cannot name it.
+
+## Rules
+
+```yaml
+# rules/market.yml
+rules:
+  - id: "adverts"
+    check:
+      words:
+        in: [adverts]
+    places:
+      - chat: [global, local]
+      - bubbler:bubble
+    reaction:
+      outcome: refuse
+      notify:
+        sender: "<white>Please advertise in the trade chat, <gray>{player}</gray>.</white>"
+        staff: "{@warden.staff-notice}"
+    requires:
+      - not: { permission: rank.trader }
+```
+
+| Field | What it does |
+|-------|--------------|
+| `id` | the rule's name; no two rules share one, and offences are counted under it |
+| `enabled` | whether it is in force; `true` when left out |
+| `check` | what it looks for: one of the [checks](#checks) |
+| `places` | where it looks; [everywhere](#places) when left out |
+| `reaction` | what happens to the text and who is told; see [Reactions](#reactions) |
+| `escalation` | stricter reactions for players who go on; see [Offences](#offences) |
+| `requires` | whom it is for: a list of [conditions](../../../configuration/conditions/index.mdx) about the player who writes; everyone when left out |
+
+A text is held to every rule. When it breaks several, the strictest outcome counts, the commands of each rule run, and the staff gets one notice that names them all.
+
+### Checks
+
+| Check | Finds | Settings |
+|-------|-------|----------|
+| `words` | the entries of dictionaries | `in`: the dictionaries; `except`: dictionaries whose words are left alone, such as `Scunthorpe` |
+| `links` | links, domains and server addresses | `except`: dictionaries of allowed websites |
+| `repeated` | the same text again, however it is capitalised or punctuated | `times` within `within`: `times: 3` refuses the third |
+| `flood` | many messages in a short time | `messages` within `within`: `messages: 5` refuses the fifth |
+| `caps` | mostly capitals | `percent` of the letters, in texts with at least `minimumLength` letters |
+
+`repeated` and `flood` count what a player writes in all places of the rule together. Give a chat for trading a rule of its own if it should allow more.
+
+### Dictionaries
+
+A dictionary is a named list. It does not say what it is for; the rules do, so the same list can be forbidden in one rule and allowed in another.
+
+```yaml
+# dictionaries/adverts.yml
+id: "adverts"
+disguised: true
+entries:
+  - "free diamonds"                 # a phrase, whatever stands between its words
+  - text: "shop"
+    part: true                      # also inside other words, such as workshops
+  - pattern: "sell(ing)?\\s+cheap"  # a regular expression
+```
+
+Capital letters never matter. A word is found only as a whole word unless it is a `part`. With `disguised: true`, a word is also found when it is spelled `s.h.o.p`, `$h0p`, `s h o p` or `shoooop`, or with letters of another alphabet that look the same.
+
+Where a check asks for websites, as `links` does, an entry such as `example.com` stands for the site and its subdomains, and `example.com/forum` only for what is below that path.
+
+### Places
+
+A rule looks at chat, private messages of Dialogue and the text of `/socialismus bubble`, and at anything other modules let players write. `places` limits it:
+
+| Place | What it is |
+|-------|------------|
+| `chat` | every chat; `chat: [global, local]` only those |
+| `dialogue:private` | private messages |
+| `bubbler:bubble` | `/socialismus bubble` |
+
+The bubbles that chat messages raise show the message as the rules left it, so they need no place of their own. Other modules name their places in their documentation. A place whose module is not installed changes nothing; the console mentions it once.
+
+## Reactions
+
+```yaml
+    reaction:
+      outcome: censor
+      notify:
+        sender: "<white>Mind your words, <gray>{player}</gray>.</white>"
+        staff: "{@warden.staff-notice}"
+      commands:
+        - "warn {player} {rule}"
+```
+
+| Field | What it does |
+|-------|--------------|
+| `outcome` | `refuse`, when left out: nobody gets the text. `censor`: the words found are replaced, by `***` or the `censor` of `settings.yml`, and capitals become small. `allow`: the text is sent as it is |
+| `notify.sender` | what the player is told, with `{player}` and `{rule}`; a refused player reads a general text when it is left out, and nothing with `sender: ""` |
+| `notify.staff` | what the staff is told, with `{player}`, `{rules}`, `{place}` and `{message}`; nothing when left out |
+| `commands` | commands the console runs, with `{player}` and `{rule}` |
+
+Both texts are displays, as in Chirper's announcements, so a warning can also be a `title` or a `sound`. Use `{@warden.<key>}` for a text of `languages/`, so each player reads it in their own language.
+
+`censor` works with `words`, `links` and `caps`, which find parts of a text. `repeated` and `flood` are about a whole message; Warden does not start with a rule that censors it.
+
+The commands never contain what the player wrote, and none runs for a player whose name could change a command, such as `@a` on a server without account checks. On Velocity the proxy's console runs them, which does not know the commands of the servers behind it. Muting and banning need a punishment plugin that has those commands.
+
+### Staff
+
+Players who meet the `staff` conditions of `settings.yml` get the notices: at first those with the permission `socialismus.warden.staff`. While a player keeps breaking the same rules, the staff is told again only after `noticePause`.
+
+The staff reads what was written in chat before it was censored. Of a private message it learns who broke which rule, not the text.
+
+## Offences
+
+Warden counts how often a player broke each rule, and when, never what they wrote. `escalation` reacts stricter to those who go on:
+
+```yaml
+    escalation:
+      - offences: 3
+        within: 1h
+        reaction:
+          notify:
+            sender: "{@warden.slurs}"
+          commands: ["mute {player} 10m"]
+      - offences: 5
+        within: 1d
+        reaction:
+          commands: ["ban {player} 7d {rule}"]
+```
+
+From the third offence within an hour on, the first step replaces the rule's `reaction`; from the fifth within a day, the second one does. An offence is forgotten after `forgetAfter`, 30 days at first, and only the latest 100 of a rule are kept, so a step cannot ask for more or look back further.
+
+| Command | Permission | What it does |
+|---------|------------|--------------|
+| `/socialismus offences <player>` | `socialismus.warden.offences` | shows which rules a player broke, how often and when last |
+| `/socialismus forgive <player>` | `socialismus.warden.forgive` | forgets the offences of a player |
+
+`commands.yml` changes their names and permissions. With SocialismusDatabase, offences survive a restart.
+
+## Players who are not checked
+
+`bypass` in `settings.yml` holds for every rule. At first it is the permission `socialismus.warden.bypass`, which operators have, so test your rules with a player who is no operator:
+
+```yaml
+# settings.yml
+bypass:
+  - permission: "socialismus.warden.bypass"
+```
+
+To free a group from one rule alone, use the rule's `requires`, as `adverts` does above.
+
+## Across a network
+
+A text is checked once, on the server its writer is on, so install Warden with the same `rules/` and `dictionaries/` on every server. With SocialismusNetwork, the staff on all servers is told of a broken rule, and offences count on every server. Repeated messages and floods are counted by each server for itself.
+
+## For developers
+
+`me.whereareiam.socialismus.module:Warden` holds the models of rules, `OffenceService` and the checks.
+
+A module can bring checks of its own, such as one that asks a moderation service. Depend on `warden`, and register a `Check` under your module's id:
+
+```java
+Checks checks = resources.get(WardenResources.CHECKS).orElseThrow();
+checks.register("mymodule:toxicity", new Toxicity(service));
+```
+
+```java
+public final class Toxicity implements Check<Toxicity.Settings> {
+    public Class<Settings> settings() { return Settings.class; }
+
+    public Detector prepare(Settings settings, Dictionaries dictionaries) {
+        return writing -> Detection.later(service.rate(writing.text())
+                .thenApply(rate -> rate >= settings.above() ? Detection.found() : Detection.none()));
+    }
+
+    public record Settings(@JsonProperty("above") double above) {}
+}
+```
+
+A rule uses it as any other:
+
+```yaml
+  - id: "toxic"
+    check:
+      mymodule:toxicity: { above: 0.8 }
+```
+
+A detector runs on the thread the text arrives on, so one that waits for a service answers with `Detection.later`. The text is sent meanwhile; if it broke the rule, a chat message is removed from the chat, and the player and the staff are told. A detector that names the parts it found with `Detection.of(...)`, and whose check says `isCensoring()`, can be used with `outcome: censor`.
+
+Without its module, the rule is off and the console says so. Unregister the check when your module stops. A module in which players write something of its own hands it to Socialismus's `Writings`, and Warden's rules hold there too; see [Writing a module](../../../developer/writing-a-module/index.mdx).

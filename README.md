@@ -39,7 +39,7 @@
   for focused discussion.
 - Bridger *[WIP]* - The connection expert! Seamlessly link your server with
   Discord using DiscordSRV and similar plugins.
-- Warden *[WIP]* - The chat cop! Keep your server safe and friendly with
+- [Warden](./modules/module-warden) - The chat cop! Keep your server safe and friendly with
   automatic moderation. Ideal for filtering out bad language, spam, or anything else you don’t want to see.
 - [Chatter](./modules/module-chatter) - Conditional chat helper! Your personal chat assistant
   that can help you with your chat needs. Great for adding a touch of automation to your server.

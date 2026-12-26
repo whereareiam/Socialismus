@@ -48,6 +48,7 @@ body:
         - Chatter
         - Swapper
         - Colorizer
+        - Warden
         - SocialismusRedis
         - SocialismusChannelizer
         - A new module
