@@ -14,17 +14,19 @@ import org.jetbrains.annotations.NotNull;
  * it takes the message out of chat altogether: no chat is chosen, nobody receives it as chat, and the server's own
  * chat event is cancelled. A listener that cancels it handles the message itself.
  *
- * <p>This is how a module turns chat into something else for some players, such as a private conversation:
+ * <p>This is how a module answers some messages itself:
  * <pre>{@code
  * @SocialisticEvent
  * public void onChat(ChatReceivedEvent event) {
- *     String partner = conversations.partnerOf(event.getChatMessage().getSender());
- *     if (partner == null) return;
+ *     if (!isPinCode(event.getChatMessage())) return;
  *
  *     event.setCancelled(true);
- *     dialogue.send(event.getChatMessage().getSender(), partner, plainText(event.getChatMessage().getContent()));
+ *     unlock(event.getChatMessage().getSender());
  * }
  * }</pre>
+ *
+ * <p>A module that lets players switch their chat to something else, such as a private conversation, uses
+ * {@link me.whereareiam.socialismus.service.chat.focus.ChatFocus}, so a player's chat goes to one place at a time.
  *
  * <p>Messages {@linkplain me.whereareiam.socialismus.service.chat.ChatCoordinationService#relay relayed} from
  * elsewhere, such as another server of a network, do not fire it.

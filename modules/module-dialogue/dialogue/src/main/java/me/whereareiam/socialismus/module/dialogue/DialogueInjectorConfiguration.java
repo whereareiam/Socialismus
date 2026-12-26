@@ -11,6 +11,7 @@ import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.Scheduler;
 import me.whereareiam.socialismus.service.SerializationService;
+import me.whereareiam.socialismus.service.chat.focus.ChatFocus;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.style.Styles;
 import me.whereareiam.socialismus.service.text.TextService;
@@ -29,6 +30,7 @@ public class DialogueInjectorConfiguration extends AbstractModule {
 	private final EventManager eventManager;
 	private final Styles styles;
 	private final Writings writings;
+	private final ChatFocus chatFocus;
 
 	@Override
 	protected void configure() {
@@ -45,5 +47,6 @@ public class DialogueInjectorConfiguration extends AbstractModule {
 		bind(EventManager.class).toInstance(eventManager);
 		bind(Styles.class).toInstance(styles);
 		bind(Writings.class).toInstance(writings);
+		bind(ChatFocus.class).toInstance(chatFocus);
 	}
 }
