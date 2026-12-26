@@ -74,6 +74,7 @@ modules/module-dialogue/
   - versions are ranges such as `^2.0.0` or `>=1.16 <1.22`, and any version when left out
   - `updater`: Socialismus's own field, read into `ModuleFields`
 - Socialismus's host version is its version with `-RC7` written `-rc.7`, so pre-releases order by number; a development build, such as `2.0.0-dev.508+3293b6e`, is already a pre-release of the release it leads to, and its modules carry the same version
+- a module's texts are `@Messages("<id>")`, one file per language in its folder, `modules/<id>/languages/en.yml`, whose keys leave the id out; only the core splits a language into files by subject, `languages/en/chat.yml`
 - modules stop in reverse dependency order, so a module still reaches what it depends on while it stops
 - a module sees of Socialismus only the packages `ModuleHostFactory` exports: Socialismus's own, the libraries it provides and the server's API; a new library modules use joins that list
 - `socialismus-testing/fixture/` holds modules built only for the module journeys, such as one that exports a package and one that depends on it, and `plugin-moderator`, a Bukkit plugin that moderates the chat of the chat journeys

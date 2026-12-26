@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * Socialismus's texts: the messenger that words them in each reader's language, and the texts of each module. Core's
- * texts are the files of {@code languages/<language>/}, a module's those of {@code modules/<id>/languages/<language>/};
+ * texts are the files of {@code languages/<language>/}, a module's the files {@code modules/<id>/languages/<language>.yml};
  * the defaults each declares with Semantica's {@code @Messages} lie below them.
  *
  * <pre>{@code

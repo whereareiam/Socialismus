@@ -6,7 +6,7 @@ import me.whereareiam.semantica.declaration.Messages;
 
 /**
  * What Bubbler tells a player whose bubble cannot be shown, in
- * {@code modules/bubbler/languages/<language>/bubbler.yml}.
+ * {@code modules/bubbler/languages/<language>.yml}.
  */
 @Messages("bubbler")
 public interface BubblerMessages {

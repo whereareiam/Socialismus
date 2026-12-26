@@ -18,16 +18,26 @@ plugins/Socialismus/
 │   │       ├── help.yml      command.help.*: the help and its page line
 │   │       └── error.yml     command.error.*: refused, mistyped or cooling-down commands
 │   └── de/                   the same files in German
-└── modules/dialogue/languages/en/dialogue.yml    dialogue.*, and so on for each module
+└── modules/dialogue/languages/
+    ├── en.yml                dialogue.*, and so on for each module
+    └── de.yml                the same texts in German
 ```
 
-The file's name is the first part of each key in it, after the folder's name when it is in one, and nested sections are the further parts:
+The file's name is the first part of each key in it, after the folder's name when it is in one, and nested sections are the further parts.
 
 ```yaml
 # languages/en/chat.yml
 no-chat-match: "{@messages.prefix}<white>No chat takes this message."    # chat.no-chat-match
 toggle:
   off: "{@messages.prefix}<white>You no longer hear <gray>{chat}</gray>."  # chat.toggle.off
+```
+
+A module has one file for each language, and the first part of its keys is the module's folder, so the file does not repeat it:
+
+```yaml
+# modules/dialogue/languages/en.yml
+messaging:
+  offline: "{@messages.prefix}<white>They are not online."    # dialogue.messaging.offline
 ```
 
 ## Writing a text
@@ -53,7 +63,7 @@ A text with a syntax error, or one that pulls in a key no language has, stops th
 ## Languages
 
 Each player reads the language their game is set to, then the fallback of [`language`](../settings/index.mdx#language) in `settings.yml`; the console reads the fallback.
-A language is a folder of its own, such as `languages/de/`, with the same files; a text it lacks is taken from the fallback.
+A language is a folder of its own, such as `languages/de/`, with the same files, and for a module a file of its own, such as `modules/dialogue/languages/de.yml`; a text it lacks is taken from the fallback.
 
 ## Why a condition refused a player
 

@@ -164,7 +164,7 @@ public interface PlaytimeTexts {
 }
 ```
 
-Add your texts while the module runs, and send each to a player or the console with `send`, which words it in that reader's language. Administrators change them in `modules/greeter/languages/<language>/greeter.yml`:
+Add your texts while the module runs, and send each to a player or the console with `send`, which words it in that reader's language. Administrators change the texts under your module's id in `modules/greeter/languages/<language>.yml`, whose keys leave the id out: `welcome-back: "..."` is `greeter.welcome-back`. A text you declare outside your id, such as `conditions.denied.greeter.playtime.below`, is changed in Socialismus's own `languages/<language>/conditions.yml`:
 
 ```java
 TextService texts = parentInjector.getInstance(TextService.class);

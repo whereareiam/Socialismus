@@ -5,7 +5,7 @@ import me.whereareiam.semantica.declaration.Default;
 import me.whereareiam.semantica.declaration.Messages;
 
 /**
- * What Chirper's commands tell their senders, in {@code modules/chirper/languages/<language>/chirper.yml}. The
+ * What Chirper's commands tell their senders, in {@code modules/chirper/languages/<language>.yml}. The
  * announcements themselves are written in {@code announcements.yml} and may pull in translated texts, such as
  * {@code {@chirper.vote}}, that admins add to this file.
  */
