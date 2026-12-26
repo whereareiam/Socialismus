@@ -12,7 +12,7 @@ import me.whereareiam.socialismus.module.mentionator.api.model.tagging.TagUse;
 import me.whereareiam.socialismus.module.mentionator.api.model.tagging.Tagging;
 import me.whereareiam.socialismus.module.mentionator.api.text.GeneratedMentionatorMessages;
 import me.whereareiam.socialismus.module.mentionator.common.condition.MentionatorConditions;
-import me.whereareiam.socialismus.registry.WorkerProcessor;
+import me.whereareiam.socialismus.writing.Writing;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -34,7 +34,6 @@ import static me.whereareiam.socialismus.module.mentionator.common.TestMentionat
 import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.targeted;
 import static me.whereareiam.socialismus.module.mentionator.common.TestMentionator.texts;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
@@ -85,12 +84,12 @@ class TaggerTest {
 		conditions = new MentionatorConditions(conditions(), texts.conditionTexts(), () -> tags, List::of, () -> settings);
 		conditions.bind();
 		List.of(alex, steve, bob).forEach(texts::sending);
-		tagger = new Tagger(conditions, candidates, () -> settings, new GeneratedMentionatorMessages(), renderer, texts.conditionTexts(), mock(WorkerProcessor.class));
+		tagger = new Tagger(conditions, candidates, () -> settings, new GeneratedMentionatorMessages(), renderer, texts.conditionTexts());
 	}
 
 	@Test
 	void aTaggedPlayerIsMarkedAndTheTagShownInItsPlainFormat() {
-		ChatMessage message = tagger.tag(message(alex, "hi steve"));
+		ChatMessage message = tag(message(alex, "hi steve"));
 
 		Tagging tagging = message.getAttribute(Tagging.ATTRIBUTE).orElseThrow();
 		TagUse use = tagging.uses().getFirst();
@@ -103,7 +102,7 @@ class TaggerTest {
 
 	@Test
 	void eachViewerSeesTheLastFormatTheyMeet() {
-		ChatMessage message = tagger.tag(message(alex, "hi @Steve"));
+		ChatMessage message = tag(message(alex, "hi @Steve"));
 		TagUse use = message.getAttribute(Tagging.ATTRIBUTE).orElseThrow().uses().getFirst();
 
 		Component forSteve = renderer.forViewer(conditions.catalog(), use, steve, message);
@@ -116,7 +115,7 @@ class TaggerTest {
 
 	@Test
 	void aPlayerDoesNotTagThemselves() {
-		ChatMessage message = tagger.tag(message(alex, "I am @Alex"));
+		ChatMessage message = tag(message(alex, "I am @Alex"));
 
 		assertTrue(message.getAttribute(Tagging.ATTRIBUTE).isEmpty());
 		assertEquals("I am @Alex", plain(message.getContent()));
@@ -124,7 +123,7 @@ class TaggerTest {
 
 	@Test
 	void aSenderWhoMayNotUseATagIsToldWhyAndItStaysPlain() {
-		ChatMessage message = tagger.tag(message(steve, "@everyone hello"));
+		ChatMessage message = tag(message(steve, "@everyone hello"));
 
 		assertTrue(message.getAttribute(Tagging.ATTRIBUTE).isEmpty());
 		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | You may not use @everyone."), shown(steve));
@@ -132,7 +131,7 @@ class TaggerTest {
 
 	@Test
 	void aTagCountsOnlyAsOftenAsItsPerMessageAllows() {
-		ChatMessage message = tagger.tag(message(alex, "@everyone @everyone"));
+		ChatMessage message = tag(message(alex, "@everyone @everyone"));
 
 		assertEquals(1, message.getAttribute(Tagging.ATTRIBUTE).orElseThrow().uses().size());
 		assertEquals("@everyone @everyone", plain(message.getContent()));
@@ -146,7 +145,7 @@ class TaggerTest {
 		));
 		conditions.bind();
 
-		ChatMessage message = tagger.tag(message(alex, "@Steve and @Bob"));
+		ChatMessage message = tag(message(alex, "@Steve and @Bob"));
 
 		List<TagUse> uses = message.getAttribute(Tagging.ATTRIBUTE).orElseThrow().uses();
 		assertEquals(List.of("Steve"), uses.stream().map(TagUse::match).toList());
@@ -156,7 +155,7 @@ class TaggerTest {
 
 	@Test
 	void anEscapedTagLosesItsBackslashAndTagsNobody() {
-		ChatMessage message = tagger.tag(message(alex, "type \\@everyone to tag all"));
+		ChatMessage message = tag(message(alex, "type \\@everyone to tag all"));
 
 		assertTrue(message.getAttribute(Tagging.ATTRIBUTE).isEmpty());
 		assertEquals("type @everyone to tag all", plain(message.getContent()));
@@ -164,10 +163,26 @@ class TaggerTest {
 	}
 
 	@Test
-	void aMessageOfAPlayerHostedElsewhereIsNotTaggedAgain() {
-		when(alex.isHostedHere()).thenReturn(false);
+	void aTagRunsThroughLettersOfDifferentColours() {
+		ChatMessage message = message(alex, "");
+		message.setContent(Component.text("@St", NamedTextColor.RED).append(Component.text("eve", NamedTextColor.BLUE)));
 
-		assertFalse(tagger.tag(message(alex, "hi @Steve")).getAttribute(Tagging.ATTRIBUTE).isPresent());
+		assertEquals("Steve", tag(message).getAttribute(Tagging.ATTRIBUTE).orElseThrow().uses().getFirst().match());
+	}
+
+	@Test
+	void aTagIsKeptAsItIsByTheHandlersAfter() {
+		Writing writing = new Writing(ChatMessage.PLACE, message(alex, "hi @Steve"));
+
+		tagger.handle(writing);
+
+		assertEquals(List.of(new Writing.Part(3, 9)), writing.kept());
+	}
+
+	private ChatMessage tag(ChatMessage message) {
+		tagger.handle(new Writing(ChatMessage.PLACE, message));
+
+		return message;
 	}
 
 	private static String plain(Component component) {

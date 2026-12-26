@@ -56,6 +56,7 @@ import me.whereareiam.socialismus.common.updater.UpdateScheduler;
 import me.whereareiam.socialismus.common.updater.provider.GitHubProvider;
 import me.whereareiam.socialismus.common.updater.provider.ModrinthProvider;
 import me.whereareiam.socialismus.common.updater.provider.SpigotMCProvider;
+import me.whereareiam.socialismus.common.writing.DefaultWritings;
 import me.whereareiam.socialismus.config.ConfigurationTypeResolver;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.integration.Integration;
@@ -91,6 +92,7 @@ import me.whereareiam.socialismus.store.Stores;
 import me.whereareiam.socialismus.type.ConfigurationType;
 import me.whereareiam.socialismus.type.module.ProviderType;
 import me.whereareiam.socialismus.util.EventUtil;
+import me.whereareiam.socialismus.writing.Writings;
 import me.whereareiam.strata.Strata;
 import me.whereareiam.strata.adapter.configura.StrataFeature;
 
@@ -182,6 +184,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(ChatHistoryConditions.class).to(ChatSettingsConditions.class);
 		bind(ChatToggleConditions.class).to(ChatSettingsConditions.class);
 		bind(Styles.class).to(DefaultStyles.class);
+		bind(Writings.class).to(DefaultWritings.class);
 
 		// Other
 		bind(new TypeLiteral<WorkerProcessor<ChatMessage>>() {

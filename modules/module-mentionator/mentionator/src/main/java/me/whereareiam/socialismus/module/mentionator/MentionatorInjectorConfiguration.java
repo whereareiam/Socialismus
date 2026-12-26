@@ -7,9 +7,7 @@ import me.whereareiam.conditia.Conditions;
 import me.whereareiam.socialismus.Reloadable;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.integration.Integration;
-import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
-import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.Scheduler;
@@ -17,6 +15,7 @@ import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.store.Stores;
+import me.whereareiam.socialismus.writing.Writings;
 
 import java.util.Set;
 
@@ -34,14 +33,13 @@ public class MentionatorInjectorConfiguration extends AbstractModule {
 	private final TextService texts;
 	private final EventManager eventManager;
 	private final Stores stores;
-	private final WorkerProcessor<ChatMessage> workers;
+	private final Writings writings;
 	private final ChatConditions chatConditions;
 	private final com.google.inject.Provider<Set<Integration>> integrations;
 
 	@Override
 	protected void configure() {
 		bind(new TypeLiteral<Registry<Reloadable>>() {}).toInstance(reloadableRegistry);
-		bind(new TypeLiteral<WorkerProcessor<ChatMessage>>() {}).toInstance(workers);
 		bind(new TypeLiteral<Set<Integration>>() {}).toProvider(integrations);
 
 		bind(Scheduler.class).toInstance(scheduler);
@@ -53,5 +51,6 @@ public class MentionatorInjectorConfiguration extends AbstractModule {
 		bind(EventManager.class).toInstance(eventManager);
 		bind(Stores.class).toInstance(stores);
 		bind(ChatConditions.class).toInstance(chatConditions);
+		bind(Writings.class).toInstance(writings);
 	}
 }

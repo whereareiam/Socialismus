@@ -77,6 +77,7 @@ modules/module-dialogue/
 - a module's texts are `@Messages("<id>")`, one file per language in its folder, `modules/<id>/languages/en.yml`, whose keys leave the id out; only the core splits a language into files by subject, `languages/en/chat.yml`
 - modules stop in reverse dependency order, so a module still reaches what it depends on while it stops
 - a module sees of Socialismus only the packages `ModuleHostFactory` exports: Socialismus's own, the libraries it provides and the server's API; a new library modules use joins that list
+- text players write passes the handlers of `Writings` (`me.whereareiam.socialismus.writing`) once, on the writer's server, before it is sent: a module that checks or changes text adds a `WritingHandler` for its step (`ADMIT`, `MODERATE`, `SWAP`, `TAG`, `COLOUR`), never a chat worker, and a module in which players write something of its own hands it in under a `WritingPlace` named `<module id>:<name>`, such as `dialogue:private`; neither side knows the other
 - `socialismus-testing/fixture/` holds modules built only for the module journeys, such as one that exports a package and one that depends on it, and `plugin-moderator`, a Bukkit plugin that moderates the chat of the chat journeys
 
 ### Platforms

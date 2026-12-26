@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * The passed verdicts an action collects on its way, such as a chat message's chat and format, recorded together
- * once the action happened, so a condition such as {@code cooldown} counts only messages that went out. A message
+ * What an action collects on its way to do once it happened, such as recording the passed verdicts of a chat
+ * message's chat and format, so a condition such as {@code cooldown} counts only messages that went out. A chat message
  * carries them as its {@link #ATTRIBUTE}:
  * <pre>{@code
  * Recordings.of(message).add(verdict);          // where a list let the message through
@@ -24,7 +24,7 @@ public final class Recordings {
 	 */
 	public static final AttributeKey<Recordings> ATTRIBUTE = AttributeKey.create("socialismus", "recordings", Recordings.class);
 
-	private final List<Verdict.Passed> passed = new CopyOnWriteArrayList<>();
+	private final List<Runnable> actions = new CopyOnWriteArrayList<>();
 
 	/**
 	 * Returns the recordings a message carries, giving it some when it has none.
@@ -48,20 +48,29 @@ public final class Recordings {
 	 * @param verdict the verdict
 	 */
 	public void add(@NotNull Verdict verdict) {
-		if (verdict instanceof Verdict.Passed held && !held.recordings().isEmpty()) passed.add(held);
+		if (verdict instanceof Verdict.Passed held && !held.recordings().isEmpty()) add(held::record);
 	}
 
 	/**
-	 * Records every kept verdict once; a recording that fails is logged and the others still record.
+	 * Keeps something to do later.
+	 *
+	 * @param action what to do
+	 */
+	public void add(@NotNull Runnable action) {
+		actions.add(action);
+	}
+
+	/**
+	 * Does everything that was kept, once; what fails is logged and the rest is still done.
 	 */
 	public void record() {
-		List<Verdict.Passed> recorded = List.copyOf(passed);
-		passed.clear();
-		for (Verdict.Passed verdict : recorded) {
+		List<Runnable> kept = List.copyOf(actions);
+		actions.clear();
+		for (Runnable action : kept) {
 			try {
-				verdict.record();
+				action.run();
 			} catch (RuntimeException failure) {
-				Logger.severe("A condition could not record what happened: %s", failure.getMessage());
+				Logger.severe(failure, "Could not record what happened");
 			}
 		}
 	}

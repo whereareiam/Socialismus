@@ -26,6 +26,12 @@ public interface ChatMessages {
 	Message nobody();
 
 	/**
+	 * What a player is told when their text was not sent because checking it failed.
+	 */
+	@Default("{@messages.prefix}<white>Your message could not be checked, so it was not sent.")
+	Message unchecked();
+
+	/**
 	 * The button beside a chat line that removes it, for players who may clear chat history.
 	 */
 	@Default("<gray>[<red>X</red>]</gray> ")

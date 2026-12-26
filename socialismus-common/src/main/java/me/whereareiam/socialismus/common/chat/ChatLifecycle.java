@@ -8,6 +8,7 @@ import me.whereareiam.socialismus.common.chat.worker.base.RecipientSelector;
 import me.whereareiam.socialismus.common.chat.worker.base.StyleReader;
 import me.whereareiam.socialismus.common.chat.worker.formatted.FormatSelector;
 import me.whereareiam.socialismus.common.container.ChatContainer;
+import me.whereareiam.socialismus.common.writing.ChatWriting;
 import me.whereareiam.socialismus.lifecycle.RuntimeLifecycle;
 import me.whereareiam.socialismus.lifecycle.StartupPhase;
 import org.jetbrains.annotations.NotNull;
@@ -38,6 +39,7 @@ public final class ChatLifecycle implements RuntimeLifecycle {
 		injector.getInstance(RecipientResolver.class);
 		injector.getInstance(ChatSelector.class);
 		injector.getInstance(StyleReader.class);
+		injector.getInstance(ChatWriting.class);
 		injector.getInstance(RecipientSelector.class);
 		injector.getInstance(FormatSelector.class);
 	}

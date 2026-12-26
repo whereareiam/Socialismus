@@ -1,4 +1,4 @@
-package me.whereareiam.socialismus.module.mentionator.common.tagging;
+package me.whereareiam.socialismus.writing;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -12,9 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reads a message's content as the text the sender wrote and changes parts of it by their place in that text,
- * keeping the style around each part. A part is changed only where it lies in the text of one component, as the text
- * a player types does.
+ * Reads a content as the text its writer wrote and changes parts of it by their place in that text, keeping the style
+ * around each part. A part may run through several components, as a word does whose letters differ in colour.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ContentEdits {
@@ -32,7 +31,8 @@ public final class ContentEdits {
 	}
 
 	/**
-	 * Returns whether a part of a content's text lies in the text of one component, so it can be changed alone.
+	 * Returns whether a part of a content is text through and through, so it can be changed. What a client words
+	 * itself, such as the name of an item in the reader's language, cannot.
 	 *
 	 * @param content the content
 	 * @param start   where the part starts in the text
@@ -43,11 +43,13 @@ public final class ContentEdits {
 		List<int[]> spans = new ArrayList<>();
 		spans(content, new int[]{0}, spans);
 
-		return spans.stream().anyMatch(span -> span[0] <= start && end <= span[1]);
+		int covered = spans.stream().mapToInt(span -> Math.max(0, Math.min(end, span[1]) - Math.max(start, span[0]))).sum();
+
+		return start < end && covered == end - start;
 	}
 
 	/**
-	 * Changes parts of a content.
+	 * Changes parts of a content; what takes the place of a part gets the style where the part started.
 	 *
 	 * @param content the content
 	 * @param edits   the changes, in the order of the text, none overlapping another and each changeable
@@ -80,18 +82,19 @@ public final class ContentEdits {
 		for (Component child : node.children()) children.add(rebuild(child, offset, edits));
 		if (!(node instanceof TextComponent text)) return node.children(children);
 
+		int end = start + own.length();
 		List<Edit> inside = edits.stream()
-				.filter(edit -> start <= edit.start() && edit.end() <= start + own.length())
+				.filter(edit -> edit.start() < end && start < edit.end())
 				.toList();
 		if (inside.isEmpty()) return node.children(children);
 
 		List<Component> pieces = new ArrayList<>();
 		int cursor = 0;
 		for (Edit edit : inside) {
-			int at = edit.start() - start;
+			int at = Math.max(edit.start(), start) - start;
 			if (at > cursor) pieces.add(Component.text(own.substring(cursor, at)));
-			if (edit.replacement() != null) pieces.add(edit.replacement());
-			cursor = edit.end() - start;
+			if (edit.start() >= start && edit.replacement() != null) pieces.add(edit.replacement());
+			cursor = Math.min(edit.end(), end) - start;
 		}
 		if (cursor < own.length()) pieces.add(Component.text(own.substring(cursor)));
 		pieces.addAll(children);
@@ -112,7 +115,27 @@ public final class ContentEdits {
 	 * @param start       where it starts in the text
 	 * @param end         where it ends, exclusive
 	 * @param replacement what takes its place, {@code null} to remove it
+	 * @param kept        whether later handlers leave the replacement as it is, such as a tag with its own colours
 	 */
-	public record Edit(int start, int end, @Nullable Component replacement) {
+	public record Edit(int start, int end, @Nullable Component replacement, boolean kept) {
+		/**
+		 * Makes a change whose replacement later handlers may change.
+		 *
+		 * @param start       where the part starts in the text
+		 * @param end         where it ends, exclusive
+		 * @param replacement what takes its place, {@code null} to remove it
+		 */
+		public Edit(int start, int end, @Nullable Component replacement) {
+			this(start, end, replacement, false);
+		}
+
+		/**
+		 * Returns how long the text of the replacement is.
+		 *
+		 * @return the length, 0 when the part is removed
+		 */
+		public int length() {
+			return replacement == null ? 0 : plain(replacement).length();
+		}
 	}
 }

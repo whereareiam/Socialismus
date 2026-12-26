@@ -4,9 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.conditia.result.Verdict;
-import me.whereareiam.socialismus.model.Worker;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
-import me.whereareiam.socialismus.model.condition.Recordings;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.mentionator.api.model.config.MentionatorSettings;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.Tag;
@@ -15,8 +13,11 @@ import me.whereareiam.socialismus.module.mentionator.api.model.tagging.Tagging;
 import me.whereareiam.socialismus.module.mentionator.api.text.MentionatorMessages;
 import me.whereareiam.socialismus.module.mentionator.common.condition.Catalog;
 import me.whereareiam.socialismus.module.mentionator.common.condition.MentionatorConditions;
-import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
+import me.whereareiam.socialismus.writing.ContentEdits;
+import me.whereareiam.socialismus.writing.Writing;
+import me.whereareiam.socialismus.writing.WritingHandler;
+import me.whereareiam.socialismus.writing.type.WritingStep;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -34,21 +35,13 @@ import java.util.UUID;
  * relayed from another server carries its tagging from where it was written.
  */
 @Singleton
-public class Tagger {
-	/**
-	 * Where tagging runs among the chat workers: after the chat (50) and its players (75) are known, before the chat's
-	 * {@code reaches} chooses recipients (100).
-	 */
-	public static final int PRIORITY = 90;
-
+public class Tagger implements WritingHandler {
 	private final MentionatorConditions conditions;
 	private final Candidates candidates;
 	private final Provider<MentionatorSettings> settings;
 	private final MentionatorMessages messages;
 	private final TagRenderer tags;
 	private final ConditionTexts texts;
-	private final WorkerProcessor<ChatMessage> workers;
-	private final Worker<ChatMessage> worker = new Worker<>(this::tag, PRIORITY, true, false);
 
 	@Inject
 	public Tagger(
@@ -57,8 +50,7 @@ public class Tagger {
 			@NotNull Provider<MentionatorSettings> settings,
 			@NotNull MentionatorMessages messages,
 			@NotNull TagRenderer tags,
-			@NotNull ConditionTexts texts,
-			@NotNull WorkerProcessor<ChatMessage> workers
+			@NotNull ConditionTexts texts
 	) {
 		this.conditions = conditions;
 		this.candidates = candidates;
@@ -66,53 +58,42 @@ public class Tagger {
 		this.messages = messages;
 		this.tags = tags;
 		this.texts = texts;
-		this.workers = workers;
+	}
+
+	@Override
+	public @NotNull WritingStep step() {
+		return WritingStep.TAG;
 	}
 
 	/**
-	 * Starts tagging the messages written on this server.
-	 */
-	public void start() {
-		workers.addWorker(worker);
-	}
-
-	/**
-	 * Stops tagging.
-	 */
-	public void stop() {
-		workers.removeWorker(worker);
-	}
-
-	/**
-	 * Tags a message.
+	 * Tags a chat message; texts written elsewhere hold no tags.
 	 *
-	 * @param message the message, its chat chosen
-	 * @return the message, its tags in place
+	 * @param writing the text
 	 */
-	public @NotNull ChatMessage tag(@NotNull ChatMessage message) {
-		if (message.isCancelled() || !message.getSender().isHostedHere() || message.getChat() == null || message.getContent() == null) return message;
-		if (message.getAttribute(Tagging.ATTRIBUTE).isPresent()) return message;
+	@Override
+	public void handle(@NotNull Writing writing) {
+		writing.in(ChatMessage.PLACE).ifPresent(message -> tag(writing, message));
+	}
 
+	private void tag(Writing writing, ChatMessage message) {
 		Catalog catalog = conditions.catalog();
-		if (catalog.getTags().isEmpty()) return message;
+		if (catalog.getTags().isEmpty()) return;
 
-		String text = ContentEdits.plain(message.getContent());
+		String text = writing.text();
 		List<Found> found = TagMatcher.find(text, catalog.getTags(), candidates.all());
-		if (found.isEmpty()) return message;
+		if (found.isEmpty()) return;
 
-		Pass pass = new Pass(catalog, message, text, catalog.limit(message.getSender(), message), isSelfAllowed());
+		Pass pass = new Pass(catalog, writing, message, text, catalog.limit(message.getSender(), message), isSelfAllowed());
 		found.forEach(pass::take);
 		pass.tellRefusals();
-		if (pass.edits.isEmpty()) return message;
+		if (pass.edits.isEmpty()) return;
 
-		message.setContent(ContentEdits.apply(message.getContent(), pass.edits));
-		if (pass.uses.isEmpty()) return message;
+		writing.replace(pass.edits);
+		if (pass.uses.isEmpty()) return;
 
 		message.setAttribute(Tagging.ATTRIBUTE, new Tagging(pass.uses));
 		// What a used tag's requires record, such as a cooldown, is recorded once the message went out.
-		pass.used.forEach(tag -> Recordings.of(message).add(pass.verdicts.get(tag)));
-
-		return message;
+		pass.used.forEach(tag -> writing.whenSent(pass.verdicts.get(tag)));
 	}
 
 	private boolean isSelfAllowed() {
@@ -126,6 +107,7 @@ public class Tagger {
 	 */
 	private final class Pass {
 		private final Catalog catalog;
+		private final Writing writing;
 		private final ChatMessage message;
 		private final SocialismusPlayer sender;
 		private final String text;
@@ -139,8 +121,9 @@ public class Tagger {
 		private final List<ContentEdits.Edit> edits = new ArrayList<>();
 		private boolean overLimit;
 
-		private Pass(Catalog catalog, ChatMessage message, String text, int limit, boolean self) {
+		private Pass(Catalog catalog, Writing writing, ChatMessage message, String text, int limit, boolean self) {
 			this.catalog = catalog;
+			this.writing = writing;
 			this.message = message;
 			this.sender = message.getSender();
 			this.text = text;
@@ -150,7 +133,7 @@ public class Tagger {
 
 		private void take(Found found) {
 			int start = found.escaped() ? found.start() - 1 : found.start();
-			if (!ContentEdits.changeable(message.getContent(), start, found.end())) return;
+			if (!writing.isChangeable(start, found.end())) return;
 			if (found.escaped()) {
 				edits.add(new ContentEdits.Edit(start, found.start(), null));
 				return;
@@ -177,7 +160,7 @@ public class Tagger {
 			);
 			uses.add(use);
 			if (!used.contains(tag)) used.add(tag);
-			edits.add(new ContentEdits.Edit(found.start(), found.end(), tags.plain(catalog, tag, use, sender)));
+			edits.add(new ContentEdits.Edit(found.start(), found.end(), tags.plain(catalog, tag, use, sender), true));
 		}
 
 		private List<UUID> targets(Found found) {
