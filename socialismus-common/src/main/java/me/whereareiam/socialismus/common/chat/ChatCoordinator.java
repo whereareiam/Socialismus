@@ -64,7 +64,7 @@ public class ChatCoordinator implements ChatCoordinationService {
 	}
 
 	private void broadcastAndStore(FormattedChatMessage msg) {
-		EventUtil.callEvent(
+		boolean broadcast = EventUtil.callEvent(
 				new ChatBroadcastEvent(msg, msg.isCancelled()),
 				() -> {
 					if (policy.allows(msg))
@@ -73,5 +73,8 @@ public class ChatCoordinator implements ChatCoordinationService {
 					msg.getAttribute(Recordings.ATTRIBUTE).ifPresent(Recordings::record);
 				}
 		);
+
+		// A message left to the server's own chat is sent by the platform, which reads here whether it still goes out.
+		if (!broadcast) msg.setCancelled(true);
 	}
 }

@@ -70,6 +70,8 @@ include(":fixture-module-consumer")
 project(":fixture-module-consumer").projectDir = file("socialismus-testing/fixture/module-consumer")
 include(":fixture-module-faulty")
 project(":fixture-module-faulty").projectDir = file("socialismus-testing/fixture/module-faulty")
+include(":fixture-module-withholder")
+project(":fixture-module-withholder").projectDir = file("socialismus-testing/fixture/module-withholder")
 include(":fixture-plugin-moderator")
 project(":fixture-plugin-moderator").projectDir = file("socialismus-testing/fixture/plugin-moderator")
 
