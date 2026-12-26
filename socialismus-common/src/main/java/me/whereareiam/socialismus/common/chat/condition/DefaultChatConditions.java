@@ -80,6 +80,17 @@ public class DefaultChatConditions implements ChatConditions {
 		chats.clear();
 	}
 
+	/**
+	 * Closes the places of one chat, once it is removed.
+	 *
+	 * @param id the chat's id
+	 */
+	public synchronized void forget(@NotNull String id) {
+		waiting.remove(id);
+		BoundChatPlaces places = chats.remove(id);
+		if (places != null) places.close();
+	}
+
 	@Override
 	public @NotNull Optional<ChatPlaces> of(@NotNull Chat chat) {
 		return Optional.ofNullable(chats.get(chat.getId()));

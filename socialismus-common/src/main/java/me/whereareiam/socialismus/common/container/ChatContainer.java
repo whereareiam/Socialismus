@@ -10,6 +10,7 @@ import me.whereareiam.socialismus.event.EventListener;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.event.base.SocialisticEvent;
 import me.whereareiam.socialismus.event.chat.ChatAddedEvent;
+import me.whereareiam.socialismus.event.chat.ChatRemovedEvent;
 import me.whereareiam.socialismus.event.chat.ChatUpdatedEvent;
 import me.whereareiam.socialismus.event.plugin.PluginReloadedEvent;
 import me.whereareiam.socialismus.exception.StyleException;
@@ -26,8 +27,8 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Holds the chats of the chats document. They are loaded when the runtime starts and built again from the document
- * after a reload.
+ * Holds the chats of the chats document, and those modules add beside them. The document's are loaded when the runtime
+ * starts and built again after a reload, which keeps the added ones.
  */
 @Singleton
 public class ChatContainer implements ChatContainerService, EventListener {
@@ -36,6 +37,10 @@ public class ChatContainer implements ChatContainerService, EventListener {
 	private final DefaultChatConditions conditions;
 
 	private final ConcurrentHashMap<String, InternalChat> chats = new ConcurrentHashMap<>();
+	/**
+	 * The chats added beside those of the chats document, which a reload keeps.
+	 */
+	private final Map<String, InternalChat> added = Collections.synchronizedMap(new LinkedHashMap<>());
 
 	@Inject
 	public ChatContainer(
@@ -52,16 +57,22 @@ public class ChatContainer implements ChatContainerService, EventListener {
 	}
 
 	/**
-	 * Replaces the held chats with those of the chats document.
+	 * Replaces the held chats with those of the chats document, and those added beside them.
 	 */
 	public void load() {
 		conditions.forgetChats();
 		chats.clear();
-		chatsProvider.get().forEach(this::addChat);
+		chatsProvider.get().stream().map(InternalChat::from).forEach(this::hold);
+		List.copyOf(added.values()).forEach(this::hold);
 	}
 
 	@Override
 	public void addChat(InternalChat chat) {
+		if (chat.getId() != null && !chat.getId().isEmpty()) added.putIfAbsent(chat.getId(), chat);
+		hold(chat);
+	}
+
+	private void hold(InternalChat chat) {
 		if (chat.getId() == null || chat.getId().isEmpty()) {
 			Logger.debug("Chat " + chat.getId() + " has no id");
 			return;
@@ -80,6 +91,23 @@ public class ChatContainer implements ChatContainerService, EventListener {
 	@Override
 	public void addChat(Chat chat) {
 		addChat(InternalChat.from(chat));
+	}
+
+	@Override
+	public void removeChat(String id) {
+		InternalChat own = added.get(id);
+		InternalChat held = chats.get(id);
+		// A chat of the chats document that hides the added one stays.
+		if (held == null || own != null && own != held) {
+			added.remove(id);
+			return;
+		}
+
+		EventUtil.callEvent(new ChatRemovedEvent(held, false), () -> {
+			added.remove(id);
+			chats.remove(id);
+			conditions.forget(id);
+		});
 	}
 
 	@Override
