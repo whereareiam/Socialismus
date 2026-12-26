@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -87,29 +88,60 @@ class PlatformSchedulerTest {
 		assertTrue(scheduler.stopped.containsAll(List.of(first.getId(), second.getId())));
 	}
 
+	@Test
+	void aTaskThatRanOnceIsForgotten_AndOneThatRepeatsIsNot() {
+		AtomicInteger runs = new AtomicInteger();
+		scheduler.schedule(DelayedRunnableTask.builder().module("chatter").runnable(runs::incrementAndGet).delay(500).build());
+		PeriodicalRunnableTask repeated = PeriodicalRunnableTask.builder().module("chatter").runnable(runs::incrementAndGet).delay(0).period(1000).build();
+		scheduler.schedule(repeated);
+
+		scheduler.work.forEach(Runnable::run);
+		scheduler.cancelByModule("chatter");
+
+		assertEquals(2, runs.get());
+		assertEquals(List.of(repeated.getId()), scheduler.stopped);
+	}
+
+	@Test
+	void aTaskThatRanBeforeItsHandleIsKnownIsForgotten() {
+		scheduler.runsAtOnce = true;
+
+		scheduler.schedule(new RunnableTask(0, "chatter", () -> {}));
+		scheduler.cancelByModule("chatter");
+
+		assertTrue(scheduler.stopped.isEmpty());
+	}
+
 	private static final class RecordingScheduler extends PlatformScheduler<Integer> {
 		private final List<String> started = new ArrayList<>();
 		private final List<Integer> stopped = new ArrayList<>();
+		private final List<Runnable> work = new ArrayList<>();
+		private boolean runsAtOnce;
 
 		@Override
 		@NotNull
 		protected Integer start(@NotNull RunnableTask runnableTask, boolean async) {
-			started.add("run:" + async);
-			return runnableTask.getId();
+			return started("run:" + async, runnableTask);
 		}
 
 		@Override
 		@NotNull
 		protected Integer start(@NotNull DelayedRunnableTask runnableTask, boolean async) {
-			started.add("delayed:" + async);
-			return runnableTask.getId();
+			return started("delayed:" + async, runnableTask);
 		}
 
 		@Override
 		@NotNull
 		protected Integer start(@NotNull PeriodicalRunnableTask runnableTask, boolean async) {
-			started.add("periodical:" + async);
-			return runnableTask.getId();
+			return started("periodical:" + async, runnableTask);
+		}
+
+		private Integer started(String kind, RunnableTask task) {
+			started.add(kind);
+			work.add(task.getRunnable());
+			if (runsAtOnce) task.getRunnable().run();
+
+			return task.getId();
 		}
 
 		@Override

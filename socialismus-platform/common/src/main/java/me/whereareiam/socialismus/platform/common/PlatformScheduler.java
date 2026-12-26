@@ -1,10 +1,12 @@
 package me.whereareiam.socialismus.platform.common;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.socialismus.model.scheduler.DelayedRunnableTask;
 import me.whereareiam.socialismus.model.scheduler.PeriodicalRunnableTask;
 import me.whereareiam.socialismus.model.scheduler.RunnableTask;
 import me.whereareiam.socialismus.service.Scheduler;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -12,7 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Keeps the tasks Socialismus schedules, by module and id, so they can be cancelled one by one or per module; a
- * platform only starts and stops a task with its own scheduler.
+ * platform only starts and stops a task with its own scheduler. A task that runs once is forgotten once it ran.
  *
  * @param <T> the platform's handle of a started task
  */
@@ -39,13 +41,15 @@ public abstract class PlatformScheduler<T> implements Scheduler {
 	@Override
 	public void schedule(RunnableTask runnableTask, boolean async) {
 		int id = ensureId(runnableTask);
-		track(runnableTask, id, start(runnableTask, async));
+		Once once = new Once(runnableTask, id);
+		trackOnce(once, start(runnableTask.toBuilder().runnable(once).build(), async));
 	}
 
 	@Override
 	public void schedule(DelayedRunnableTask runnableTask, boolean async) {
 		int id = ensureId(runnableTask);
-		track(runnableTask, id, start(runnableTask, async));
+		Once once = new Once(runnableTask, id);
+		trackOnce(once, start(runnableTask.toBuilder().runnable(once).build(), async));
 	}
 
 	@Override
@@ -56,14 +60,9 @@ public abstract class PlatformScheduler<T> implements Scheduler {
 
 	@Override
 	public void cancel(RunnableTask runnableTask) {
-		Map<Integer, T> moduleTasks = tasks.get(runnableTask.getModule());
-		if (moduleTasks == null) return;
-
-		T task = moduleTasks.remove(runnableTask.getId());
+		T task = forget(runnableTask.getModule(), runnableTask.getId());
 		if (task != null)
 			stop(task);
-		if (moduleTasks.isEmpty())
-			tasks.remove(runnableTask.getModule());
 	}
 
 	@Override
@@ -125,9 +124,41 @@ public abstract class PlatformScheduler<T> implements Scheduler {
 		return id;
 	}
 
+	// The task may have run before its handle is known here, and is forgotten then too.
+	private void trackOnce(Once once, T task) {
+		track(once.task, once.id, task);
+		if (once.finished) forget(once.task.getModule(), once.id);
+	}
+
+	private @Nullable T forget(String module, int id) {
+		Map<Integer, T> moduleTasks = tasks.get(module);
+
+		return moduleTasks == null ? null : moduleTasks.remove(id);
+	}
+
 	private void track(RunnableTask runnableTask, int id, T task) {
 		tasks
 				.computeIfAbsent(runnableTask.getModule(), module -> new ConcurrentHashMap<>())
 				.put(id, task);
+	}
+
+	/**
+	 * The work of a task that runs once, which forgets the task when it ends.
+	 */
+	@RequiredArgsConstructor
+	private final class Once implements Runnable {
+		private final RunnableTask task;
+		private final int id;
+		private volatile boolean finished;
+
+		@Override
+		public void run() {
+			try {
+				task.getRunnable().run();
+			} finally {
+				finished = true;
+				forget(task.getModule(), id);
+			}
+		}
 	}
 }
