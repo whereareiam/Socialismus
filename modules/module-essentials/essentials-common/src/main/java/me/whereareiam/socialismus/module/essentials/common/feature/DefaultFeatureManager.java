@@ -64,7 +64,7 @@ public class DefaultFeatureManager implements FeatureManager {
 				try {
 					Files.createDirectories(featurePath);
 				} catch (IOException ex) {
-					Logger.severe("Cannot create directory for feature " + id, ex);
+					Logger.severe(ex, "Cannot create directory for feature %s", id);
 					continue;
 				}
 
@@ -85,7 +85,7 @@ public class DefaultFeatureManager implements FeatureManager {
 
 					activeFeatures.put(id, feat);
 				} catch (Exception e) {
-					Logger.severe("Failed to initialize feature: " + id, e);
+					Logger.severe(e, "Failed to initialize feature: %s", id);
 				}
 			}
 		}

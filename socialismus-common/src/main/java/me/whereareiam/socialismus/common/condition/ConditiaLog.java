@@ -22,7 +22,7 @@ final class ConditiaLog implements System.Logger {
 	@Override
 	public void log(Level level, ResourceBundle bundle, String message, Throwable thrown) {
 		switch (level) {
-			case ERROR -> Logger.severe(message, thrown);
+			case ERROR -> Logger.severe(thrown, "%s", message);
 			case WARNING -> Logger.warn("%s", message);
 			case INFO -> Logger.info("%s", message);
 			default -> Logger.debug("%s", message);

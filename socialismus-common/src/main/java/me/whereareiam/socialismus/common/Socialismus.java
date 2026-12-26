@@ -54,7 +54,7 @@ public final class Socialismus {
 			try {
 				lifecycle.shutdown();
 			} catch (RuntimeException failure) {
-				Logger.severe("Failed to stop " + lifecycle.getClass().getSimpleName(), failure);
+				Logger.severe(failure, "Failed to stop %s", lifecycle.getClass().getSimpleName());
 			}
 		}
 		started.clear();
