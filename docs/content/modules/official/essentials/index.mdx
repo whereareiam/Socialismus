@@ -1,0 +1,116 @@
+---
+title: Essentials
+description: Lock chats, slow them down, and hold players to rules before they write, such as a playtime for newcomers.
+---
+
+Essentials gives staff control over chats: lock one, slow it down, or ask players for something before they write at all.
+
+Install the Essentials jar in `plugins/Socialismus/modules/` (`plugins/socialismus/modules/` on Velocity, `config/socialismus/modules/` on NeoForge) next to Socialismus. Its files are in `modules/essentials/`:
+
+```text
+modules/essentials/
+  settings.yml          whether the console names features that start and stop
+  commands.yml          the commands, their aliases and permissions
+  features/
+    lock.yml            /chat lock and /chat unlock
+    slow-mode.yml       /chat slow
+    restrictions.yml    rules players meet before they write (off)
+  languages/en.yml      the texts you change
+  server-id.txt         tells this server's playtime from that of others
+```
+
+## Features
+
+Each feature has a file of its own with an `enabled`. Change it and run `/socialismus reload`: what you turned on starts, what you turned off stops. `/socialismus features` lists which are on. The commands of a feature that is off say so.
+
+A list that names an unknown condition, or whose settings cannot be read, stops the module at the start. After a reload the console names the list, and the feature stays as it was.
+
+Socialismus's [conditions](../../../configuration/conditions/index.mdx) fill every list below, such as `bypass` and `requires`.
+
+| Command | Permission | What it does |
+|---------|------------|--------------|
+| `/socialismus features` | `socialismus.admin` | lists the features |
+| `/chat lock <chat>`, `/chat unlock <chat>` | `socialismus.essentials.lock` | locks a chat and opens it again |
+| `/chat slow <chat> [duration]` | `socialismus.essentials.slow-mode` | slows a chat down, such as `/chat slow global 30s`; without a duration it ends a slow mode that runs, or starts one with the file's `duration` |
+
+`<chat>` is the `id` of a chat in `chat/list/`.
+
+## Lock
+
+Nobody writes in a locked chat but those the `bypass` spares. An empty `bypass` spares nobody.
+
+```yaml
+# features/lock.yml
+enabled: true
+bypass:
+  - permission: socialismus.essentials.lock.bypass
+```
+
+## Slow mode
+
+Each player waits between two messages in a slow chat.
+
+```yaml
+# features/slow-mode.yml
+enabled: true
+duration: 10s                    # when /chat slow names none
+durations:                       # other times; the last one whose `when` a player meets counts
+  - duration: 3s
+    when:
+      - permission: socialismus.essentials.slow-mode.vip
+bypass:                          # who never waits
+  - permission: socialismus.essentials.slow-mode.bypass
+```
+
+A slow mode is for a busy moment. For a chat that always has a wait, write a `cooldown` in the chat's `requires`, with a [`when`](../../../configuration/conditions/index.mdx#lines-that-count-only-for-some) for each group that waits another time.
+
+## Restrictions
+
+A restriction is a rule players meet before they write. The file ships turned off, with a rule for newcomers:
+
+```yaml
+# features/restrictions.yml
+enabled: true
+rules:
+  - id: playtime
+    chats: ["*"]                 # every chat, or ids such as [global, trade]
+    privateMessages: true        # private messages too, which Dialogue sends
+    requires:
+      - essentials:playtime: 30m
+```
+
+Rules are checked in order, and the first one a player does not meet refuses the message. `requires` takes any condition about the sender. Give a line its own `denied` text to tell players something else, and wrap it in `any` with a permission to let some players past it:
+
+```yaml
+requires:
+  - any:
+      - permission: vip
+      - essentials:playtime: 30m
+    denied: "<red>Play for half an hour first, or become a VIP."
+```
+
+A bubble from `/socialismus bubble` is neither a chat nor a private message, so no rule covers it; Bubbler's own `requires` do.
+
+## Playtime
+
+`essentials:playtime: 30m` holds once a player has played that long. Every list of Socialismus and its modules can use it, also while `restrictions` is off, for example a chat's `requires`.
+
+By default the time on all servers counts together. `on: server` counts only the server the list is on:
+
+```yaml
+- essentials:playtime: { duration: 2h, on: server }
+```
+
+A refused player reads how long is left, in `{remaining}`; `{required}` is the whole time. The texts are `conditions.denied.essentials.playtime.missing`, and `reached` for a `not`; change them in Socialismus's own `languages/en/conditions.yml`.
+
+Where the time comes from:
+
+- A game server reads the game's own statistic, so the time before you installed Essentials counts too, for each player from when they next join that server.
+- Servers tell each other their players' time through [SocialismusNetwork](https://github.com/whereareiam/Socialismus/tree/dev/modules/module-network), once a minute and when a player leaves. Without it each server only knows its own.
+- A proxy counts the time players are connected from when Essentials was installed there. It keeps that count over a restart only with SocialismusDatabase. Time on the proxy is also time on the servers behind it, so the larger of the two counts, never both.
+
+`server-id.txt` is written on the first start and names the server's share. When you copy a server's folder to make a new server, delete the file in the copy; otherwise the two overwrite each other's times.
+
+## On a network
+
+With SocialismusNetwork, a chat that is locked or slow is so on every server that has a chat of that `id`. With SocialismusDatabase it stays so after a restart.

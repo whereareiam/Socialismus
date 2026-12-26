@@ -43,6 +43,7 @@ body:
         - label: Chirper
         - label: Bubbler
         - label: Dialogue
+        - label: Essentials
         - label: Mentionator
         - label: Chatter
         - label: Swapper

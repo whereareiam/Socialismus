@@ -59,9 +59,19 @@ modules/module-dialogue/
   dialogue-common/  logic, config, in-memory stores    :module-dialogue-common
   dialogue-command/ /message, /reply                   :module-dialogue-command
   dialogue-network/ delivery over SocialismusNetwork   :module-dialogue-network
+
+modules/module-essentials/
+  essentials/           assembly, the Essentials jar       :module-essentials
+  essentials-api/       contracts, texts                   :module-essentials-api
+  essentials-common/    features' lifecycle, playtime      :module-essentials-common
+  essentials-command/   /socialismus features              :module-essentials-command
+  essentials-feature/   feature-lock/, feature-restrictions/, feature-slow-mode/
+  essentials-platform/  platform-bukkit/, platform-neoforge/
 ```
 
 - logic belongs in `-common`, never in the assembly
+- a feature of Essentials is a family member of its own in `essentials-feature/`, with its settings file `features/<id>.yml`, texts and commands: it implements `Feature`, which starts and stops while the server runs, and its Guice module joins the assembly
+- what a module reads from the game itself, such as Essentials' playtime, is a part of that module in `<family>-platform/`, never of the core; a NeoForge part is compiled once, for the oldest NeoForge, and names no class a later Minecraft renamed
 - add a further side, such as `-command`, only when it exists; a small family starts with its assembly alone
 - a module's runtime libraries are Attache libraries of its own: declare them with `attache(...)` in the part that uses them (applying the `me.whereareiam.attache` plugin there), and Socialismus loads them into the module's class loader before its main class; put optional ones, such as one database driver, in a `group(...)` and load it with `context.libraries().load(...)` from the module
 - a module shares its API, and the libraries that API exposes, with the modules that depend on it through `socialismusModule { exports.add("org.jdbi") }`: package names, each with its subpackages; the build writes them to `module.yml` and `checkModuleExports` fails when one has no class in the module or on its classpath

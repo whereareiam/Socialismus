@@ -5,37 +5,35 @@ import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.semantica.Value;
-import me.whereareiam.socialismus.model.player.SocialismusPlayer;
-import me.whereareiam.socialismus.module.essentials.api.feature.FeatureManager;
-import me.whereareiam.socialismus.module.essentials.api.model.feature.Feature;
+import me.whereareiam.socialismus.model.sender.SocialismusSender;
+import me.whereareiam.socialismus.module.essentials.api.feature.Feature;
+import me.whereareiam.socialismus.module.essentials.api.feature.Features;
 import me.whereareiam.socialismus.module.essentials.api.text.EssentialsMessages;
-import me.whereareiam.socialismus.service.text.TextService;
 import org.incendo.cloud.annotations.Command;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
+/**
+ * {@code /socialismus features}: lists Essentials' features and which of them are on.
+ */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class FeaturesCommand {
-	private static final String COMMAND_NAME = "features";
-	private final TextService texts;
 	private final EssentialsMessages messages;
-	private final FeatureManager featureManager;
+	private final Features features;
 
-	@Definition(COMMAND_NAME)
+	@Definition("features")
 	@Command("features")
-	public void onCommand(SocialismusPlayer player) {
+	public void onCommand(SocialismusSender sender) {
 		EssentialsMessages.Features texts = messages.features();
-		Map<String, Feature> features = featureManager.getActiveFeatures();
 
 		List<Value> lines = new ArrayList<>();
-		for (String feature : features.keySet()) {
+		for (Feature feature : features.all()) {
 			if (!lines.isEmpty()) lines.add(Value.text("\n"));
-			lines.add(Value.nested(texts.feature(feature)));
+			lines.add(Value.nested(features.isRunning(feature.getId()) ? texts.on(feature.getId()) : texts.off(feature.getId())));
 		}
 
-		player.send(texts.list(lines.isEmpty() ? Value.nested(texts.none()) : Value.joined(lines)));
+		sender.send(texts.list(Value.joined(lines)));
 	}
 }

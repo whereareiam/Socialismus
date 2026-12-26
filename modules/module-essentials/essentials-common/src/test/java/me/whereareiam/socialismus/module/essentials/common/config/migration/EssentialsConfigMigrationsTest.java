@@ -27,10 +27,15 @@ class EssentialsConfigMigrationsTest {
 		Path settings = workingPath.resolve("settings.yml");
 		Files.writeString(settings, "announce:\n  featureInitialization: false\n");
 
+		Path features = workingPath.resolve("features/features.yml");
+		Files.createDirectories(features.getParent());
+		Files.writeString(features, "features:\n  dialogue:\n    enabled: true\n");
+
 		new Strata(List.of(EssentialsConfigMigrations.on(configura, workingPath))).migrate();
 
 		JsonNode node = configura.readNode(settings);
-		assertEquals(2, node.path("_version").asInt());
+		assertEquals(3, node.path("_version").asInt());
 		assertFalse(node.path("announce").path("featureInitialization").asBoolean(true));
+		assertFalse(Files.exists(features));
 	}
 }
