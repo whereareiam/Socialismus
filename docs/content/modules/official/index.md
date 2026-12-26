@@ -10,3 +10,4 @@ Official modules are Socialismus modules maintained by Socialismus developers an
 - [Essentials](./essentials/index.mdx): locked and slow chats, and rules players meet before they write, such as a playtime
 - [Mentionator](./mentionator/index.mdx): Discord-style tags such as `@Steve`, `@everyone` or `@staff`, with notifications
 - [Swapper](./swapper/index.mdx): emojis, phrases and links in place of what players type, with lists to look through
+- [Warden](./warden/index.mdx): rules on what players write: bad language, links, spam and capitals

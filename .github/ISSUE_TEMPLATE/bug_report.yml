@@ -48,6 +48,7 @@ body:
         - label: Chatter
         - label: Swapper
         - label: Colorizer
+        - label: Warden
         - label: SocialismusRedis
         - label: SocialismusChannelizer
 

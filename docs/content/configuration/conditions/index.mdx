@@ -42,6 +42,8 @@ How far a chat or a bubble reaches is a condition of its `reaches` like any othe
 | `modules/dialogue/formats/` | a format's `requires` and `reaches` | the sender, and the recipient |
 | `modules/chatter/answers/*.yml` | an answer's `requires` | the player who asks, and the question as the message |
 | `modules/essentials/features/*.yml` | `bypass`, the `when` of `durations` and the `requires` of `rules` | the sender |
+| `modules/warden/rules/*.yml` | a rule's `requires` | the player who writes |
+| `modules/warden/settings.yml` | `bypass`, `staff` | the player who writes; a player who is told of broken rules |
 | `modules/mentionator/tags/*.yml` | a tag's `requires` and `bypass` | the sender |
 | `modules/mentionator/tags/*.yml` | a tag's `targets` | each player the tag may tag, as `target`; `sender:` asks about the sender |
 | `modules/mentionator/tags/*.yml` | a format's `requires` and `reaches` | the sender, and each player who sees the tag |

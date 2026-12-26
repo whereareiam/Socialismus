@@ -1,0 +1,24 @@
+id: warden
+name: "@projectName@"
+version: "@projectVersion@"
+authors:
+  - whereareiam
+main: me.whereareiam.socialismus.module.warden.Warden
+host: "@host@"
+platforms:
+  - name: paper
+  - name: folia
+  - name: spigot
+  - name: bukkit
+  - name: velocity
+  - name: neoforge
+dependencies:
+  - id: socialismus-network
+    optional: true
+updater:
+  release:
+    provider: MODRINTH
+    id: whereareiam/Warden
+  dev:
+    provider: GITHUB
+    id: whereareiam/Warden
