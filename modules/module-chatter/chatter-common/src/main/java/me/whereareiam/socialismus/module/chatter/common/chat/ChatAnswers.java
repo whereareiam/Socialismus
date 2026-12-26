@@ -5,9 +5,8 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.socialismus.event.EventListener;
-import me.whereareiam.socialismus.event.base.EventOrder;
 import me.whereareiam.socialismus.event.base.SocialisticEvent;
-import me.whereareiam.socialismus.event.chat.ChatBroadcastEvent;
+import me.whereareiam.socialismus.event.chat.ChatDeliveredEvent;
 import me.whereareiam.socialismus.event.chat.ChatHeldBackEvent;
 import me.whereareiam.socialismus.event.chat.history.MessageRemovedEvent;
 import me.whereareiam.socialismus.model.chat.message.FormattedChatMessage;
@@ -57,11 +56,9 @@ public class ChatAnswers implements EventListener {
 		if (event.getChatMessage().getAttribute(QuestionReader.RULE).isPresent()) event.setCancelled(true);
 	}
 
-	@SocialisticEvent(EventOrder.HIGHEST)
-	public void onBroadcast(ChatBroadcastEvent event) {
+	@SocialisticEvent
+	public void onDelivered(ChatDeliveredEvent event) {
 		FormattedChatMessage message = event.getChatMessage();
-		if (event.isCancelled() || message == null || message.isCancelled()) return;
-
 		message.getAttribute(QuestionReader.RULE).ifPresent(rule -> {
 			waiting.add(message.getId());
 			scheduler.schedule(DelayedRunnableTask.builder()

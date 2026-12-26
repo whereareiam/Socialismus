@@ -3,6 +3,7 @@ package me.whereareiam.socialismus.testing.chatter;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.socialismus.testing.environment.MinecraftVersions;
 import me.whereareiam.socialismus.testing.environment.Module;
+import me.whereareiam.socialismus.testing.environment.ModuleFixture;
 import me.whereareiam.socialismus.testing.environment.Platform;
 import me.whereareiam.socialismus.testing.environment.Platforms;
 import me.whereareiam.socialismus.testing.environment.Plugin;
@@ -54,6 +55,17 @@ class ChatAnswerTest {
 		alice.sees("[G] Alice: tell me the secret");
 		alice.sees(ChatterFiles.SECRET_ANSWER);
 		bob.neverSees("secret");
+	}
+
+	@Test
+	@Socialismus(modules = Module.CHATTER, moduleFixtures = ModuleFixture.JOURNEY_SLOW, configure = ChatterFiles.class)
+	void anAnswerFollowsAQuestionThatGoesOutLate(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice");
+
+		alice.chat("slowly, how do I claim land?");
+
+		alice.sees("[G] Alice: slowly, how do I claim land?");
+		alice.sees(ChatterFiles.CLAIM_ANSWER);
 	}
 
 	@Test

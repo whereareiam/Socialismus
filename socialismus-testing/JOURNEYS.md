@@ -266,6 +266,7 @@ Chatter's answers to the questions of players, with its default answers unless a
 
 - [x] A question is answered to its asker alone, or to everyone who received it with `audience: CHAT`, once per shared cooldown
 - [x] A question with `question: HIDE` and its answer stay with the player who asked
+- [x] An answer follows its question, however long the question takes to go out
 - [x] The console runs the commands of an answer, with the asker's name
 - [x] With `notifications.nobody` on, a player who is alone is answered
 - [x] A question another plugin cancelled is not answered

@@ -1,7 +1,7 @@
 package me.whereareiam.socialismus.module.chatter.common.chat;
 
 import me.whereareiam.socialismus.common.text.TestTexts;
-import me.whereareiam.socialismus.event.chat.ChatBroadcastEvent;
+import me.whereareiam.socialismus.event.chat.ChatDeliveredEvent;
 import me.whereareiam.socialismus.event.chat.ChatHeldBackEvent;
 import me.whereareiam.socialismus.event.chat.history.MessageRemovedEvent;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
@@ -135,10 +135,10 @@ class ChatAnswersTest {
 	}
 
 	@Test
-	void aCancelledQuestionIsNotAnswered() {
+	void talkIsNotAnswered() {
 		use(rule("claim", "claim", "a").build());
 
-		answers.onBroadcast(new ChatBroadcastEvent(formatted(reader.read(message(alice, "claim"))), true));
+		answers.onDelivered(new ChatDeliveredEvent(formatted(reader.read(message(alice, "hello")))));
 
 		verifyNoInteractions(scheduler);
 	}
@@ -147,7 +147,7 @@ class ChatAnswersTest {
 	void aQuestionTakenOutOfTheChatBeforeItsAnswerGetsNone() {
 		use(rule("claim", "claim", "a").commands(List.of("kit starter {player}")).build());
 		FormattedChatMessage message = formatted(reader.read(message(alice, "claim")));
-		Runnable answer = broadcast(message);
+		Runnable answer = deliver(message);
 
 		answers.onRemoved(new MessageRemovedEvent(message, false));
 		answer.run();
@@ -226,11 +226,11 @@ class ChatAnswersTest {
 
 	// Asks in chat, as Alice with Bob reading, and returns what the scheduler runs after the delay.
 	private Runnable ask(String text) {
-		return broadcast(formatted(reader.read(message(alice, text))));
+		return deliver(formatted(reader.read(message(alice, text))));
 	}
 
-	private Runnable broadcast(FormattedChatMessage message) {
-		answers.onBroadcast(new ChatBroadcastEvent(message, false));
+	private Runnable deliver(FormattedChatMessage message) {
+		answers.onDelivered(new ChatDeliveredEvent(message));
 		ArgumentCaptor<DelayedRunnableTask> task = ArgumentCaptor.forClass(DelayedRunnableTask.class);
 		verify(scheduler, org.mockito.Mockito.atLeastOnce()).schedule(task.capture());
 		assertEquals(500, task.getValue().getDelay());
