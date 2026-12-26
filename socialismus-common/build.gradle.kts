@@ -48,5 +48,7 @@ dependencies {
     attache(libs.strata)
     attache(libs.strata.adapter.configura)
 
+    testAnnotationProcessor(libs.semantica.processor)
+
     testImplementation(libs.semantica.format.adventure.common)
 }

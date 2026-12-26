@@ -6,7 +6,7 @@ import me.whereareiam.semantica.declaration.Default;
 import me.whereareiam.semantica.declaration.Messages;
 
 /**
- * What Dialogue tells players, in {@code modules/dialogue/languages/<language>/dialogue.yml}. Why its conditions
+ * What Dialogue tells players, in {@code modules/dialogue/languages/<language>.yml}. Why its conditions
  * refused a player is under {@code dialogue.denied.}, for the sender or the recipient, before Socialismus's
  * {@code conditions.denied.}.
  */

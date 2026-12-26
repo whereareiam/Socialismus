@@ -102,14 +102,14 @@ public final class ServerFiles {
 	}
 
 	/**
-	 * Writes texts into the English language folder of a module, {@code modules/<module>/languages/en/<module>.yml},
-	 * whose keys start with the module's id.
+	 * Writes texts into a module's English language file, {@code modules/<module>/languages/en.yml}, whose keys start
+	 * with the module's id, which the file does not repeat.
 	 *
 	 * @param module the module's id, such as {@code dialogue}
 	 * @param texts  the texts by the rest of their key, nested maps for further segments
 	 */
 	public void moduleTexts(@NotNull String module, @NotNull Map<String, ?> texts) {
-		put("modules/" + module + "/languages/en/" + module + ".yml", texts);
+		put("modules/" + module + "/languages/en.yml", texts);
 	}
 
 	/**

@@ -6,7 +6,7 @@ import me.whereareiam.semantica.declaration.Default;
 import me.whereareiam.semantica.declaration.Messages;
 
 /**
- * What Mentionator tells players, in {@code modules/mentionator/languages/<language>/mentionator.yml}. Why a tag's
+ * What Mentionator tells players, in {@code modules/mentionator/languages/<language>.yml}. Why a tag's
  * conditions refused a player is under {@code mentionator.denied.}, before Socialismus's {@code conditions.denied.};
  * the tags of {@code tags/groups.yml} pull in more, such as {@code {@mentionator.everyone-denied}}.
  */

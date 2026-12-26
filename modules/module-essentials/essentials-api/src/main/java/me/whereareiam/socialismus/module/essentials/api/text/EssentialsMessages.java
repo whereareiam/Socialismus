@@ -6,7 +6,7 @@ import me.whereareiam.semantica.declaration.Default;
 import me.whereareiam.semantica.declaration.Messages;
 
 /**
- * What Essentials tells players, in {@code modules/essentials/languages/<language>/essentials.yml}.
+ * What Essentials tells players, in {@code modules/essentials/languages/<language>.yml}.
  */
 @Messages("essentials")
 public interface EssentialsMessages {

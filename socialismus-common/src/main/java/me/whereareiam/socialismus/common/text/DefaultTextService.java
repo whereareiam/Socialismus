@@ -78,8 +78,8 @@ public class DefaultTextService implements TextService, EventListener {
 		Path languages = dataPath.resolve(LANGUAGES);
 		ClasspathSource core = ClasspathSource.of(SocialismusMessages.class, configura);
 		ClasspathSource commandant = ClasspathSource.of(CommandantMessages.class, configura);
-		writeMissing(core, languages);
-		writeMissing(commandant, languages);
+		writeMissing(languages, () -> core.writeMissing(languages));
+		writeMissing(languages, () -> commandant.writeMissing(languages));
 
 		this.semantica = Semantica.builder()
 				.syntax(new IcuSyntax())
@@ -114,10 +114,11 @@ public class DefaultTextService implements TextService, EventListener {
 		Objects.requireNonNull(owner, "owner");
 
 		ClasspathSource defaults = ClasspathSource.of(anchor, configura);
-		writeMissing(defaults, folder.resolve(LANGUAGES));
+		Path languages = folder.resolve(LANGUAGES);
+		writeMissing(languages, () -> defaults.writeMissing(languages, owner));
 		semantica.replace(owner,
 				Layer.owned(owner, defaults, Layer.DEFAULTS),
-				Layer.owned(owner, FileSource.of(folder.resolve(LANGUAGES), configura), Layer.OVERRIDES)
+				Layer.owned(owner, FileSource.builder(languages, configura).prefix(owner).build(), Layer.OVERRIDES)
 		);
 		Path display = folder.resolve(DISPLAY);
 		displays.put(owner, display);
@@ -185,9 +186,9 @@ public class DefaultTextService implements TextService, EventListener {
 		return built;
 	}
 
-	private static void writeMissing(ClasspathSource defaults, Path languages) {
+	private static void writeMissing(Path languages, DefaultsWriter writer) {
 		try {
-			defaults.writeMissing(languages);
+			writer.write();
 		} catch (IOException exception) {
 			Logger.warn("The default texts cannot be written to %s: %s", languages, exception.getMessage());
 		}
@@ -199,5 +200,13 @@ public class DefaultTextService implements TextService, EventListener {
 		} catch (DisplayFileException exception) {
 			Logger.warn("The display file %s cannot be read, its texts are shown in the chat: %s", file, exception.getMessage());
 		}
+	}
+
+	/**
+	 * Writes the default texts a languages folder lacks.
+	 */
+	@FunctionalInterface
+	private interface DefaultsWriter {
+		void write() throws IOException;
 	}
 }
