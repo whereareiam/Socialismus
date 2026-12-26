@@ -44,6 +44,13 @@ messaging:
 
 A text is MiniMessage with arguments in braces, such as `{chat}`, which Socialismus fills in.
 What a player wrote, such as their message, is never read as MiniMessage.
+
+A text may hold clicks and hovers, whose arguments take values too. Put the argument in double quotes, since an apostrophe right before `{` shows the braces as written:
+
+```yaml
+"<click:suggest_command:\"/msg {playerName} \">{playerName}</click>"
+```
+
 `{@key}` pulls in another text, in the reader's language, and sees the same arguments:
 
 ```yaml

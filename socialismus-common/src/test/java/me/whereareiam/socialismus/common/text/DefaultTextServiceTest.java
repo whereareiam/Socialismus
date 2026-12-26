@@ -73,7 +73,7 @@ class DefaultTextServiceTest {
 	}
 
 	private void add() {
-		MessengerFactory messengers = (built, fallback, clientLanguage, conditions) -> {
+		MessengerFactory messengers = (built, policy, fallback, clientLanguage, conditions) -> {
 			semantica = built;
 			return messenger();
 		};

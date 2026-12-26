@@ -16,7 +16,6 @@ import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.catalog.Layer;
 import me.whereareiam.semantica.common.Semantica;
-import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.issue.Issue;
 import me.whereareiam.semantica.source.file.ClasspathSource;
 import me.whereareiam.semantica.syntax.icu.IcuSyntax;
@@ -62,7 +61,7 @@ public final class TestTexts implements TextService {
 		this.messenger = new DefaultMessenger<>(new TestPlatform(), PlatformText.ADVENTURE, SenderRecipient::new, MessengerOptions.builder()
 				.semantica(semantica)
 				.format(new AdventureV5Format())
-				.policy(TagPolicy.defaults())
+				.policy(DefaultTextService.POLICY)
 				.fallback(Locale.ENGLISH)
 				.build());
 	}
