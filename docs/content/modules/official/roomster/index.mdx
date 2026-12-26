@@ -1,0 +1,160 @@
+---
+title: Roomster
+description: Chat rooms players make themselves, private or public, with invites, roles and limits.
+---
+
+Roomster lets players make their own chat rooms. A private room is joined by invite and nobody else knows of it; a public room is listed and open to everyone.
+
+Install the Roomster jar in `plugins/Socialismus/modules/` (`plugins/socialismus/modules/` on Velocity, `config/socialismus/modules/` on NeoForge) next to Socialismus. Its files are in `modules/roomster/`:
+
+```text
+modules/roomster/
+  settings.yml          who makes rooms, limits, names, invites, the sound
+  roles.yml             what members of a room may do
+  chat.yml              the chat all rooms share
+  commands.yml          /room and /g
+  languages/
+    en.yml              the texts you change
+```
+
+Rooms are kept only until the server stops. Install SocialismusDatabase to keep them; Roomster says so in the console while it is missing.
+
+## Commands
+
+A player can be in several rooms and writes to one of them, their current room: the one they chose, or else the one they made or joined last. Where a room is in brackets, leaving it out means the current one.
+
+| Command | What it does |
+|---------|--------------|
+| `/g <message>` | writes to the current room |
+| `/g` | switches what the player writes in chat into the current room, and back |
+| `/room create <name> [private\|public]` | makes a room, private unless said otherwise |
+| `/room invite <player> [room]` | invites a player, on any server of the network |
+| `/room join <room>`, `/room decline <room>` | answers an invite; `join` also enters a public room |
+| `/room leave [room]` | leaves a room |
+| `/room use <room>` | chooses the current room, as a click on a room's name in chat does |
+| `/room list` | shows the player's rooms, the public ones and their invites |
+| `/room members [room]` | shows who is in a room, with their roles |
+| `/room mute [room]` | hides what is written in a room, or shows it again |
+| `/room invites` | turns invites off for oneself, or on again |
+| `/room kick <player> [room]` | removes a member |
+| `/room ban <player> [room]`, `/room unban <player> [room]` | keeps a player out, or lets them back in |
+| `/room promote <player> [room]`, `/room demote <player> [room]` | gives a member the next higher or lower role |
+| `/room role <player> <role> [room]` | gives a member a role |
+| `/room rename <name> [room]` | renames a room |
+| `/room public [room]`, `/room private [room]` | changes who finds a room |
+| `/room transfer <player> [room]` | hands a room over to a member |
+| `/room delete <room>` | deletes a room |
+
+While a player's chat is switched into a room, everything they write goes there, also what starts with the symbol of another chat. It stays in that room when they choose another with `/room use`, and ends when they are in the room no longer or leave the server. A player's chat is switched to one thing at a time, so `/g` also ends a conversation of Dialogue, and the other way round.
+
+In `commands.yml` the alias of each command is written out, such as `room invite`. To call `/room` something else, change it in each of them.
+
+When the owner leaves, the longest-serving member of the highest role takes the room over. When the last member leaves, the room is gone.
+
+## Roles
+
+`roles.yml` lists the roles, the highest first. New members get the last one:
+
+```yaml
+roles:
+  - id: "owner"
+    name: "Owner"
+    rights: ["*"]
+  - id: "moderator"
+    name: "Moderator"
+    rights: ["roomster:write", "roomster:invite", "roomster:kick", "roomster:ban"]
+  - id: "member"
+    name: "Member"
+    rights: ["roomster:write"]
+```
+
+| Right | Lets a member |
+|-------|---------------|
+| `roomster:write` | write in the room |
+| `roomster:invite` | invite players |
+| `roomster:kick` | remove members |
+| `roomster:ban` | ban players and lift bans |
+| `roomster:role` | promote, demote and give roles |
+| `roomster:rename` | rename the room |
+| `roomster:visibility` | make it public or private |
+| `roomster:delete` | delete it |
+| `*` | do everything |
+
+A member acts only on members of a lower role, and gives only roles below their own. A room always has exactly one owner, who has every right and whom nobody removes.
+
+Other modules may add rights and roles of their own. A role in `roles.yml` replaces one a module adds under the same id. When a module is removed, members with its role count as ordinary members until it is back.
+
+## Settings
+
+| Setting | Default | What it does |
+|---------|---------|--------------|
+| `creation.privateRooms` | everyone | [conditions](../../../configuration/conditions/index.mdx) for making a private room |
+| `creation.publicRooms` | `socialismus.roomster.create.public` | conditions for making a public room, or making a room public |
+| `limits` | see below | how many rooms and members there may be |
+| `names.minimum`, `names.maximum` | `3`, `24` | how long a name is; it has letters, digits and hyphens. Modules that check what players write check names too, as the place `roomster:name` |
+| `invites.expiry` | `5m` | how long an invite holds; until then the player is not invited to the room again |
+| `invites.reaches` | everyone | conditions for being invited, about the invited player and, as `sender`, who invites. Where Dialogue is installed at the first start, players who ignore someone get no invites from them |
+| `sound` | on | what members hear when someone else writes |
+| `unused.delete`, `unused.after` | off, `30d` | deletes rooms nobody wrote in for that long |
+| `manage` | `socialismus.roomster.manage` | conditions for doing everything in every room without being in it |
+
+### Limits
+
+The last entry a player meets counts, and `-1` is no limit:
+
+```yaml
+limits:
+  - owned: 3
+    joined: 10
+    members: 50
+  - owned: 10
+    joined: -1
+    members: 200
+    requires:
+      - permission: vip
+```
+
+`members` follows the owner of a room. Whoever is over a limit, such as after losing a rank, loses nothing: they only cannot make or join another room.
+
+## The chat
+
+All rooms share one chat, `chat.yml`, written like any other chat of `chat/list/`. Its formats show the room as `{room}`:
+
+```yaml
+chat:
+  id: "rooms"
+  enabled: true
+  formats:
+    - format: "{clear}<gray>[<green>{room}</green>] {playerName}: <white>{message}"
+  reaches:
+    - roomster:member: [recipient, message]
+```
+
+`roomster:member` holds for members of the message's room; without it everyone reads every room. Give the chat a symbol trigger to let players write to their current room without `/g`. Players who turned the chat off with `/socialismus toggle rooms` read no room.
+
+Modules that watch what players write, such as Warden, check rooms like any chat, as the chat `rooms`. What was written in a private room is left out of their notices to the staff, as it is for private messages; in a public room it is shown.
+
+## Permissions
+
+| Permission | For |
+|------------|-----|
+| `socialismus.roomster.create.public` | making public rooms |
+| `socialismus.roomster.manage` | managing every room, private ones too |
+
+The commands need no permission.
+
+## Across a network
+
+With SocialismusNetwork the rooms are the same on every server: players are invited, join, write and read wherever they are. Install Roomster on each of them. When two servers make a room of the same name at the same moment, the later one gets a part of its id behind its name. Where a proxy handles chat, no sound is played.
+
+## For developers
+
+A module that lists `roomster` in its `dependencies` reaches its API, `me.whereareiam.socialismus.module:Roomster`, through the resources of `RoomsterResources`: `ROOMS` to find and change rooms, `ACTIONS` for what players do, with its checks and texts, and `ROLES` and `RIGHTS` to add roles and rights:
+
+```java
+RoomRights rights = resources.get(RoomsterResources.RIGHTS).orElseThrow();
+RoomRight link = RoomRight.of("bridger:link", "moderator");
+rights.add(link);
+```
+
+A chat message carries its room as `RoomReference.ATTRIBUTE`. `RoomCreatedEvent`, `RoomDeletedEvent`, `RoomJoinedEvent` and `RoomLeftEvent` are called on the server where it happened.

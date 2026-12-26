@@ -254,6 +254,21 @@ project(":module-warden-network").projectDir = file("modules/module-warden/warde
 include(":module-warden")
 project(":module-warden").projectDir = file("modules/module-warden/warden")
 
+include(":module-roomster-api")
+project(":module-roomster-api").projectDir = file("modules/module-roomster/roomster-api")
+
+include(":module-roomster-common")
+project(":module-roomster-common").projectDir = file("modules/module-roomster/roomster-common")
+
+include(":module-roomster-command")
+project(":module-roomster-command").projectDir = file("modules/module-roomster/roomster-command")
+
+include(":module-roomster-network")
+project(":module-roomster-network").projectDir = file("modules/module-roomster/roomster-network")
+
+include(":module-roomster")
+project(":module-roomster").projectDir = file("modules/module-roomster/roomster")
+
 include(":module-database-api")
 project(":module-database-api").projectDir = file("modules/module-database/database-api")
 

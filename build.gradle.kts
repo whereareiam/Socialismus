@@ -59,6 +59,7 @@ toolkitDistribution {
     file("Swapper", ":module-swapper", "shadowJar")
     file("Colorizer", ":module-colorizer", "shadowJar")
     file("Warden", ":module-warden", "shadowJar")
+    file("Roomster", ":module-roomster", "shadowJar")
     file("Redis", ":module-redis", "shadowJar")
     file("Channelizer", ":module-channelizer", "shadowJar")
     file("Database", ":module-database", "shadowJar")

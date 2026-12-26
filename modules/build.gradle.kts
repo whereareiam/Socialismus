@@ -15,6 +15,7 @@ tasks.register("moduleArtifacts") {
         ":module-swapper:build",
         ":module-colorizer:build",
         ":module-warden:build",
+        ":module-roomster:build",
         ":module-essentials:build",
         ":module-redis:build",
         ":module-channelizer:build"

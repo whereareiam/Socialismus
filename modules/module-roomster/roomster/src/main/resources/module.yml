@@ -1,0 +1,28 @@
+id: roomster
+name: "@projectName@"
+version: "@projectVersion@"
+authors:
+  - whereareiam
+main: me.whereareiam.socialismus.module.roomster.Roomster
+host: "@host@"
+platforms:
+  - name: paper
+  - name: folia
+  - name: spigot
+  - name: bukkit
+  - name: velocity
+  - name: neoforge
+dependencies:
+  - id: socialismus-network
+    optional: true
+  - id: socialismus-database
+    optional: true
+  - id: dialogue
+    optional: true
+updater:
+  release:
+    provider: MODRINTH
+    id: whereareiam/Roomster
+  dev:
+    provider: GITHUB
+    id: whereareiam/Roomster

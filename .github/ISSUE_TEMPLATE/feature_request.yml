@@ -49,6 +49,7 @@ body:
         - Swapper
         - Colorizer
         - Warden
+        - Roomster
         - SocialismusRedis
         - SocialismusChannelizer
         - A new module

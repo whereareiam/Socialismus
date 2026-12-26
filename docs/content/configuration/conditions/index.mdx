@@ -51,6 +51,8 @@ How far a chat or a bubble reaches is a condition of its `reaches` like any othe
 | `modules/swapper/swappers/*.yml` | a swapper's `requires` | the player who writes, or who looks at a catalog |
 | any display, such as an announcement's `display` | the `requires` of a part: `chat`, `actionbar`, `title`, `bossbar` or `sound` | each player who reads it; the part is left out for the others |
 | `modules/mentionator/settings.yml` | `limits.perMessage` and `limits.received.bypass` | the sender |
+| `modules/roomster/settings.yml` | `creation`, `limits` and `manage` | the player, as `sender` |
+| `modules/roomster/settings.yml` | `invites.reaches` | the invited player, and who invites as `sender` |
 
 ## Writing conditions
 
@@ -90,6 +92,7 @@ reaches:
 | `dialogue:ignores` | the player ignores the other with Dialogue's `/ignore` | `not: { dialogue:ignores: [target, sender] }` |
 | `mentionator:targeted` | a tag of the message tags the player; in a tag's format, that tag | `any: [nearby: 200, mentionator:targeted: [recipient, message]]` |
 | `mentionator:reached` | the message's chat reaches the player | `mentionator:reached: [target, message]` |
+| `roomster:member` | the player is in the room the message is written in | `roomster:member: [recipient, message]` |
 
 `nearby`, `same` and `sees` compare two players: in a `reaches` list the recipient with the sender, which `sees: [recipient, sender]` spells out. On a proxy, which knows no positions, a local chat reaches its server with `same: server`.
 

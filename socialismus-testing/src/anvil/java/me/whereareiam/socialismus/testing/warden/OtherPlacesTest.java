@@ -38,6 +38,19 @@ class OtherPlacesTest {
 	}
 
 	@Test
+	@Socialismus(modules = {Module.WARDEN, Module.ROOMSTER}, configure = WardenFiles.class)
+	void whatIsWrittenInAPrivateRoomIsChecked_AndTheStaffDoesNotReadIt(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice");
+		Player staff = Player.joins(anvil, "Staff").op();
+		alice.command("room create raid");
+		alice.sees("You made the room raid.");
+
+		alice.command("g come to evil.net");
+		alice.sees(WardenFiles.LINKS);
+		staff.sees("STAFF Alice links chat rooms: (not shown, it is private)");
+	}
+
+	@Test
 	@Platforms({Platform.PAPER, Platform.SPIGOT})
 	@MinecraftVersions(since = "1.19.4")
 	@Socialismus(modules = {Module.WARDEN, Module.BUBBLER}, plugins = Plugin.PACKETEVENTS, configure = {WardenFiles.class, EveryoneRaisesBubbles.class})
