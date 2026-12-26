@@ -26,10 +26,9 @@ public class BubbleMessageProcessor implements WorkerProcessor<BubbleMessage> {
 
 	@Override
 	public void addWorker(Worker<BubbleMessage> worker) {
-		if (workers.stream().noneMatch(w -> w.getPriority() == worker.getPriority())) {
-			workers.add(worker);
-			workers.sort(Comparator.comparingInt(Worker::getPriority));
-		}
+		workers.add(worker);
+		// Workers with the same priority keep the order they were added in.
+		workers.sort(Comparator.comparingInt(Worker::getPriority));
 	}
 
 	@Override
