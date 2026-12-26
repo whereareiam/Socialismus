@@ -67,6 +67,7 @@ public final class ModuleHostFactory {
 	// The integrations that started, which the integrations' phase fills before the modules' phase.
 	private final Provider<Set<Integration>> integrations;
 	private final Set<ExtensionTransformer> transformers;
+	private final LoadedModuleClasses classes;
 	private final Path modulesPath;
 	private final Path dataPath;
 
@@ -77,6 +78,7 @@ public final class ModuleHostFactory {
 			@NotNull LibraryManager libraries,
 			@NotNull Provider<Set<Integration>> integrations,
 			@NotNull Set<ExtensionTransformer> transformers,
+			@NotNull LoadedModuleClasses classes,
 			@Named("modulesPath") @NotNull Path modulesPath,
 			@Named("dataPath") @NotNull Path dataPath
 	) {
@@ -85,6 +87,7 @@ public final class ModuleHostFactory {
 		this.libraries = libraries;
 		this.integrations = integrations;
 		this.transformers = transformers;
+		this.classes = classes;
 		this.modulesPath = modulesPath;
 		this.dataPath = dataPath;
 	}
@@ -138,6 +141,8 @@ public final class ModuleHostFactory {
 		return new ExtensionFactory() {
 			@Override
 			public <T> @NotNull T create(@NotNull Class<T> main, @NotNull ExtensionContext context) {
+				classes.loaded(context.descriptor().getId(), main);
+
 				return injector.getInstance(main);
 			}
 		};

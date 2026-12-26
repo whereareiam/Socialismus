@@ -8,6 +8,7 @@ import me.whereareiam.chassis.ExtensionTransformer;
 import me.whereareiam.chassis.platform.Platform;
 import me.whereareiam.chassis.platform.neoforge.NeoForgePlatform;
 import me.whereareiam.socialismus.common.text.MessengerFactory;
+import me.whereareiam.socialismus.integration.statistics.StatisticsPlatform;
 import me.whereareiam.socialismus.listener.ListenerRegistrar;
 import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
@@ -35,12 +36,14 @@ public class NeoForgeInjectorConfiguration extends AbstractModule {
 	);
 
 	private final Logger logger;
+	private final StatisticsPlatform statistics;
 
 	@Override
 	protected void configure() {
 		bind(Logger.class).toInstance(logger);
 		bind(LoggingHelper.class).to(NeoForgeLoggingHelper.class);
 		bind(Platform.class).toInstance(new NeoForgePlatform());
+		bind(StatisticsPlatform.class).toInstance(statistics);
 
 		bind(MessengerFactory.class).to(NeoForgeMessengerFactory.class);
 		bind(Scheduler.class).to(NeoForgeScheduler.class);

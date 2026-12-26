@@ -19,6 +19,7 @@ chassis = "0.0.1-dev.37+c03ad26"
 conditia = "0.0.1-dev.22+e576253"
 jvmdowngrader = "2.0.1"
 asm = "9.11.1"
+gson = "2.15.0"
 configura = "3.0.0-dev.11+7f2f326"
 keystone = "2.0.0-dev.45+cc94acb"
 semantica = "0.0.1-dev.72+85e82b3"
@@ -71,7 +72,7 @@ cloud-neoforge-26-3 = "2.1.0"
 # platform integrations
 placeholderAPI = "2.12.3"
 papiProxyBridge = "1.8.4"
-bStats = "3.2.1"
+statistica = "1.1.0-dev.13+97d413a"
 
 # adventure
 adventure = "5.2.0"
@@ -195,9 +196,11 @@ paper = { group = "io.papermc.paper", name = "paper-api", version.ref = "paper" 
 # platform integrations
 placeholderAPI = { group = "me.clip", name = "placeholderapi", version.ref = "placeholderAPI" }
 papiProxyBridge = { group = "net.william278", name = "papiproxybridge", version.ref = "papiProxyBridge" }
-bStats = { group = "org.bstats", name = "bstats-base", version.ref = "bStats" }
-bStats-velocity = { group = "org.bstats", name = "bstats-velocity", version.ref = "bStats" }
-bStats-bukkit = { group = "org.bstats", name = "bstats-bukkit", version.ref = "bStats" }
+statistica-common = { group = "me.whereareiam", name = "statistica-common", version.ref = "statistica" }
+statistica-platform-bukkit = { group = "me.whereareiam", name = "statistica-platform-bukkit", version.ref = "statistica" }
+statistica-platform-neoforge = { group = "me.whereareiam", name = "statistica-platform-neoforge", version.ref = "statistica" }
+statistica-platform-velocity = { group = "me.whereareiam", name = "statistica-platform-velocity", version.ref = "statistica" }
+gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 
 # adventure
 adventure = { group = "net.kyori", name = "adventure-api", version.ref = "adventure" }
@@ -249,10 +252,6 @@ paper = ["paper"]
 velocity = ["velocity"]
 cloud = ["cloud-core", "cloud-annotations", "cloud-cooldowns", "cloud-minecraft-extras"]
 testing = ["junit-jupiter", "mockito-core", "mockito-junit"]
-
-bStats = ["bStats", "bStats-bukkit", "bStats-velocity"]
-bStats-bukkit = ["bStats", "bStats-bukkit"]
-bStats-velocity = ["bStats", "bStats-velocity"]
 
 [plugins]
 

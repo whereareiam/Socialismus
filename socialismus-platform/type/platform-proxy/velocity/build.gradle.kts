@@ -23,7 +23,14 @@ dependencies {
     annotationProcessor(libs.velocity)
     implementation(libs.attache.velocity)
     implementation(libs.chassis.platform.velocity)
-    implementation(libs.bundles.bStats.velocity)
+    // Velocity provides Gson.
+    implementation(libs.statistica.platform.velocity) {
+        capabilities { requireCapability("me.whereareiam:statistica-platform-velocity-bstats") }
+    }
+    implementation(libs.statistica.platform.velocity) {
+        capabilities { requireCapability("me.whereareiam:statistica-platform-velocity-faststats") }
+        exclude(group = "com.google.code.gson")
+    }
 
     compileOnly(libs.keystone.platform.velocity)
     attache(libs.keystone.platform.velocity)

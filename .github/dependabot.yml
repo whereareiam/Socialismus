@@ -10,6 +10,9 @@ registries:
   modrinth:
     type: maven-repository
     url: https://api.modrinth.com/maven
+  faststats:
+    type: maven-repository
+    url: https://repo.faststats.dev/releases
 updates:
   # Minor and patch updates arrive together in one pull request, which merges itself once the checks pass;
   # every major update gets a pull request of its own and waits for review.
@@ -19,6 +22,7 @@ updates:
       - whereareiam
       - william278
       - modrinth
+      - faststats
     schedule:
       interval: "weekly"
     # Dependabot waits three days after a release and skips a version without a date. Our registry gives no dates, so

@@ -13,11 +13,6 @@ public final class Constants {
 	 */
 	public static String PLATFORM_VERSION = "";
 
-	public static final class BStats {
-		public static final int BUKKIT_ID = 19855;
-		public static final int VELOCITY_ID = 22720;
-	}
-
 	public static final class Dependency {
 		public static final String GUICE = BuildConfig.GUICE;
 		public static final String CONFIGURA = BuildConfig.CONFIGURA;
