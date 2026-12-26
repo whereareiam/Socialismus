@@ -24,9 +24,9 @@ public class MessagingFormatsDefaults implements DefaultsProvider<MessagingForma
 				"<click:suggest_command:'/message {senderName} '><hover:show_text:'<gray>Click to reply'>"
 						+ "<gold><bold>PM</bold> <dark_gray>| <gray>{senderName} <dark_gray>-> <gray>{recipientName}: <white>{message}"
 						+ "</hover></click>",
+				alert,
 				Requirements.none(),
-				Requirements.none(),
-				alert
+				Requirements.none()
 		)));
 
 		return config;

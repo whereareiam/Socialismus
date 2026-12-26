@@ -25,6 +25,11 @@ public class DialogueFormat {
 	private String format;
 
 	/**
+	 * What else the viewer of this format gets, such as a sound; nothing when absent.
+	 */
+	private @Nullable DialogueAlert alert;
+
+	/**
 	 * What the sender must meet for this format, checked with the part sender.
 	 */
 	@Merge(present = WhenPresent.KEEP_AS_WRITTEN)
@@ -38,11 +43,6 @@ public class DialogueFormat {
 	private Requirements reaches = Requirements.none();
 
 	/**
-	 * What else the viewer of this format gets, such as a sound; nothing when absent.
-	 */
-	private @Nullable DialogueAlert alert;
-
-	/**
 	 * Creates a format without an alert.
 	 *
 	 * @param format   the text shown
@@ -50,6 +50,6 @@ public class DialogueFormat {
 	 * @param reaches  what the recipient must meet for it
 	 */
 	public DialogueFormat(String format, Requirements requires, Requirements reaches) {
-		this(format, requires, reaches, null);
+		this(format, null, requires, reaches);
 	}
 }

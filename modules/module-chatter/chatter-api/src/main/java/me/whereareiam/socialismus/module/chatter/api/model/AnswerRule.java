@@ -60,13 +60,6 @@ public class AnswerRule {
 	private String source;
 
 	/**
-	 * What the question and its asker must meet, checked with the parts sender and message.
-	 */
-	@Builder.Default
-	@Merge(present = WhenPresent.KEEP_AS_WRITTEN)
-	private Requirements requires = Requirements.none();
-
-	/**
 	 * How the answer is shown: chat, action bar, title, boss bar and sound. It knows {@code {player}}, the asker's
 	 * name, and with a source {@code {answer}}.
 	 */
@@ -79,4 +72,11 @@ public class AnswerRule {
 	 */
 	@Builder.Default
 	private List<String> commands = new ArrayList<>();
+
+	/**
+	 * What the question and its asker must meet, checked with the parts sender and message.
+	 */
+	@Builder.Default
+	@Merge(present = WhenPresent.KEEP_AS_WRITTEN)
+	private Requirements requires = Requirements.none();
 }

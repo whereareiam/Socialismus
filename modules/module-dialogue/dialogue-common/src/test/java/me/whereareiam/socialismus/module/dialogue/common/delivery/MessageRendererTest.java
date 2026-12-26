@@ -134,7 +134,7 @@ class MessageRendererTest {
 		DialogueAlert.Title title = new DialogueAlert.Title();
 		title.setTitle("{senderName}");
 		alert.setTitle(title);
-		formats.setReceived(List.of(new DialogueFormat("plain", Requirements.none(), Requirements.none(), alert)));
+		formats.setReceived(List.of(new DialogueFormat("plain", alert, Requirements.none(), Requirements.none())));
 		conditions.bind();
 
 		renderer.showReceived(message(), bob);
