@@ -26,5 +26,6 @@ public class BubbleCoordinator implements BubbleCoordinationService {
 		bubbleAnimationFactory
 				.getAnimation(bubbleMessage.getBubble().getStyle().getAnimation())
 				.display(bubbleMessage);
+		bubbleMessage.recordings().record();
 	}
 }
