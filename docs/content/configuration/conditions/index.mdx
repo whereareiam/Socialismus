@@ -39,6 +39,7 @@ How far a chat or a bubble reaches is a condition of its `reaches` like any othe
 | `modules/dialogue/settings.yml` | `messaging.requires` and `messaging.reaches` | the sender, and the recipient |
 | `modules/dialogue/settings.yml` | `control.toggle.bypass`, `control.ignore.exempt`, `moderation.spy.exempt` | the player the privilege is for |
 | `modules/dialogue/formats/` | a format's `requires` and `reaches` | the sender, and the recipient |
+| `modules/chatter/answers/*.yml` | an answer's `requires` | the player who asks, and the question as the message |
 | `modules/mentionator/tags/*.yml` | a tag's `requires` and `bypass` | the sender |
 | `modules/mentionator/tags/*.yml` | a tag's `targets` | each player the tag may tag, as `target`; `sender:` asks about the sender |
 | `modules/mentionator/tags/*.yml` | a format's `requires` and `reaches` | the sender, and each player who sees the tag |
@@ -70,12 +71,12 @@ reaches:
 | `server` | the player is on one of the servers, as the proxy names them | `server: lobby` |
 | `chat` | the message is in one of the chats | `chat: [local, global]` |
 | `trigger` | the message reached its chat through one of the kinds of trigger | `trigger: SYMBOL` |
-| `content` | the message contains one of the texts, ignoring case, and matches `matches` | `content: { matches: "^[A-Z ]+$" }` |
+| `content` | the message contains one of the texts, ignoring case, matches `matches`, and has the words of one entry of `words`; see below | `content: "discord.gg"`, `content: { matches: "^[A-Z ]+$" }`, `content: { words: ["how claim* land"] }` |
 | `placeholder` | the player's value of `text` passes `is`, `matches`, `above` and `below`; needs PlaceholderAPI | `placeholder: { text: "%vault_eco_balance%", above: 100 }` |
 | `time` | from `from` until before `to` each day | `time: { from: "22:00", to: "06:00" }` |
 | `date` | on the days from `from` to `to` | `date: { from: 2026-12-20, to: 2027-01-06 }` |
 | `chance` | for a share of checks | `chance: 0.25` |
-| `cooldown` | the player did not use this line within that time; with `key`, lines that share the key share one cooldown | `cooldown: 30s`, `cooldown: { duration: 5m, key: everyone }`; see [Cooldowns](#cooldowns) |
+| `cooldown` | the player did not use this line within that time; with `key`, lines that share the key share one cooldown; with `shared: true`, the use of one player counts for all | `cooldown: 30s`, `cooldown: { duration: 5m, key: everyone }`, `cooldown: { duration: 1m, shared: true }`; see [Cooldowns](#cooldowns) |
 | `language` | the player's game client is set to one of the languages; `de` takes every German, `pt_br` only Brazilian Portuguese; the names are the game's language codes | `language: [de, pt_br]` |
 | `nearby` | the player is within that many blocks of the sender, in the same world; not on a proxy | `nearby: 200` |
 | `same` | the player shares the sender's `world` (not on a proxy) or `server`, or the value of a placeholder; an empty value is shared with nobody | `same: { placeholder: "%townyadvanced_town%" }` |
@@ -86,6 +87,17 @@ reaches:
 | `mentionator:reached` | the message's chat reaches the player | `mentionator:reached: [target, message]` |
 
 `nearby`, `same` and `sees` compare two players: in a `reaches` list the recipient with the sender, which `sees: [recipient, sender]` spells out. On a proxy, which knows no positions, a local chat reaches its server with `same: server`.
+
+`content` with `words` finds messages by their words rather than by a piece of text:
+
+```yaml
+- content:
+    words:
+      - "how claim*|protect* land|area"   # "How do I claim land?", "how can i protect my area"
+      - "claim help"                      # "help me claim"
+```
+
+A message fits when it has every word of one entry, in any order. `|` stands between words of which one is enough, and `*` at the end of a word takes any ending. Words are compared whole, without case and punctuation, so `land` does not fit `island`, and `whats` fits `What's`. A misspelled word does not fit; list the spellings you expect with `|`.
 
 ### Lines that count only for some
 
@@ -103,7 +115,7 @@ It works beside every condition, also with a `denied` and a `hint`, and takes on
 
 ### Cooldowns
 
-A `cooldown` counts a use only once the action happened: a chat message that went out, a private message that was sent. A message a later line refused, or that reached nobody, uses none. It works in a chat's and a format's `requires` and in Dialogue's `messaging.requires`; with SocialismusNetwork every server knows a player's cooldowns. Its reason is `cooldown.waiting`, with `{remaining}` such as `1m 30s`.
+A `cooldown` counts a use only once the action happened: a chat message that went out, a private message that was sent. A message a later line refused, or that reached nobody, uses none. It works in a chat's and a format's `requires`, in Dialogue's `messaging.requires` and in the `requires` of Chatter's answers; with SocialismusNetwork every server knows a player's cooldowns. Its reason is `cooldown.waiting`, with `{remaining}` such as `1m 30s`.
 
 A [`when`](#lines-that-count-only-for-some) gives groups of players different times. Each line keeps a cooldown of its own, so a player who changes groups starts anew; give the lines the same `key` to carry it over.
 

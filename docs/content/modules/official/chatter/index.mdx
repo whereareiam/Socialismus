@@ -1,0 +1,147 @@
+---
+title: Chatter
+description: Automatic answers to the questions players write in chat or ask with /ask.
+---
+
+Chatter answers the questions players ask again and again. You write which words make a question, whom it is answered to and what the answer says; Chatter reads the chat and answers.
+
+Install the Chatter jar in `plugins/Socialismus/modules/` (`plugins/socialismus/modules/` on Velocity) next to Socialismus. Its files are in `modules/chatter/`:
+
+```text
+modules/chatter/
+  settings.yml          how long an answer takes
+  commands.yml          /ask
+  languages/en/
+    chatter.yml         the name answers are signed with, and the texts of the default answers
+  answers/
+    default.yml         commands, server-address, claim-help and starter-kit
+```
+
+Chatter writes `answers/default.yml` only while the folder is empty. Add your own files next to it; every file of the folder is read. Only `commands` is enabled at first, because the others need values of your server: change them, then set `enabled: true` and run `/socialismus reload`.
+
+## Answers
+
+```yaml
+# answers/claims.yml
+answers:
+  - id: "claim-help"
+    requires:
+      - content:
+          words: ["how claim*|protect* land|area", "claim help"]
+      - placeholder: { text: "%griefprevention_claims%", is: "0" }   # only players without a claim
+      - cooldown: 1m
+    display:
+      chat: "{@chatter.name}<dark_gray>:</dark_gray> <white>Hold a golden shovel and click two corners of your land."
+```
+
+| Field | What it does |
+|-------|--------------|
+| `id` | the answer's name; no two answers share one |
+| `enabled` | whether it answers; `true` when left out |
+| `priority` | where several answers fit, the higher priority wins, and the earlier one among equals |
+| `requires` | which questions it answers and whom: a list of [conditions](../../../configuration/conditions/index.mdx) about the player who asks and their message |
+| `audience` | who sees the answer: `ASKER`, when left out, or `CHAT`, everyone who received the question |
+| `question` | whether the others see the question: `SHOW`, when left out, or `HIDE` |
+| `display` | the answer: `chat`, `actionbar`, `title`, `bossbar` and `sound`, as in Chirper's announcements; `{player}` is the player who asked |
+| `commands` | commands the console runs with the answer |
+| `source` | the module that writes the answer, for `{answer}` in the `display`; see [For developers](#for-developers) |
+
+A question gets one answer. An answer whose `requires` refuses, for example because its `cooldown` still runs, leaves the question to the next one that fits. The answer comes half a second after the question; `delay` in `settings.yml` changes that.
+
+`content: { words: [...] }` finds questions however they are phrased; the [conditions](../../../configuration/conditions/index.mdx) page explains how the words are written. Name at least two words, such as `claim land`: an answer that fits a single common word also answers ordinary conversation.
+
+### Answers for everyone
+
+With `audience: CHAT`, everyone reads the answer. Give such an answer a cooldown all players share, so the chat is not filled with it:
+
+```yaml
+  - id: "server-address"
+    audience: CHAT
+    requires:
+      - content: { words: "server ip|address" }
+      - cooldown: { duration: 1m, shared: true }
+    display:
+      chat: "{@chatter.name}<dark_gray>:</dark_gray> <white>Our address is <aqua>play.example.com</aqua>."
+```
+
+### Hidden questions
+
+With `question: HIDE`, only the player who asks sees their question. It raises no chat bubble, tags nobody and goes to no other server.
+
+A hidden question looks to its author like any other message, so an answer whose words fit too much makes parts of a conversation disappear without anyone noticing. Use it for questions with words nobody uses otherwise.
+
+`question: HIDE` and `audience: CHAT` exclude each other: the others would read an answer to a question they never saw. Chatter does not start with both, and names the answer.
+
+### Commands
+
+```yaml
+  - id: "starter-kit"
+    requires:
+      - content: { words: "starter kit" }
+      - cooldown: 1d
+    display:
+      chat: "Here is your starter kit, {player}. Have fun!"
+    commands:
+      - "kit starter {player}"
+```
+
+The console of the server the question was asked on runs the commands; on Velocity that is the proxy's console, which does not know the commands of the servers behind it. `{player}` is the only value: what a player wrote never becomes part of a command. For a player whose name could change a command, such as `@a` on a server without account checks, none runs.
+
+Give an answer with commands a `cooldown`, or players repeat the question to repeat the commands.
+
+## Asking with a command
+
+`/ask <question>` answers without writing in chat. The answer goes to the asker alone, whatever its `audience`, and `chatter.unknown` tells them when none fits. Where a line of a `requires` refuses and carries a `denied` text, `/ask` tells that text instead:
+
+```yaml
+      - cooldown: 1d
+        denied: "You had your kit; the next one comes in {remaining}."
+```
+
+In chat, a refused question stays unanswered. A question asked with `/ask` is in no chat, so an answer with a `chat` condition does not fit it. The command needs no permission; `commands.yml` changes its name, permission and cooldown.
+
+## Texts and languages
+
+An answer may be written into its `display`, or pull in a text of a language file as `{@chatter.answers.claim-help}`, so each player reads it in their own language. Add texts under any key to `languages/<language>/chatter.yml`:
+
+```yaml
+# languages/de/chatter.yml
+name: "<aqua>Helfer</aqua>"
+answers:
+  claim-help: "Halte eine goldene Schaufel und klicke zwei Ecken deines Landes an."
+```
+
+## Questions that get no answer
+
+- one another plugin cancelled or that was cleared from the chat before its answer came
+- a private message
+- one written on another server, which is answered there
+
+## Across a network
+
+With SocialismusNetwork, an answer with `audience: CHAT` reaches the players of every server that received the question. Each server words it with its own answer of the same `id`, so install Chatter with the same `answers/` on all of them; a server without that answer shows nothing. The commands run only where the question was asked.
+
+## For developers
+
+`me.whereareiam.socialismus.module:Chatter` holds the models of answers and `ChatterService.ask(player, question)`, which answers as `/ask` does.
+
+A module can write answers itself, such as from a search or a language model. Depend on `chatter`, and register an `AnswerSource` under your module's id:
+
+```java
+AnswerSources sources = resources.get(ChatterResources.SOURCES).orElseThrow();
+sources.register("mymodule:faq", question -> CompletableFuture.supplyAsync(() -> faq.search(question.getText())));
+```
+
+An answer names it in `source` and shows its text as `{answer}`, always as plain text:
+
+```yaml
+  - id: "faq"
+    priority: -10
+    source: "mymodule:faq"
+    requires:
+      - content: { matches: "\\?$" }
+    display:
+      chat: "{@chatter.name}<dark_gray>:</dark_gray> <white>{answer}"
+```
+
+Without its module, the answer is off and the console says so. When the source has no answer or fails, the chat stays silent and `/ask` says that nothing fits. Unregister the source when your module stops.

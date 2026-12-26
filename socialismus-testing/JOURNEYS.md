@@ -260,6 +260,20 @@ Mentionator's tags, with its default tags and notifications unless a journey wri
 - [ ] `limits.received` and `limits.repeat` keep a player from being notified too often
 - [ ] Paper offers the tags a player may use as chat completions
 
+## chatter
+
+Chatter's answers to the questions of players, with its default answers unless a journey writes its own.
+
+- [x] A question is answered to its asker alone, or to everyone who received it with `audience: CHAT`, once per shared cooldown
+- [x] A question with `question: HIDE` and its answer stay with the player who asked
+- [x] The console runs the commands of an answer, with the asker's name
+- [x] With `notifications.nobody` on, a player who is alone is answered
+- [x] A question another plugin cancelled is not answered
+- [x] `/ask` answers its asker alone, and says when no answer fits
+- [x] With SocialismusNetwork, readers on another backend see an answer for the chat, and no hidden question
+- [x] A proxy that owns chat answers, hides a question and runs `/ask`
+- [x] On Bukkit's platforms a question raises a bubble, and none with `question: HIDE`
+
 ## database
 
 SocialismusDatabase on one server; its tests against PostgreSQL and MariaDB run in containers in

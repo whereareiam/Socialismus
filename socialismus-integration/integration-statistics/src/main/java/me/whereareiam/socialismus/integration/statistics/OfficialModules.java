@@ -30,6 +30,7 @@ public final class OfficialModules {
 
 	static final Set<String> IDS = Set.of(
 			"bubbler",
+			"chatter",
 			"chirper",
 			"dialogue",
 			"essentials",
