@@ -1,5 +1,6 @@
 package me.whereareiam.socialismus.module.chatter.common;
 
+import me.whereareiam.socialismus.common.player.DefaultPlayerCommands;
 import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.chatter.api.ChatterService;
@@ -96,7 +97,7 @@ class DefaultChatterServiceTest {
 		return new DefaultChatterService(
 				rules(texts, sources, rules),
 				new AnswerWriter(sources),
-				new AnswerDelivery(texts, players, platform),
+				new AnswerDelivery(texts, players, new DefaultPlayerCommands(platform)),
 				new GeneratedChatterMessages(),
 				texts.conditionTexts()
 		);

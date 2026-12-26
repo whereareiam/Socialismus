@@ -1,5 +1,6 @@
 package me.whereareiam.socialismus.module.chatter.common.chat;
 
+import me.whereareiam.socialismus.common.player.DefaultPlayerCommands;
 import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.event.chat.ChatDeliveredEvent;
 import me.whereareiam.socialismus.event.chat.ChatHeldBackEvent;
@@ -221,7 +222,7 @@ class ChatAnswersTest {
 
 		ChatterSettings settings = new ChatterSettingsDefaults().supply(new ChatterSettings());
 		reader = new QuestionReader(rules, mock(WorkerProcessor.class));
-		answers = new ChatAnswers(rules, new AnswerWriter(sources), new AnswerDelivery(texts, players, platform), remote, scheduler, () -> settings);
+		answers = new ChatAnswers(rules, new AnswerWriter(sources), new AnswerDelivery(texts, players, new DefaultPlayerCommands(platform)), remote, scheduler, () -> settings);
 	}
 
 	// Asks in chat, as Alice with Bob reading, and returns what the scheduler runs after the delay.

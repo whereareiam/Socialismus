@@ -12,7 +12,7 @@ import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.CommandService;
-import me.whereareiam.socialismus.service.PlatformInteractor;
+import me.whereareiam.socialismus.service.PlayerCommands;
 import me.whereareiam.socialismus.service.Scheduler;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.container.ChatHistoryContainerService;
@@ -34,7 +34,7 @@ public class ChatterInjectorConfiguration extends AbstractModule {
 		provide(TypeLiteral.get(CommandService.class));
 		provide(TypeLiteral.get(Conditions.class));
 		provide(TypeLiteral.get(ConditionTexts.class));
-		provide(TypeLiteral.get(PlatformInteractor.class));
+		provide(TypeLiteral.get(PlayerCommands.class));
 		provide(TypeLiteral.get(PlayerRegistry.class));
 		provide(TypeLiteral.get(Scheduler.class));
 		provide(TypeLiteral.get(TextService.class));

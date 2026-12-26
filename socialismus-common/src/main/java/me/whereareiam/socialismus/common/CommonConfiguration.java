@@ -11,6 +11,7 @@ import me.whereareiam.configura.feature.polymorphic.PolymorphicFeature;
 import me.whereareiam.configura.feature.postprocess.PostProcessFeature;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.keystone.common.configura.KeystoneModule;
+import me.whereareiam.socialismus.common.player.DefaultPlayerCommands;
 import me.whereareiam.socialismus.Reloadable;
 import me.whereareiam.socialismus.common.chat.ChatCoordinator;
 import me.whereareiam.socialismus.common.chat.ChatHistoryController;
@@ -74,6 +75,7 @@ import me.whereareiam.socialismus.model.style.StylesConfig;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.registry.WorkerProcessor;
 import me.whereareiam.socialismus.registry.base.Registry;
+import me.whereareiam.socialismus.service.PlayerCommands;
 import me.whereareiam.socialismus.service.SerializationService;
 import me.whereareiam.socialismus.service.UpdateProvider;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
@@ -190,6 +192,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(ChatToggleConditions.class).to(ChatSettingsConditions.class);
 		bind(Styles.class).to(DefaultStyles.class);
 		bind(Writings.class).to(DefaultWritings.class);
+		bind(PlayerCommands.class).to(DefaultPlayerCommands.class);
 
 		// Other
 		bind(new TypeLiteral<WorkerProcessor<ChatMessage>>() {

@@ -29,7 +29,7 @@ public class Message implements Written {
 	/**
 	 * Private messages as a place where players write.
 	 */
-	public static final WritingPlace<Message> PLACE = WritingPlace.of("dialogue:private", Message.class);
+	public static final WritingPlace<Message> PLACE = WritingPlace.of("dialogue:private", Message.class).confidential();
 
 	/**
 	 * Unique identifier of the message, which a delivery confirmation names.
