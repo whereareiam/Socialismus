@@ -24,6 +24,8 @@ import me.whereareiam.socialismus.common.chat.processor.FormattedChatMessageProc
 import me.whereareiam.socialismus.common.chat.render.ClearPlaceholderResolver;
 import me.whereareiam.socialismus.common.chat.render.DefaultChatRenderService;
 import me.whereareiam.socialismus.common.chat.toggle.DefaultChatToggleService;
+import me.whereareiam.socialismus.common.completion.ChatCompletionLifecycle;
+import me.whereareiam.socialismus.common.completion.DefaultChatCompletions;
 import me.whereareiam.socialismus.common.condition.ConditionConfiguration;
 import me.whereareiam.socialismus.common.config.ConfigurationLifecycle;
 import me.whereareiam.socialismus.common.config.SerializationServiceAdapter;
@@ -84,6 +86,7 @@ import me.whereareiam.socialismus.service.chat.ChatToggleService;
 import me.whereareiam.socialismus.service.chat.render.ChatMessageTransformer;
 import me.whereareiam.socialismus.service.chat.render.ChatPlaceholderResolver;
 import me.whereareiam.socialismus.service.chat.render.ChatRenderService;
+import me.whereareiam.socialismus.service.completion.ChatCompletions;
 import me.whereareiam.socialismus.service.container.ChatContainerService;
 import me.whereareiam.socialismus.service.container.ChatHistoryContainerService;
 import me.whereareiam.socialismus.service.style.Styles;
@@ -123,6 +126,7 @@ public class CommonConfiguration extends AbstractModule {
 		lifecycles.addBinding().to(ChatLifecycle.class);
 		lifecycles.addBinding().to(ConditionLifecycle.class);
 		lifecycles.addBinding().to(StyleLifecycle.class);
+		lifecycles.addBinding().to(ChatCompletionLifecycle.class);
 		lifecycles.addBinding().to(ConnectionLifecycle.class);
 		lifecycles.addBinding().to(UpdateScheduler.class);
 
@@ -161,6 +165,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(ChatMessages.class).toInstance(new GeneratedChatMessages());
 		bind(SerializationService.class).to(SerializationServiceAdapter.class);
 		bind(Stores.class).to(DefaultStores.class);
+		bind(ChatCompletions.class).to(DefaultChatCompletions.class);
 		bind(EventManager.class).to(EventController.class);
 		bind(PlayerRegistry.class).to(DefaultPlayerRegistry.class);
 		bind(ChatCoordinationService.class).to(ChatCoordinator.class);

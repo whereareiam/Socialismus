@@ -170,9 +170,10 @@ public abstract class SocialismusPlayer implements SocialismusSender {
 	}
 
 	/**
-	 * Offers the player words to complete while they type in chat, in place of those offered before, such as the tags
-	 * a module lets them write. Platforms whose clients take such words offer them, as Paper does; elsewhere nothing
-	 * is offered.
+	 * Replaces the words the player's client completes while they type in chat. Socialismus calls it with the words of
+	 * every {@link me.whereareiam.socialismus.service.completion.ChatCompletionSource source} joined; a module adds a
+	 * source instead, or its words would replace those of the others. Platforms whose clients take such words offer
+	 * them, as Paper does; elsewhere nothing is offered.
 	 *
 	 * @param completions the words, such as {@code @everyone}
 	 */
