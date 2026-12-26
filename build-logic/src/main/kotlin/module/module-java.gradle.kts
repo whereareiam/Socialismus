@@ -1,3 +1,5 @@
+import me.whereareiam.socialismus.buildlogic.module.CatalogVersionRule
+
 plugins {
     `java-library`
     id("io.freefair.lombok")
@@ -73,6 +75,12 @@ configurations.compileClasspath {
         if (requested.group == "net.kyori" && requested.name in adventure)
             useVersion(libs.findVersion("adventure-v4").get().requiredVersion)
     }
+}
+
+// Keystone brings Semantica too, and each jar lists its libraries on its own. The catalog alone names Semantica's version,
+// so a server never gets the renderer of one version with the engine of another.
+dependencies.components.all(CatalogVersionRule::class.java) {
+    params("me.whereareiam.semantica", libs.findVersion("semantica").get().requiredVersion)
 }
 
 // Constructors keep their parameters' names, so Configura reads a settings record through its constructor also where
