@@ -119,7 +119,9 @@ public enum Platform {
 				// Made at once: a server still busy making its world keeps players waiting while they log in.
 				.setting("level-type", "flat")
 				// A flat world is full of slimes otherwise.
-				.setting("difficulty", "peaceful");
+				.setting("difficulty", "peaceful")
+				// Waiting for the disk after each chunk makes a server on a slow disk miss its shutdown timeout.
+				.setting("sync-chunk-writes", "false");
 
 		return this == NEOFORGE ? server.memoryMegabytes(1536) : server;
 	}
