@@ -19,7 +19,7 @@ public class ChatterCommandsDefaults implements DefaultsProvider<ChatterCommands
 				.description("Ask a question without writing it in chat.")
 				.usage("{alias} <question>")
 				.cooldown(CommandDefinition.Cooldown.builder()
-						.enabled(true)
+						.enabled(false)
 						.duration(2)
 						.group("global")
 						.build())
