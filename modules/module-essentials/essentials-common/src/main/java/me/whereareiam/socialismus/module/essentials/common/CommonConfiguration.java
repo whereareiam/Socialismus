@@ -5,16 +5,14 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.socialismus.module.essentials.api.feature.FeatureManager;
+import me.whereareiam.socialismus.module.essentials.api.feature.Features;
 import me.whereareiam.socialismus.module.essentials.api.model.config.EssentialsCommands;
 import me.whereareiam.socialismus.module.essentials.api.model.config.EssentialsSettings;
-import me.whereareiam.socialismus.module.essentials.api.model.config.FeaturesConfig;
 import me.whereareiam.socialismus.module.essentials.api.text.EssentialsMessages;
 import me.whereareiam.socialismus.module.essentials.api.text.GeneratedEssentialsMessages;
 import me.whereareiam.socialismus.module.essentials.common.config.provider.EssentialsCommandsProvider;
 import me.whereareiam.socialismus.module.essentials.common.config.provider.EssentialsSettingsProvider;
-import me.whereareiam.socialismus.module.essentials.common.config.provider.FeaturesProvider;
-import me.whereareiam.socialismus.module.essentials.common.feature.DefaultFeatureManager;
+import me.whereareiam.socialismus.module.essentials.common.feature.DefaultFeatures;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -37,11 +35,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(EssentialsCommandsProvider.class).asEagerSingleton();
 		bind(EssentialsCommands.class).toProvider(EssentialsCommandsProvider.class);
 
-		bind(FeaturesProvider.class).asEagerSingleton();
-		bind(FeaturesConfig.class).toProvider(FeaturesProvider.class);
-
-		// General
-		bind(FeatureManager.class).to(DefaultFeatureManager.class);
+		bind(Features.class).to(DefaultFeatures.class);
 	}
 
 	@Provides

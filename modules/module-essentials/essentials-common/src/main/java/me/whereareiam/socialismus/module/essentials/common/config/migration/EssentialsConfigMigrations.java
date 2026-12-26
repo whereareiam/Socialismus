@@ -54,6 +54,8 @@ public final class EssentialsConfigMigrations {
 						List.of("commands"),
 						List.of("features", "features/dialogue")
 				))
+				// Each feature is turned on and off in its own file now; the one feature this file knew became Dialogue.
+				.migration(3, "features-in-their-own-files", files -> files.delete("features/features" + extension))
 				.build();
 	}
 }

@@ -1,34 +1,38 @@
 package me.whereareiam.socialismus.module.essentials;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.Injector;
+import com.google.inject.Key;
 import com.google.inject.TypeLiteral;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.conditia.Conditions;
 import me.whereareiam.socialismus.Reloadable;
-import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.CommandService;
-import me.whereareiam.socialismus.service.PlatformInteractor;
-import me.whereareiam.socialismus.service.SerializationService;
-import me.whereareiam.socialismus.service.text.TextService;
+import me.whereareiam.socialismus.service.condition.ConditionTexts;
+import me.whereareiam.socialismus.service.container.ChatContainerService;
+import me.whereareiam.socialismus.store.Stores;
+import me.whereareiam.socialismus.writing.Writings;
 
+/**
+ * Hands Essentials' injector the services of Socialismus it uses.
+ */
 @RequiredArgsConstructor
 public class EssentialsInjectorConfiguration extends AbstractModule {
-	private final Registry<Reloadable> reloadableRegistry;
-	private final CommandService commandService;
-	private final PlayerRegistry playerRegistry;
-	private final PlatformInteractor platformInteractor;
-	private final SerializationService serializationService;
-	private final TextService textService;
+	private final Injector parentInjector;
 
 	@Override
 	protected void configure() {
-		bind(new TypeLiteral<Registry<Reloadable>>() {}).toInstance(reloadableRegistry);
+		provide(Key.get(new TypeLiteral<Registry<Reloadable>>() {}));
+		provide(Key.get(ChatContainerService.class));
+		provide(Key.get(CommandService.class));
+		provide(Key.get(Conditions.class));
+		provide(Key.get(ConditionTexts.class));
+		provide(Key.get(Stores.class));
+		provide(Key.get(Writings.class));
+	}
 
-		// Bind services from parent injector
-		bind(CommandService.class).toInstance(commandService);
-		bind(PlayerRegistry.class).toInstance(playerRegistry);
-		bind(PlatformInteractor.class).toInstance(platformInteractor);
-		bind(SerializationService.class).toInstance(serializationService);
-		bind(TextService.class).toInstance(textService);
+	private <T> void provide(Key<T> service) {
+		bind(service).toProvider(parentInjector.getProvider(service));
 	}
 }

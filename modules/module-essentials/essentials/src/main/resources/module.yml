@@ -12,6 +12,11 @@ platforms:
   - name: bukkit
   - name: velocity
   - name: neoforge
+dependencies:
+  - id: socialismus-network
+    optional: true
+  - id: socialismus-database
+    optional: true
 updater:
   release:
     provider: MODRINTH

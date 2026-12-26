@@ -234,9 +234,16 @@ SocialismusRedis and SocialismusChannelizer, which carry chat between servers, a
 
 ## essentials
 
-Essentials keeps its feature framework, but has no feature since private messages became Dialogue.
+Locking chats, slowing them down, and the rules of its restrictions, with its default files unless a journey writes its own.
 
-- [x] `/socialismus features` says that no feature runs
+- [x] `/socialismus features` lists which features are on, a reload turns them on and off, and the command of one that is off says so
+- [x] A locked chat refuses everyone but staff and leaves other chats open, until it is unlocked
+- [x] A slow chat makes each player wait on their own, until the slow mode ends
+- [x] The default rule keeps a newcomer from chatting and from private messages, and tells them how long is left
+- [x] A player who played long enough chats, from the game's own statistic
+- [x] Playtime on one backend counts on another, and with `on: server` only where it was played
+- [x] A chat locked on one backend is locked on another
+- [x] A proxy locks a chat, and counts the time players are connected as their playtime
 
 ## bubbler
 

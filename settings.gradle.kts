@@ -152,8 +152,20 @@ project(":module-essentials-common").projectDir = file("modules/module-essential
 include(":module-essentials-command")
 project(":module-essentials-command").projectDir = file("modules/module-essentials/essentials-command")
 
-include(":module-essentials-feature")
-project(":module-essentials-feature").projectDir = file("modules/module-essentials/essentials-feature")
+include(":module-essentials-feature-lock")
+project(":module-essentials-feature-lock").projectDir = file("modules/module-essentials/essentials-feature/feature-lock")
+
+include(":module-essentials-feature-restrictions")
+project(":module-essentials-feature-restrictions").projectDir = file("modules/module-essentials/essentials-feature/feature-restrictions")
+
+include(":module-essentials-feature-slow-mode")
+project(":module-essentials-feature-slow-mode").projectDir = file("modules/module-essentials/essentials-feature/feature-slow-mode")
+
+include(":module-essentials-platform-bukkit")
+project(":module-essentials-platform-bukkit").projectDir = file("modules/module-essentials/essentials-platform/platform-bukkit")
+
+include(":module-essentials-platform-neoforge")
+project(":module-essentials-platform-neoforge").projectDir = file("modules/module-essentials/essentials-platform/platform-neoforge")
 
 include(":module-essentials")
 project(":module-essentials").projectDir = file("modules/module-essentials/essentials")
