@@ -26,9 +26,4 @@ public final class TestStyles implements Styles {
 			}
 		};
 	}
-
-	@Override
-	public @NotNull TextStyle style(@NotNull String id) {
-		return TextStyle.PLAIN;
-	}
 }

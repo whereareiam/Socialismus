@@ -96,13 +96,6 @@ public class DefaultStyles implements Styles, EventListener {
 		return place;
 	}
 
-	@Override
-	public @NotNull TextStyle style(@NotNull String id) {
-		StyleBook current = book;
-
-		return current == null ? TextStyle.PLAIN : current.style(id);
-	}
-
 	private StyleBook bind() {
 		StylesConfig styles = file.get();
 

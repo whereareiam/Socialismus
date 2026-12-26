@@ -107,15 +107,6 @@ final class StyleBook implements AutoCloseable {
 		return TextStyle.PLAIN;
 	}
 
-	/**
-	 * Finds a style by id; plain when the book has none of that id.
-	 */
-	@NotNull TextStyle style(@NotNull String id) {
-		BoundStyle style = styles.get(id);
-
-		return style == null ? TextStyle.PLAIN : style;
-	}
-
 	@Override
 	public void close() {
 		styles.values().forEach(style -> style.place().close());

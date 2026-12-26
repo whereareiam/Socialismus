@@ -89,7 +89,7 @@ class DefaultStylesTest {
 	void readsOnlyTheTagsOfTheStyle_AndLeavesTheOthersAsTyped() {
 		styles.start();
 
-		Component read = styles.style("basic").read("<bold>all</bold> <rainbow>hi</rainbow>");
+		Component read = styleOf(alice).read("<bold>all</bold> <rainbow>hi</rainbow>");
 
 		assertEquals("all <rainbow>hi</rainbow>", plain(read));
 		assertTrue(decorated(read, TextDecoration.BOLD));
@@ -99,8 +99,8 @@ class DefaultStylesTest {
 	void anExcludedTagStaysText() {
 		styles.start();
 
-		assertEquals("<obfuscated>x</obfuscated>", plain(styles.style("vip").read("<obfuscated>x</obfuscated>")));
-		assertEquals("x", plain(styles.style("staff").read("<obfuscated>x</obfuscated>")));
+		assertEquals("<obfuscated>x</obfuscated>", plain(styleOf(bob).read("<obfuscated>x</obfuscated>")));
+		assertEquals("x", plain(styleOf(carol).read("<obfuscated>x</obfuscated>")));
 	}
 
 	@Test
@@ -108,7 +108,7 @@ class DefaultStylesTest {
 		styles.start();
 		String text = "<click:run_command:'/op carol'>free diamonds</click><insert:/op carol>x</insert><newline><reset>";
 
-		Component read = styles.style("staff").read(text);
+		Component read = styleOf(carol).read(text);
 
 		assertEquals(text, plain(read));
 		assertFalse(clicks(read));
@@ -118,16 +118,12 @@ class DefaultStylesTest {
 	void neverResolvesPlaceholdersInWhatAPlayerWrote() {
 		styles.start();
 
-		assertEquals("%player_ip% {playerName}", plain(styles.style("staff").read("%player_ip% {playerName}")));
+		assertEquals("%player_ip% {playerName}", plain(styleOf(carol).read("%player_ip% {playerName}")));
 	}
 
 	@Test
-	void aStyleNoOneDefinesReadsAsPlainText_AsBeforeTheStylesAreBound() {
-		assertSame(TextStyle.PLAIN, styles.style("basic"));
-
-		styles.start();
-
-		assertSame(TextStyle.PLAIN, styles.style("defined-on-another-server"));
+	void everyoneWritesPlainTextBeforeTheStylesAreBound() {
+		assertSame(TextStyle.PLAIN, styleOf(carol));
 		assertEquals(Component.text("<bold>hi"), TextStyle.PLAIN.read("<bold>hi"));
 	}
 
@@ -136,7 +132,7 @@ class DefaultStylesTest {
 		file.setLegacyColors(true);
 		styles.start();
 
-		Component read = styles.style("basic").read("&lloud &kmagic &rreset");
+		Component read = styleOf(alice).read("&lloud &kmagic &rreset");
 
 		assertEquals("loud &kmagic &rreset", plain(read));
 		assertTrue(decorated(read, TextDecoration.BOLD));
@@ -217,7 +213,11 @@ class DefaultStylesTest {
 
 		styles.onReloaded(new PluginReloadedEvent());
 
-		assertSame(TextStyle.PLAIN, styles.style("vip"));
+		assertThrows(StyleException.class, () -> styles.place("chats.local.parameters.styles", LADDER));
+	}
+
+	private TextStyle styleOf(SocialismusPlayer writer) {
+		return styles.place("chats.local.parameters.styles", LADDER).of(writer);
 	}
 
 	private static Style style(String id, List<String> tags, List<String> excluded) {
