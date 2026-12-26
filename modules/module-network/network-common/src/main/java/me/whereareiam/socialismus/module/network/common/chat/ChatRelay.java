@@ -89,7 +89,7 @@ public final class ChatRelay implements EventListener {
 		// A message that arrived from another node carries its origin and is never sent on.
 		if (event.isCancelled() || message.getAttribute(NetworkAttributes.ORIGIN).isPresent()) return;
 		if (!settings.get().isEnabled()) return;
-		if (message.getChat() == null) return;
+		if (message.getChat() == null || message.isSenderOnly()) return;
 
 		SocialismusPlayer sender = message.getSender();
 		chat.publish(new ChatRecord(

@@ -66,7 +66,7 @@ public class Tagger implements WritingHandler {
 	}
 
 	/**
-	 * Tags a chat message; texts written elsewhere hold no tags.
+	 * Tags a chat message, unless only its sender sees it; texts written elsewhere hold no tags.
 	 *
 	 * @param writing the text
 	 */
@@ -76,6 +76,8 @@ public class Tagger implements WritingHandler {
 	}
 
 	private void tag(Writing writing, ChatMessage message) {
+		if (message.isSenderOnly()) return;
+
 		Catalog catalog = conditions.catalog();
 		if (catalog.getTags().isEmpty()) return;
 
