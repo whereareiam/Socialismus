@@ -100,7 +100,7 @@ socialismus-platform/
         1.21.11/ 26.1/ 26.2/ 26.3/                     and so on for each version
 ```
 
-- `common/` starts Socialismus (`PlatformInjector`), binds the integrations every platform offers (`PlatformConfiguration`), keeps scheduled tasks (`PlatformScheduler`) and reports the shared bStats charts (`PlatformMetrics`); a platform adds only what its own API needs
+- `common/` starts Socialismus (`PlatformInjector`), binds the integrations every platform offers (`PlatformConfiguration`), turns the statistics on, and keeps scheduled tasks (`PlatformScheduler`); a platform adds only what its own API needs
 - the BUKKIT jar runs on Adventure 4 (`adventure-v4` in the version catalog), which adventure-platform-bukkit is built for; on another major it fails while sending and kicks the player, so `checkAdventure` guards it
 - Spigot's chat event only carries strings, and moderation plugins edit, cancel and limit messages in it, so chat stays in the event and `ChatDeliveryListener` sends each player their own view at its last step, `MONITOR`; `ModerationTest` holds it to what the other plugins decide
 - `module-java` compiles against Adventure 4, the oldest a jar runs on, because the text builders of classes compiled against Adventure 5 are missing in 4; only PAPER compiles against 5, as the Paper API does. The published API names Adventure 4 too, for the modules others write
@@ -112,7 +112,10 @@ socialismus-platform/
 - NeoForge has a jar per Minecraft version, because each needs its own adventure-platform-neoforge: a folder named after the version holds the build file and only the sources that changed in it, which the newer versions take too (Toolkit's `version-sources`)
 - a new Minecraft version is a folder in `neoforge/`, its versions in `gradle/libs.versions.toml`, its NeoForge in the journeys' `Versions`, and its jar in `.github/release-distribution.yml`; the build, the release files and the journeys find the folder themselves
 - every permission Socialismus's files name is registered with NeoForge at startup, where operators hold them without a permission mod; one a reload adds follows the operators until the next restart
-- NeoForge has no bStats, and no event for the game's join and quit messages, which `mixin/` hides
+- NeoForge has no event for the game's join and quit messages, which `mixin/` hides
+- `integration-statistics` sends what Socialismus is used with to bStats and FastStats, and its errors to FastStats, through Statistica; a platform binds its `StatisticsPlatform`. Only values Socialismus defines leave the server, never a name or text of a player, chat, server or third-party module; `docs/content/configuration/statistics/` lists every one, so it changes with them. A new module of this repository joins `OfficialModules`
+- log an exception with `Logger.severe(exception, "Could not load %s", name)`: the template leaves the server with the error report, the values never do
+- every platform's jar brings Statistica and FastStats relocated, also NeoForge's; the BUKKIT jar brings Gson too, because FastStats needs a newer one than old servers have
 - a new platform joins the group it shares code with, such as BungeeCord in `platform-proxy/`; a group gets its `common/` once two members share something
 
 ## Branching And Pull Requests
@@ -155,7 +158,7 @@ A merged pull request lands in the release draft as `* <title> ([#<number>](<url
 
 Areas for admins and players:
 
-`Chat`, `Commands`, `Configuration`, `Integrations`, `Messages`, `Modules`, `Placeholders`, `Platform`, `Synchronization`, `Updates`, `Chirper`, `Bubbler`, `Dialogue`, `Essentials`, `Mentionator`, `SocialismusRedis`, `SocialismusChannelizer`, `SocialismusDatabase`, `SocialismusNetwork`, `SocialismusLink`
+`Chat`, `Commands`, `Configuration`, `Integrations`, `Messages`, `Modules`, `Placeholders`, `Platform`, `Synchronization`, `Updates`, `Chirper`, `Bubbler`, `Dialogue`, `Essentials`, `Mentionator`, `SocialismusRedis`, `SocialismusChannelizer`, `SocialismusDatabase`, `SocialismusNetwork`, `SocialismusLink`, `Statistics`
 
 - reuse an existing area whenever one fits; a new admin command is `Commands`, a new setting in a module's file belongs to that module's area
 - add a new area only for something admins recognise by that name, such as a new feature, module, or config file, and add it to this list in the same pull request

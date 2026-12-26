@@ -11,8 +11,10 @@ import me.whereareiam.socialismus.platform.neoforge.message.ConnectionMessages;
 import me.whereareiam.socialismus.platform.neoforge.permission.NeoForgePermissions;
 import me.whereareiam.socialismus.type.PluginType;
 import me.whereareiam.socialismus.type.Version;
+import me.whereareiam.statistica.platform.neoforge.NeoForgeStatistica;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLDedicatedServerSetupEvent;
@@ -36,9 +38,12 @@ import java.nio.file.Path;
 @Mod(value = "socialismus", dist = Dist.DEDICATED_SERVER)
 public final class NeoForgeSocialismus {
 	private final Logger logger = LoggerFactory.getLogger(Constants.NAME);
+	private final ModContainer container;
 	private Injector injector;
 
-	public NeoForgeSocialismus(@NotNull IEventBus modBus) {
+	public NeoForgeSocialismus(@NotNull IEventBus modBus, @NotNull ModContainer container) {
+		this.container = container;
+
 		modBus.addListener(FMLDedicatedServerSetupEvent.class, event -> event.enqueueWork(this::start));
 		NeoForge.EVENT_BUS.addListener(PermissionGatherEvent.Nodes.class, this::gatherPermissions);
 		NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, event -> stop());
@@ -59,7 +64,7 @@ public final class NeoForgeSocialismus {
 		libraries.addMavenCentral();
 		libraries.addRepository("https://registry.whereareiam.me/maven/packages");
 
-		injector = PlatformInjector.create(dataPath, libraries, new NeoForgeInjectorConfiguration(logger));
+		injector = PlatformInjector.create(dataPath, libraries, new NeoForgeInjectorConfiguration(logger, () -> NeoForgeStatistica.builder(this, container)));
 		injector.getInstance(Socialismus.class).start();
 		injector.getInstance(ConnectionMessages.class).start();
 	}

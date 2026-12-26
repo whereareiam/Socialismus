@@ -7,9 +7,9 @@ tasks.register("integrationModules") {
     description = "Builds all Socialismus integration modules."
 
     dependsOn(
-        ":integration-bstats:build",
         ":integration-packetevents:build",
         ":integration-papiproxybridge:build",
-        ":integration-placeholderapi:build"
+        ":integration-placeholderapi:build",
+        ":integration-statistics:build"
     )
 }

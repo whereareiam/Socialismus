@@ -16,6 +16,8 @@ tasks.withType<ShadowJar>().configureEach {
     mergeServiceFiles()
     Relocations.entries.forEach { relocate(it.pattern, it.relocatedPattern) }
     relocate("org.bstats", "me.whereareiam.socialismus.library.bStats")
+    // The descriptor of a library's Java module names packages the jar relocated.
+    exclude("module-info.class", "META-INF/versions/*/module-info.class")
     relocate("com.fasterxml.jackson", "me.whereareiam.socialismus.library.jackson")
     relocate("com.google.common", "me.whereareiam.socialismus.library.guava")
     relocate("com.google.inject", "me.whereareiam.socialismus.library.guice")

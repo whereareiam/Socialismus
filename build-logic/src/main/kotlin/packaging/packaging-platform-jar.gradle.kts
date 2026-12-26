@@ -17,8 +17,8 @@ dependencies {
     add("implementation", project(":socialismus-platform:relocated"))
     add("implementation", project(":socialismus-module:module"))
     add("implementation", project(":socialismus-adapter-command"))
-    add("implementation", project(":integration-bstats"))
     add("implementation", project(":integration-packetevents"))
+    add("implementation", project(":integration-statistics"))
     add("compileOnly", libs.findBundle("cloud").get())
 }
 

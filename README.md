@@ -64,4 +64,7 @@
 
 # Statistics
 
+Socialismus sends anonymous usage statistics to bStats and FastStats, and reports its own errors to FastStats. The
+[documentation](docs/content/configuration/statistics/index.mdx) lists what is sent and how to turn it off.
+
 ![bStats](https://bstats.org/signatures/bukkit/socialismus.svg)

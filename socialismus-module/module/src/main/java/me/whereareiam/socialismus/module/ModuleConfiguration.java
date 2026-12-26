@@ -18,6 +18,7 @@ public class ModuleConfiguration extends AbstractModule {
 	@Override
 	protected void configure() {
 		Multibinder.newSetBinder(binder(), RuntimeLifecycle.class).addBinding().to(ModuleLifecycle.class);
+		bind(ModuleClasses.class).to(LoadedModuleClasses.class);
 		bind(ResourceRegistry.class).to(ResourceRegistryAdapter.class);
 		// What a platform changes in module jars before they load, such as the BUKKIT jar's relocated Adventure.
 		Multibinder.newSetBinder(binder(), ExtensionTransformer.class);
