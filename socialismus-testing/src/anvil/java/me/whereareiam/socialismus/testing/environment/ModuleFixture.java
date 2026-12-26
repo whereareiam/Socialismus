@@ -26,7 +26,10 @@ public enum ModuleFixture {
 	 * A module that stands for a third-party one: when a player writes {@code fail}, it makes a listener of Socialismus
 	 * fail, and then fails itself.
 	 */
-	JOURNEY_FAULTY("module-journey-faulty", "journey-faulty");
+	JOURNEY_FAULTY("module-journey-faulty", "journey-faulty"),
+
+	/** A module that cancels the broadcast of every message with {@code withhold} in it. */
+	JOURNEY_WITHHOLDER("module-journey-withholder", "journey-withholder");
 
 	private final String artifact;
 	private final String id;

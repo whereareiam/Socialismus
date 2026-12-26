@@ -162,6 +162,7 @@ anvil {
     artifact("module-journey-library", shadedJar(projects.fixtureModuleLibrary))
     artifact("module-journey-consumer", shadedJar(projects.fixtureModuleConsumer))
     artifact("module-journey-faulty", shadedJar(projects.fixtureModuleFaulty))
+    artifact("module-journey-withholder", shadedJar(projects.fixtureModuleWithholder))
     artifact("plugin-journey-moderator", packagedJar(projects.fixturePluginModerator, "runtimeElements"))
     artifact("packetevents", thirdPartyPlugin(libs.journey.packetevents))
     artifact("placeholderapi", thirdPartyPlugin(libs.journey.placeholderapi))
