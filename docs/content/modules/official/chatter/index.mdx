@@ -25,13 +25,13 @@ Chatter writes `answers/default.yml` only while the folder is empty. Add your ow
 # answers/claims.yml
 answers:
   - id: "claim-help"
+    display:
+      chat: "{@chatter.name}<dark_gray>:</dark_gray> <white>Hold a golden shovel and click two corners of your land."
     requires:
       - content:
           words: ["how claim*|protect* land|area", "claim help"]
       - placeholder: { text: "%griefprevention_claims%", is: "0" }   # only players without a claim
       - cooldown: 1m
-    display:
-      chat: "{@chatter.name}<dark_gray>:</dark_gray> <white>Hold a golden shovel and click two corners of your land."
 ```
 
 | Field | What it does |
@@ -39,12 +39,12 @@ answers:
 | `id` | the answer's name; no two answers share one |
 | `enabled` | whether it answers; `true` when left out |
 | `priority` | where several answers fit, the higher priority wins, and the earlier one among equals |
-| `requires` | which questions it answers and whom: a list of [conditions](../../../configuration/conditions/index.mdx) about the player who asks and their message |
 | `audience` | who sees the answer: `ASKER`, when left out, or `CHAT`, everyone who received the question |
 | `question` | whether the others see the question: `SHOW`, when left out, or `HIDE` |
 | `display` | the answer: `chat`, `actionbar`, `title`, `bossbar` and `sound`, as in Chirper's announcements; `{player}` is the player who asked |
 | `commands` | commands the console runs with the answer |
 | `source` | the module that writes the answer, for `{answer}` in the `display`; see [For developers](#for-developers) |
+| `requires` | which questions it answers and whom: a list of [conditions](../../../configuration/conditions/index.mdx) about the player who asks and their message |
 
 A question gets one answer. An answer whose `requires` refuses, for example because its `cooldown` still runs, leaves the question to the next one that fits. The answer comes half a second after the question; `delay` in `settings.yml` changes that.
 
@@ -57,11 +57,11 @@ With `audience: CHAT`, everyone reads the answer. Give such an answer a cooldown
 ```yaml
   - id: "server-address"
     audience: CHAT
+    display:
+      chat: "{@chatter.name}<dark_gray>:</dark_gray> <white>Our address is <aqua>play.example.com</aqua>."
     requires:
       - content: { words: "server ip|address" }
       - cooldown: { duration: 1m, shared: true }
-    display:
-      chat: "{@chatter.name}<dark_gray>:</dark_gray> <white>Our address is <aqua>play.example.com</aqua>."
 ```
 
 ### Hidden questions
@@ -76,13 +76,13 @@ A hidden question looks to its author like any other message, so an answer whose
 
 ```yaml
   - id: "starter-kit"
-    requires:
-      - content: { words: "starter kit" }
-      - cooldown: 1d
     display:
       chat: "Here is your starter kit, {player}. Have fun!"
     commands:
       - "kit starter {player}"
+    requires:
+      - content: { words: "starter kit" }
+      - cooldown: 1d
 ```
 
 The console of the server the question was asked on runs the commands; on Velocity that is the proxy's console, which does not know the commands of the servers behind it. `{player}` is the only value: what a player wrote never becomes part of a command. For a player whose name could change a command, such as `@a` on a server without account checks, none runs.
@@ -138,10 +138,10 @@ An answer names it in `source` and shows its text as `{answer}`, always as plain
   - id: "faq"
     priority: -10
     source: "mymodule:faq"
-    requires:
-      - content: { matches: "\\?$" }
     display:
       chat: "{@chatter.name}<dark_gray>:</dark_gray> <white>{answer}"
+    requires:
+      - content: { matches: "\\?$" }
 ```
 
 Without its module, the answer is off and the console says so. When the source has no answer or fails, the chat stays silent and `/ask` says that nothing fits. Unregister the source when your module stops.

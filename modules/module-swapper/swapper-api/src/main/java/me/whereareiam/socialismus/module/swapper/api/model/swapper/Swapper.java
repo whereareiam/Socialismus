@@ -46,14 +46,6 @@ public class Swapper {
 	private @Nullable SwapSound sound;
 
 	/**
-	 * What the writer must meet for the swaps, checked with the part sender. Otherwise the text stays as typed and the
-	 * writer is told why.
-	 */
-	@Builder.Default
-	@Merge(present = WhenPresent.KEEP_AS_WRITTEN)
-	private Requirements requires = Requirements.none();
-
-	/**
 	 * Whether players who meet {@code requires} are offered the written forms while they type in chat.
 	 */
 	@Builder.Default
@@ -64,4 +56,12 @@ public class Swapper {
 	 */
 	@Builder.Default
 	private List<Swap> swaps = new ArrayList<>();
+
+	/**
+	 * What the writer must meet for the swaps, checked with the part sender. Otherwise the text stays as typed and the
+	 * writer is told why.
+	 */
+	@Builder.Default
+	@Merge(present = WhenPresent.KEEP_AS_WRITTEN)
+	private Requirements requires = Requirements.none();
 }

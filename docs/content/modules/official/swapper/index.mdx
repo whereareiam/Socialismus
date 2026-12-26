@@ -31,11 +31,11 @@ swappers:
   - id: "emojis"
     hover: "<gray>{matched}"
     sound: { sound: "minecraft:entity.experience_orb.pickup", volume: 0.5, pitch: 1.0 }
-    requires:
-      - permission: "socialismus.swapper.emojis"
     swaps:
       - { written: [":smile:", ":)"], content: "☺" }
       - { written: [":dice:"], content: ["⚀", "⚁", "⚂"] }   # one of them at random
+    requires:
+      - permission: "socialismus.swapper.emojis"
 ```
 
 | Field | What it does |
@@ -44,9 +44,9 @@ swappers:
 | `enabled` | what a disabled swapper swaps stays as typed |
 | `hover` | what readers see when they point at swapped text; none when absent |
 | `sound` | what the writer hears once their text was sent; none when absent. On a proxy no sound is played |
-| `requires` | the [conditions](../../../configuration/conditions/index.mdx) the writer must meet; otherwise the text stays as typed and the writer is told why |
 | `suggest` | `false` keeps the written forms out of the suggestions while typing |
 | `swaps` | what is swapped for what |
+| `requires` | the [conditions](../../../configuration/conditions/index.mdx) the writer must meet; otherwise the text stays as typed and the writer is told why |
 
 Each swap has a `content` and says what it replaces with `written`, `pattern` or both:
 

@@ -48,19 +48,6 @@ public class DialogueSettings {
 		private List<String> styles = List.of();
 
 		/**
-		 * What the sender must meet to send a private message, checked with the part sender on the sender's server.
-		 */
-		@Merge(present = WhenPresent.KEEP_AS_WRITTEN)
-		private Requirements requires = Requirements.none();
-
-		/**
-		 * What the recipient must meet to receive a private message, checked with the parts recipient and sender. A
-		 * recipient on another server, whom this server cannot check, meets only an empty list.
-		 */
-		@Merge(present = WhenPresent.KEEP_AS_WRITTEN)
-		private Requirements reaches = Requirements.none();
-
-		/**
 		 * Which conversation {@code /reply} answers.
 		 */
 		private Reply reply;
@@ -81,6 +68,19 @@ public class DialogueSettings {
 		 * the sender is told the recipient is not online.
 		 */
 		private Duration confirmation;
+
+		/**
+		 * What the sender must meet to send a private message, checked with the part sender on the sender's server.
+		 */
+		@Merge(present = WhenPresent.KEEP_AS_WRITTEN)
+		private Requirements requires = Requirements.none();
+
+		/**
+		 * What the recipient must meet to receive a private message, checked with the parts recipient and sender. A
+		 * recipient on another server, whom this server cannot check, meets only an empty list.
+		 */
+		@Merge(present = WhenPresent.KEEP_AS_WRITTEN)
+		private Requirements reaches = Requirements.none();
 
 		/**
 		 * Which conversation {@code /reply} answers.
