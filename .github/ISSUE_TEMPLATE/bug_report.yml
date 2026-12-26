@@ -45,6 +45,7 @@ body:
         - label: Dialogue
         - label: Mentionator
         - label: Chatter
+        - label: Swapper
         - label: SocialismusRedis
         - label: SocialismusChannelizer
 

@@ -39,7 +39,8 @@ public final class OfficialModules {
 			"socialismus-database",
 			"socialismus-link",
 			"socialismus-network",
-			"socialismus-redis"
+			"socialismus-redis",
+			"swapper"
 	);
 	private static final String PACKAGE = "me.whereareiam.socialismus.module.";
 
