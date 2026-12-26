@@ -116,8 +116,9 @@ public final class DefaultReplicationSystem implements ReplicationSystem, Replic
 	 * @param store     its store, or {@code null} when it cannot store
 	 */
 	public void attach(@NotNull ReplicationTransport transport, @Nullable ReplicationStore store) {
-		this.transport = transport;
+		// The store first, so a change that finds the transport is stored as well.
 		this.store = store;
+		this.transport = transport;
 		if (subscribed.add(transport)) listen(transport);
 
 		Logger.info("Replicating through %s%s", transport.name(), store == null ? "" : ", which also stores");
@@ -166,20 +167,18 @@ public final class DefaultReplicationSystem implements ReplicationSystem, Replic
 	}
 
 	/**
-	 * Catches up with the network: loads caches from the store, or asks the other nodes for their entries.
+	 * Catches up with the network: loads caches from the store, or asks the other nodes for their entries, and hands
+	 * over what changed here while this node was alone.
 	 *
 	 * @param name the cache to catch up, or empty for every cache
 	 */
 	void catchUp(@NotNull String name) {
 		ReplicationStore current = store;
-		if (current != null) {
-			caches.forEach((cacheName, cache) -> {
-				if (name.isEmpty() || name.equals(cacheName)) loadSafely(cache, current);
-			});
-			return;
-		}
+		if (current == null) send(new Envelope(self, Envelope.Kind.SNAPSHOT_REQUEST, name, new byte[0]));
 
-		send(new Envelope(self, Envelope.Kind.SNAPSHOT_REQUEST, name, new byte[0]));
+		caches.forEach((cacheName, cache) -> {
+			if (name.isEmpty() || name.equals(cacheName)) catchUpSafely(cache, current);
+		});
 	}
 
 	/**
@@ -238,11 +237,12 @@ public final class DefaultReplicationSystem implements ReplicationSystem, Replic
 			send(new Envelope(self, Envelope.Kind.SNAPSHOT, name, EntryState.encodeAll(batch)));
 	}
 
-	private void loadSafely(DefaultReplicatedCache<?> cache, ReplicationStore store) {
+	private void catchUpSafely(DefaultReplicatedCache<?> cache, @Nullable ReplicationStore store) {
 		try {
-			cache.load(store);
+			if (store != null) cache.load(store);
+			cache.deliver(store);
 		} catch (RuntimeException failure) {
-			Logger.warn("Could not load a cache from the store: %s", failure.getMessage());
+			Logger.warn("Could not catch up a cache with the store: %s", failure.getMessage());
 		}
 	}
 
@@ -272,21 +272,25 @@ public final class DefaultReplicationSystem implements ReplicationSystem, Replic
 	}
 
 	@Override
-	public void send(@NotNull Envelope envelope) {
+	public boolean send(@NotNull Envelope envelope) {
 		ReplicationTransport current = transport;
-		if (current == null) return;
+		if (current == null) return false;
 
 		byte[] message = envelope.encode();
 		if (message.length > current.maxMessageSize()) {
 			Logger.warn("Dropping a %s message of %s: %d bytes is more than %s carries", envelope.getKind(), envelope.getName(),
 					message.length, current.name());
-			return;
+			return true; // sending it again would not make it fit
 		}
 
 		try {
 			current.publish(CHANNEL, message);
+
+			return current.isConnected();
 		} catch (RuntimeException failure) {
 			Logger.warn("Could not send a %s message through %s: %s", envelope.getKind(), current.name(), failure.getMessage());
+
+			return false;
 		}
 	}
 

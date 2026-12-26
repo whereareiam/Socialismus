@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -43,6 +44,8 @@ final class DefaultReplicatedCache<T> implements ReplicatedCache<T> {
 	private final ReplicationContext context;
 	private final Map<String, Entry<T>> entries = new ConcurrentHashMap<>();
 	private final List<ChangeListener<T>> listeners = new CopyOnWriteArrayList<>();
+	/** The keys of changes made here that did not go out, because this node was alone. */
+	private final Set<String> undelivered = ConcurrentHashMap.newKeySet();
 
 	DefaultReplicatedCache(String name, Class<T> type, ReplicationContext context) {
 		this.name = name;
@@ -150,8 +153,7 @@ final class DefaultReplicatedCache<T> implements ReplicatedCache<T> {
 		entries.forEach((key, entry) -> {
 			if (isExpired(entry, now)) return;
 
-			long ttlMs = entry.expiresAt() < 0 || entry.value() == null ? -1 : entry.expiresAt() - now;
-			states.add(new EntryState(key, entry.revision(), entry.encoded(), ttlMs));
+			states.add(stateOf(key, entry, now));
 		});
 
 		return states;
@@ -165,6 +167,29 @@ final class DefaultReplicatedCache<T> implements ReplicatedCache<T> {
 			EntryState stored = decodeStored(key, bytes);
 			if (stored != null) receive(stored);
 		});
+	}
+
+	/**
+	 * Hands over the changes made here while this node was alone, to the store, where a newer one wins, and to the
+	 * other nodes. Entries that had gone out stay out of it, so what the others removed meanwhile does not come back.
+	 */
+	void deliver(@Nullable ReplicationStore store) {
+		long now = context.time().millis();
+		for (String key : List.copyOf(undelivered)) {
+			Entry<T> entry = entries.get(key);
+			if (entry != null && !isExpired(entry, now)) {
+				EntryState state = stateOf(key, entry, now);
+				if (store != null) keep(store, state);
+				if (!sent(state)) return;
+			}
+
+			undelivered.remove(key);
+		}
+	}
+
+	private void keep(ReplicationStore store, EntryState state) {
+		if (state.isRemoval()) removeFromStore(store, state);
+		else storeNewest(store, state, state.getTtlMs() < 0 ? null : Duration.ofMillis(state.getTtlMs()));
 	}
 
 	/**
@@ -287,7 +312,19 @@ final class DefaultReplicatedCache<T> implements ReplicatedCache<T> {
 	}
 
 	private void announce(EntryState state) {
-		context.send(new Envelope(context.self(), Envelope.Kind.CHANGE, name, state.encode()));
+		// Noted first, so a transport that comes meanwhile finds it when it catches up.
+		undelivered.add(state.getKey());
+		if (sent(state)) undelivered.remove(state.getKey());
+	}
+
+	private boolean sent(EntryState state) {
+		return context.send(new Envelope(context.self(), Envelope.Kind.CHANGE, name, state.encode()));
+	}
+
+	private static EntryState stateOf(String key, Entry<?> entry, long now) {
+		long ttlMs = entry.expiresAt() < 0 || entry.value() == null ? -1 : entry.expiresAt() - now;
+
+		return new EntryState(key, entry.revision(), entry.encoded(), ttlMs);
 	}
 
 	private void notify(String key, @Nullable T previous, @Nullable T current, Origin origin) {
