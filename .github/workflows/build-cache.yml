@@ -33,11 +33,26 @@ jobs:
           java-version: "25"
           toolchain-versions: "21"
 
-      - uses: whereareiam/anvil-actions/setup@v1
+      - id: anvil
+        uses: whereareiam/anvil-actions/setup@v1
+        with:
+          key-files: |
+            gradle/libs.versions.toml
+            socialismus-testing/src/anvil/resources/servers.json
+
+      # What Anvil looked up about the servers, which every build of servers.json pins, so the answers never change.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.anvil/metadata
+          key: anvil-metadata-${{ steps.anvil.outputs.key }}
 
       # Every cacheable task the checks run before their tests.
       - name: Compile the project, its tests and journeys
         run: ./gradlew --no-daemon testClasses anvilClasses assembleDistribution
+
+      # Every server of the matrix, so a run whose pull request changes none of them downloads nothing.
+      - name: Download the servers of the journeys
+        run: ./gradlew --no-daemon :socialismus-testing:anvilDownload --scenario=pinned-servers
 
       # One journey starts Velocity in front of Paper, the servers the suites use, so Anvil saves them for the
       # journey jobs. A push that changes nothing this journey depends on would get its result from the Gradle cache,

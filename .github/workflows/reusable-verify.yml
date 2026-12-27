@@ -26,6 +26,7 @@ on:
         value: ${{ jobs.build.outputs.commit }}
 
 permissions:
+  actions: write
   contents: read
   checks: write
   pull-requests: read

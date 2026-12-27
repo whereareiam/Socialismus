@@ -61,6 +61,7 @@ jobs:
     name: Verify
     needs: resolve
     permissions:
+      actions: write
       contents: read
       checks: write
       pull-requests: read
