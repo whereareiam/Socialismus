@@ -5,12 +5,12 @@ import com.google.inject.Singleton;
 import me.whereareiam.socialismus.integration.Integration;
 import me.whereareiam.socialismus.registry.base.Registry;
 
-import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 @Singleton
 public class IntegrationProvider implements Provider<Set<Integration>>, Registry<Integration> {
-    private final Set<Integration> integrations = new HashSet<>();
+    private final Set<Integration> integrations = new CopyOnWriteArraySet<>();
 
     @Override
     public void register(Integration integration) {

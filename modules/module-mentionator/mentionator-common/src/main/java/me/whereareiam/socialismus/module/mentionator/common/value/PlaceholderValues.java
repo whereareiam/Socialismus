@@ -8,7 +8,6 @@ import me.whereareiam.socialismus.event.base.SocialisticEvent;
 import me.whereareiam.socialismus.event.player.SocialismusPlayerAddedEvent;
 import me.whereareiam.socialismus.event.player.SocialismusPlayerServerChangedEvent;
 import me.whereareiam.socialismus.integration.Integration;
-import me.whereareiam.socialismus.integration.placeholder.PlaceholderIntegration;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.mentionator.api.model.tag.Tag;
 import me.whereareiam.socialismus.module.mentionator.common.MentionatorStores;
@@ -112,12 +111,16 @@ public class PlaceholderValues implements EventListener {
 	}
 
 	private void read(SocialismusPlayer player, Set<String> placeholders) {
-		Optional<PlaceholderIntegration> integration = integration();
-		if (placeholders.isEmpty() || integration.isEmpty()) return;
+		if (placeholders.isEmpty()) return;
 
 		Map<String, String> read = new HashMap<>(of(player.getUniqueId()));
-		for (String placeholder : placeholders)
-			read.put(placeholder, PlaceholderUtil.resolve(integration.get(), player.getUniqueId(), placeholder));
+		boolean filled = false;
+		for (String placeholder : placeholders) {
+			Optional<String> value = PlaceholderUtil.resolve(integrations.get(), player.getUniqueId(), placeholder);
+			value.ifPresent(present -> read.put(placeholder, present));
+			filled |= value.isPresent();
+		}
+		if (!filled) return;
 
 		values.put(player.getUniqueId(), new Values(read), lifetime());
 	}
@@ -127,14 +130,6 @@ public class PlaceholderValues implements EventListener {
 		Duration longest = refreshes().values().stream().max(Duration::compareTo).orElse(REFRESH);
 
 		return longest.multipliedBy(3).plus(REFRESH);
-	}
-
-	private Optional<PlaceholderIntegration> integration() {
-		return integrations.get().stream()
-				.filter(PlaceholderIntegration.class::isInstance)
-				.filter(Integration::isAvailable)
-				.map(PlaceholderIntegration.class::cast)
-				.findFirst();
 	}
 
 	/**

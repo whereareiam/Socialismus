@@ -31,6 +31,9 @@ public enum ModuleFixture {
 	/** A module that lets a message holding {@code slowly} go out two seconds late, as a busy server does. */
 	JOURNEY_SLOW("module-journey-slow", "journey-slow"),
 
+	/** A module that brings the placeholder {@code %journey_title%}, which is another for Alice than for everyone else. */
+	JOURNEY_TITLER("module-journey-titler", "journey-titler"),
+
 	/** A module that cancels the broadcast of every message with {@code withhold} in it. */
 	JOURNEY_WITHHOLDER("module-journey-withholder", "journey-withholder"),
 

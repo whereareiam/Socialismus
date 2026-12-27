@@ -80,7 +80,7 @@ reaches:
 | `chat` | the message is in one of the chats | `chat: [local, global]` |
 | `trigger` | the message reached its chat through one of the kinds of trigger | `trigger: SYMBOL` |
 | `content` | the message contains one of the texts, ignoring case, matches `matches`, and has the words of one entry of `words`; see below | `content: "discord.gg"`, `content: { matches: "^[A-Z ]+$" }`, `content: { words: ["how claim* land"] }` |
-| `placeholder` | the player's value of `text` passes `is`, `matches`, `above` and `below`; needs PlaceholderAPI | `placeholder: { text: "%vault_eco_balance%", above: 100 }` |
+| `placeholder` | the player's value of `text` passes `is`, `matches`, `above` and `below`; needs PlaceholderAPI or a module that brings the placeholder | `placeholder: { text: "%vault_eco_balance%", above: 100 }` |
 | `time` | from `from` until before `to` each day | `time: { from: "22:00", to: "06:00" }` |
 | `date` | on the days from `from` to `to` | `date: { from: 2026-12-20, to: 2027-01-06 }` |
 | `chance` | for a share of checks | `chance: 0.25` |

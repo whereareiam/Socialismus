@@ -64,6 +64,7 @@ public class DefaultTextService implements TextService, EventListener {
 	private final Provider<Settings> settings;
 	private final MessengerFactory messengers;
 	private final PartConditions conditions;
+	private final ModulePlaceholders placeholders;
 	private final Semantica semantica;
 	private final Map<String, Path> displays = new ConcurrentHashMap<>();
 	private final Messenger<SocialismusSender, Component> handedOut = new CurrentMessenger(this::current);
@@ -76,12 +77,14 @@ public class DefaultTextService implements TextService, EventListener {
 			@NotNull Provider<Settings> settings,
 			@NotNull MessengerFactory messengers,
 			@NotNull PartConditions conditions,
+			@NotNull ModulePlaceholders placeholders,
 			@NotNull EventManager eventManager
 	) {
 		this.configura = configura;
 		this.settings = settings;
 		this.messengers = messengers;
 		this.conditions = conditions;
+		this.placeholders = placeholders;
 		Path languages = dataPath.resolve(LANGUAGES);
 		ClasspathSource core = ClasspathSource.of(SocialismusMessages.class, configura);
 		ClasspathSource commandant = ClasspathSource.of(CommandantMessages.class, configura);
@@ -187,7 +190,13 @@ public class DefaultTextService implements TextService, EventListener {
 				: DEFAULTS;
 		boolean clientLanguage = language == null || language.getPlayers() != Settings.Language.Players.FALLBACK;
 
-		Messenger<SocialismusSender, Component> built = messengers.create(semantica, POLICY, fallback, clientLanguage, conditions);
+		Messenger<SocialismusSender, Component> built = messengers.begin()
+				.semantica(semantica)
+				.policy(POLICY)
+				.languages(languages -> languages.fallback(fallback).clientLanguage(clientLanguage))
+				.placeholders(filled -> filled.add(placeholders))
+				.conditions(conditions)
+				.build();
 		displays.forEach((owner, file) -> addDisplay(built, owner, file));
 
 		return built;

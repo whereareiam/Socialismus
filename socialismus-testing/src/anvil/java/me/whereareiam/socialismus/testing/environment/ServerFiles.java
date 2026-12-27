@@ -187,6 +187,16 @@ public final class ServerFiles {
 	}
 
 	/**
+	 * Returns a list a player meets whose value of a text with placeholders is the given one.
+	 */
+	@NotNull
+	public static Requirements placeholder(@NotNull String text, @NotNull String is) {
+		Node settings = new Node.Mapping(new LinkedHashMap<>(Map.of("text", new Node.Scalar(text), "is", new Node.Scalar(is))));
+
+		return Requirements.of(new Node.Sequence(List.of(Node.Mapping.of("placeholder", settings))));
+	}
+
+	/**
 	 * Returns a list a recipient meets within the given blocks of the sender; only game servers know it.
 	 */
 	@NotNull

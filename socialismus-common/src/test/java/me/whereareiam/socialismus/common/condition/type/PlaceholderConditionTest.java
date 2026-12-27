@@ -41,10 +41,28 @@ class PlaceholderConditionTest {
 	}
 
 	@Test
+	void placeholder_AsksEveryIntegrationForItsOwn() {
+		when(player.getUniqueId()).thenReturn(UUID.randomUUID());
+		PlaceholderReader reader = new PlaceholderReader(() -> Set.of(replacing("%town%", "Riverside"), replacing("%rank%", "admin")));
+
+		assertTrue(new PlaceholderCondition(reader).holds(player, new PlaceholderCondition.Settings("%rank%", "admin", null, null, null)).passed());
+		assertTrue(new PlaceholderCondition(reader).holds(player, new PlaceholderCondition.Settings("%town%", "Riverside", null, null, null)).passed());
+	}
+
+	@Test
 	void placeholder_FailsWithoutAPlaceholderPlugin() {
 		PlaceholderCondition placeholder = new PlaceholderCondition(new PlaceholderReader(Set::of));
 
 		assertFalse(placeholder.holds(player, new PlaceholderCondition.Settings("%x%", "1", null, null, null)).passed());
+	}
+
+	private static PlaceholderIntegration replacing(String placeholder, String value) {
+		PlaceholderIntegration integration = mock(PlaceholderIntegration.class);
+		when(integration.isAvailable()).thenReturn(true);
+		when(integration.resolutionMode()).thenReturn(PlaceholderResolutionMode.SINGLE_PASS);
+		when(integration.resolve(any(UUID.class), anyString())).thenAnswer(call -> call.<String>getArgument(1).replace(placeholder, value));
+
+		return integration;
 	}
 
 	private static Map<String, String> values(Outcome outcome) {
