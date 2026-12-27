@@ -7,7 +7,7 @@ import me.whereareiam.conditia.ConditionType;
 import me.whereareiam.conditia.model.NoSettings;
 import me.whereareiam.conditia.result.Outcome;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
-import me.whereareiam.socialismus.module.dialogue.api.IgnoreStore;
+import me.whereareiam.socialismus.module.dialogue.common.CurrentMessaging;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class IgnoresCondition implements ConditionType.Pair<SocialismusPlayer, SocialismusPlayer, NoSettings> {
-	private final IgnoreStore ignores;
+	private final CurrentMessaging messaging;
 	private final DialogueConditions conditions;
 
 	@Override
@@ -45,6 +45,6 @@ public final class IgnoresCondition implements ConditionType.Pair<SocialismusPla
 	public @NotNull Outcome holds(@NotNull SocialismusPlayer player, @NotNull SocialismusPlayer other, @NotNull NoSettings settings) {
 		if (conditions.exemptFromIgnore(other)) return Outcome.fail();
 
-		return Outcome.when(ignores.ignores(player.getUniqueId(), other.getUniqueId()));
+		return Outcome.when(messaging.ignores().ignores(player.getUniqueId(), other.getUniqueId()));
 	}
 }

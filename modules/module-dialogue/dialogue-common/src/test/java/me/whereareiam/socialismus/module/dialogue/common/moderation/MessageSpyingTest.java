@@ -37,37 +37,34 @@ class MessageSpyingTest {
 
 	@Test
 	void staffWhoWatchSeeTheMessage() {
-		Message message = TestDataBuilder.messageFrom(alice, "Bob").build();
+		Message message = TestDataBuilder.message("Alice", "Bob").build();
 
 		messageSpying.onDelivered(new DialogueDeliveredEvent(message, bob));
 
-		verify(renderer).showSpied(message, bob, staff);
+		verify(renderer).showSpied(message, staff);
 	}
 
 	@Test
 	void staffWhoTakePartSeeOnlyTheirOwnCopy() {
-		messageSpying.onDelivered(new DialogueDeliveredEvent(TestDataBuilder.messageFrom(staff, "Bob").build(), bob));
+		messageSpying.onDelivered(new DialogueDeliveredEvent(TestDataBuilder.message("Staff", "Bob").build(), bob));
 
 		verifyNoInteractions(renderer);
 	}
 
 	@Test
 	void theMessagesOfAndToAnExemptPlayerAreHidden() {
-		messageSpying.onDelivered(new DialogueDeliveredEvent(TestDataBuilder.messageFrom(alice, "Bob").hiddenFromSpies(true).build(), bob));
+		messageSpying.onDelivered(new DialogueDeliveredEvent(TestDataBuilder.message("Alice", "Bob").hiddenFromSpies(true).build(), bob));
 		when(spying.hides("messages", bob)).thenReturn(true);
-		messageSpying.onDelivered(new DialogueDeliveredEvent(TestDataBuilder.messageFrom(alice, "Bob").build(), bob));
+		messageSpying.onDelivered(new DialogueDeliveredEvent(TestDataBuilder.message("Alice", "Bob").build(), bob));
 
-		verify(renderer, never()).showSpied(any(), any(), any());
+		verify(renderer, never()).showSpied(any(), any());
 	}
 
 	@Test
-	void bothAreToldThatStaffCanRead_ASenderElsewhereByTheirOwnServer() {
-		messageSpying.onDelivered(new DialogueDeliveredEvent(TestDataBuilder.messageFrom(alice, "Bob").build(), bob));
+	void theRecipientIsToldThatStaffCanRead() {
+		messageSpying.onDelivered(new DialogueDeliveredEvent(TestDataBuilder.message("Alice", "Bob").build(), bob));
+
 		verify(notices).readByStaff(bob);
 		verify(notices, never()).readByStaff(alice);
-
-		when(alice.isHostedHere()).thenReturn(true);
-		messageSpying.onDelivered(new DialogueDeliveredEvent(TestDataBuilder.messageFrom(alice, "Bob").build(), bob));
-		verify(notices).readByStaff(alice);
 	}
 }

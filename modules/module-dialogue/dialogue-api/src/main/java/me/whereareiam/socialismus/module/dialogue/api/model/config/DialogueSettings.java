@@ -29,8 +29,7 @@ public class DialogueSettings {
 	private Control control;
 
 	/**
-	 * Whether and which staff may read private messages between others. Dialogue keeps nothing it could show them
-	 * later.
+	 * Whether and which staff may read private messages between others, as each one is shown to its recipient.
 	 */
 	private SpySettings spy;
 
@@ -60,6 +59,11 @@ public class DialogueSettings {
 		private Conversations conversations;
 
 		/**
+		 * What becomes of a message to a player who is away.
+		 */
+		private Offline offline;
+
+		/**
 		 * Whether {@code /message <player>} without a message makes the sender's chat go to that player until they
 		 * leave with the same command.
 		 */
@@ -67,7 +71,7 @@ public class DialogueSettings {
 
 		/**
 		 * With SocialismusNetwork, how long to wait for the node a recipient is on to confirm a private message before
-		 * the sender is told the recipient is not online.
+		 * the recipient counts as away.
 		 */
 		private Duration confirmation;
 
@@ -95,11 +99,6 @@ public class DialogueSettings {
 			 * How long after its latest message a conversation can still be answered.
 			 */
 			private Duration timeout;
-
-			/**
-			 * Whether {@code /reply} still writes to a partner who went offline.
-			 */
-			private boolean toOffline;
 		}
 
 		/**
@@ -118,11 +117,40 @@ public class DialogueSettings {
 			 * How many conversations a player keeps; the least recently active go first.
 			 */
 			private int maxConversations;
+		}
+
+		/**
+		 * What becomes of a message to a player who is away.
+		 */
+		@Getter
+		@Setter
+		@ToString
+		public static class Offline {
+			/**
+			 * Whether messages to players who joined before wait until they return. When off, the sender is told the
+			 * recipient is not online.
+			 */
+			private boolean enabled;
 
 			/**
-			 * How many messages a conversation keeps; the oldest go first.
+			 * How many messages may wait for one player; further ones are refused.
 			 */
 			private int maxMessages;
+
+			/**
+			 * How many of them may be from the same sender.
+			 */
+			private int maxPerSender;
+
+			/**
+			 * How long a message waits before it is dropped.
+			 */
+			private Duration maxAge;
+
+			/**
+			 * How long after joining a player is shown who wrote to them.
+			 */
+			private Duration summaryDelay;
 		}
 	}
 

@@ -1,0 +1,106 @@
+---
+title: Dialogue
+description: Private messages between players, also to those who are away, with replies, ignores and staff spying.
+---
+
+Dialogue lets players write to each other in private. A message to a player who is away waits for them: when they join, one line says who wrote and how many, and a click opens it.
+
+Install the Dialogue jar in `plugins/Socialismus/modules/` (`plugins/socialismus/modules/` on Velocity, `config/socialismus/modules/` on NeoForge) next to Socialismus. Its files are in `modules/dialogue/`:
+
+```text
+modules/dialogue/
+  settings.yml          who writes to whom, replies, messages that wait, ignores
+  commands.yml          the commands
+  formats/              how a message looks to its sender, its recipient and staff
+  languages/
+    en.yml              the texts you change
+```
+
+Messages that wait, ignores and what players turned off are kept only until the server stops. Install SocialismusDatabase to keep them; Dialogue says so in the console while it is missing. The servers of a network share them through SocialismusNetwork, and should then use the same database: with a database of its own, a server that was offline while a message was read may show it as unread again.
+
+## Commands
+
+| Command | What it does |
+|---------|--------------|
+| `/message <player> <message>` | writes to a player; also `/msg`, `/w`, `/tell` and `/whisper` |
+| `/message <player>` | switches what the player writes in chat to that player, and back |
+| `/reply <message>` | answers the last conversation; also `/r` |
+| `/unread` | shows who wrote while the player was away |
+| `/unread <player>` | shows what that player wrote |
+| `/msgtoggle` | turns private messages off, or on again; also `/pmtoggle` |
+| `/ignore <player>` | keeps a player's messages away, or lets them through again |
+| `/ignore` | lists the ignored players |
+
+Everything belongs to the player, not to their name. After a rename they still have their messages, conversations and ignores, and someone who takes the old name sees none of them.
+
+## Messages to players who are away
+
+A message waits for anyone who joined before. The sender is told that it waits; a name nobody known has is refused with `messaging.no-recipient`. Someone hidden from the sender, such as by a vanish plugin, looks away to them, and their messages wait too.
+
+Shortly after joining, the player reads one line:
+
+```text
+PM | 4 unread from Bob 3, Carol 1
+```
+
+A click on a name, or `/unread Bob`, shows Bob's messages, each with its age. They count as read from then on, and so they do when the player writes back to Bob; seeing the line does not read them. Switching between the servers of a network does not repeat the line.
+
+The recipient's ignores, their `/msgtoggle` and `messaging.reaches` hold for messages that waited too: one the player may not receive at that moment is not shown and keeps waiting. A player who is away cannot be checked for `messaging.reaches` until they join. Staff who watch private messages with `/socialspy` read a message that waited when its recipient does.
+
+```yaml
+messaging:
+  offline:
+    enabled: true
+    maxMessages: 50
+    maxPerSender: 10
+    maxAge: "30d"
+    summaryDelay: "2s"
+```
+
+| Setting | Default | What it does |
+|---------|---------|--------------|
+| `enabled` | `true` | whether messages wait. When off, the sender is told that the player is not online, and nothing is kept |
+| `maxMessages` | `50` | how many messages wait for one player; the sender of a further one is told that too many wait |
+| `maxPerSender` | `10` | how many of them may be from the same sender |
+| `maxAge` | `30d` | how long a message waits before it is dropped |
+| `summaryDelay` | `2s` | how long after joining the line appears |
+
+## Settings
+
+| Setting | Default | What it does |
+|---------|---------|--------------|
+| `messaging.styles` | `basic`, `full` | the [styles](../../../configuration/styles/index.mdx) senders may use |
+| `messaging.reply.timeout` | `5m` | how long after its last message a conversation can be answered with `/reply` |
+| `messaging.conversations.ttl` | `24h` | how long a conversation is remembered for `/reply` |
+| `messaging.conversations.maxConversations` | `10` | how many conversations a player keeps |
+| `messaging.conversationMode` | `true` | whether `/message <player>` switches the chat to that player |
+| `messaging.confirmation` | `3s` | with SocialismusNetwork, how long to wait for the recipient's server before the recipient counts as away |
+| `messaging.requires` | everyone | [conditions](../../../configuration/conditions/index.mdx) for writing private messages |
+| `messaging.reaches` | everyone | conditions for receiving them, about the recipient and, as `sender`, who writes |
+| `control.toggle.enabled` | `true` | whether players may turn private messages off |
+| `control.toggle.bypass` | `socialismus.dialogue.toggle.bypass` | whose messages arrive anyway |
+| `control.ignore.enabled` | `true` | whether players may ignore others |
+| `control.ignore.includesChat` | `false` | whether ignoring a player also hides what they write in chat |
+| `control.ignore.exempt` | `socialismus.dialogue.ignore.exempt` | who cannot be ignored |
+| `spy` | on | which staff may read private messages, see [Spying](../../../configuration/spying/index.mdx) |
+
+## Texts
+
+The texts are in `modules/dialogue/languages/en.yml`. Those of messages that wait:
+
+| Text | Shown |
+|------|-------|
+| `messaging.waiting` | to the sender: the message waits |
+| `messaging.offline` | to the sender: the player is not online and nothing waits |
+| `messaging.full` | to the sender: too many messages wait already |
+| `messaging.no-recipient` | to the sender: nobody known has that name |
+| `messaging.failed` | when the message system does not answer |
+| `unread.summary` | on joining and for `/unread`, with `{total}` and `{senders}` |
+| `unread.sender`, `unread.name`, `unread.separator`, `unread.more` | what `{senders}` is made of; the click on a name stays |
+| `unread.message` | each opened message: `{message}` in the recipient's format, and its `{age}` |
+| `unread.age.*` | how old it is |
+| `unread.none`, `unread.none-from` | when nothing waits |
+
+## For developers
+
+Another module can keep Dialogue's data elsewhere or replace the message system behind it. See [Private messages](../../../developer/private-messages/index.mdx).

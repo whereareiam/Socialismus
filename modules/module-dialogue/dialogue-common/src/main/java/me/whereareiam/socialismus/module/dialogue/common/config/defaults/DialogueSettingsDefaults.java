@@ -17,16 +17,22 @@ public class DialogueSettingsDefaults implements DefaultsProvider<DialogueSettin
 		// Default values
 		DialogueSettings.Messaging.Reply reply = new DialogueSettings.Messaging.Reply();
 		reply.setTimeout(Duration.ofMinutes(5));
-		reply.setToOffline(false);
 
 		DialogueSettings.Messaging.Conversations conversations = new DialogueSettings.Messaging.Conversations();
 		conversations.setTtl(Duration.ofHours(24));
 		conversations.setMaxConversations(10);
-		conversations.setMaxMessages(50);
+
+		DialogueSettings.Messaging.Offline offline = new DialogueSettings.Messaging.Offline();
+		offline.setEnabled(true);
+		offline.setMaxMessages(50);
+		offline.setMaxPerSender(10);
+		offline.setMaxAge(Duration.ofDays(30));
+		offline.setSummaryDelay(Duration.ofSeconds(2));
 
 		DialogueSettings.Messaging messaging = new DialogueSettings.Messaging();
 		messaging.setReply(reply);
 		messaging.setConversations(conversations);
+		messaging.setOffline(offline);
 		messaging.setConversationMode(true);
 		messaging.setConfirmation(Duration.ofSeconds(3));
 		messaging.setStyles(List.of("basic", "full"));

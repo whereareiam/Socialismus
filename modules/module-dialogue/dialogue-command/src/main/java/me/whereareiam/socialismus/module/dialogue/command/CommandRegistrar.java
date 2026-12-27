@@ -10,6 +10,7 @@ import me.whereareiam.socialismus.module.dialogue.command.executor.IgnoreCommand
 import me.whereareiam.socialismus.module.dialogue.command.executor.MessageCommand;
 import me.whereareiam.socialismus.module.dialogue.command.executor.ReplyCommand;
 import me.whereareiam.socialismus.module.dialogue.command.executor.ToggleCommand;
+import me.whereareiam.socialismus.module.dialogue.command.executor.UnreadCommand;
 import me.whereareiam.socialismus.service.CommandService;
 
 @Singleton
@@ -24,6 +25,7 @@ public class CommandRegistrar {
 				commands.get().getCommands(),
 				injector.getInstance(MessageCommand.class),
 				injector.getInstance(ReplyCommand.class),
+				injector.getInstance(UnreadCommand.class),
 				injector.getInstance(ToggleCommand.class),
 				injector.getInstance(IgnoreCommand.class)
 		);

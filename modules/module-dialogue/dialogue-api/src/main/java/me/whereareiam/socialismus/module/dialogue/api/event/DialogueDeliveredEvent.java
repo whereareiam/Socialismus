@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Fired on the recipient's server once a private message has been shown to its recipient, whether it was written on
- * this server or reached it from another.
+ * this server, reached it from elsewhere or waited until the recipient opened it.
  */
 @Getter
 @ToString

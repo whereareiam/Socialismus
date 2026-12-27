@@ -6,20 +6,25 @@ import com.google.inject.Injector;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.chassis.Extensions;
 import me.whereareiam.chassis.type.ExtensionState;
-import me.whereareiam.conditia.Conditions;
 import me.whereareiam.configura.Config;
-import me.whereareiam.socialismus.Reloadable;
 import me.whereareiam.socialismus.event.EventListener;
 import me.whereareiam.socialismus.event.EventManager;
+import me.whereareiam.socialismus.logging.Logger;
+import me.whereareiam.socialismus.model.resource.ProvidedResource;
 import me.whereareiam.socialismus.module.ModuleContext;
 import me.whereareiam.socialismus.module.SocialisticModule;
-import me.whereareiam.socialismus.module.dialogue.api.model.Message;
+import me.whereareiam.socialismus.module.dialogue.api.DialogueResources;
+import me.whereareiam.socialismus.module.dialogue.api.DialogueService;
+import me.whereareiam.socialismus.module.dialogue.api.MessageDelivery;
+import me.whereareiam.socialismus.module.dialogue.api.model.WrittenMessage;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueCommands;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.MessagingFormats;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.ModerationFormats;
 import me.whereareiam.socialismus.module.dialogue.command.CommandRegistrar;
 import me.whereareiam.socialismus.module.dialogue.common.CommonConfiguration;
+import me.whereareiam.socialismus.module.dialogue.common.CurrentMessaging;
+import me.whereareiam.socialismus.module.dialogue.common.Participants;
 import me.whereareiam.socialismus.module.dialogue.common.condition.DialogueConditions;
 import me.whereareiam.socialismus.module.dialogue.common.condition.IgnoresCondition;
 import me.whereareiam.socialismus.module.dialogue.common.config.migration.DialogueConfigMigrations;
@@ -27,17 +32,13 @@ import me.whereareiam.socialismus.module.dialogue.common.control.IgnoredChat;
 import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationMode;
 import me.whereareiam.socialismus.module.dialogue.common.moderation.MessageSpying;
 import me.whereareiam.socialismus.module.dialogue.common.moderation.SpiedMessages;
+import me.whereareiam.socialismus.module.dialogue.common.unread.Departures;
+import me.whereareiam.socialismus.module.dialogue.common.unread.JoinSummary;
 import me.whereareiam.socialismus.module.dialogue.network.DialogueNetwork;
-import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.registry.ResourceRegistry;
-import me.whereareiam.socialismus.registry.base.Registry;
-import me.whereareiam.socialismus.service.CommandService;
 import me.whereareiam.socialismus.service.Scheduler;
-import me.whereareiam.socialismus.service.SerializationService;
-import me.whereareiam.socialismus.service.chat.focus.ChatFocus;
-import me.whereareiam.socialismus.service.condition.ConditionTexts;
+import me.whereareiam.socialismus.service.resource.ResourceProvider;
 import me.whereareiam.socialismus.service.spy.Spying;
-import me.whereareiam.socialismus.service.style.Styles;
 import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.writing.Writings;
 import me.whereareiam.strata.Strata;
@@ -47,17 +48,17 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 
+/**
+ * Private messages, whose message system another module may replace through {@link DialogueResources}.
+ */
 @SuppressWarnings("unused")
 @RequiredArgsConstructor(onConstructor_ = @Inject)
-public class Dialogue implements SocialisticModule {
-	/**
-	 * The module whose API Dialogue reaches only while it is enabled, as an optional dependency.
-	 */
+public class Dialogue implements SocialisticModule, ResourceProvider {
 	private static final String ID = "dialogue";
 	private static final String NETWORK = "socialismus-network";
+	private static final String DATABASE = "socialismus-database";
 
 	private final Injector parentInjector;
-	private final Registry<Reloadable> reloadableRegistry;
 	private Injector injector;
 	// Set only while SocialismusNetwork is enabled, so its classes load only then.
 	private DialogueNetwork network;
@@ -70,21 +71,7 @@ public class Dialogue implements SocialisticModule {
 		new Strata(List.of(DialogueConfigMigrations.on(Config.configured(), dataFolder))).migrate();
 
 		injector = Guice.createInjector(
-				new DialogueInjectorConfiguration(
-						reloadableRegistry,
-						parentInjector.getInstance(Scheduler.class),
-						parentInjector.getInstance(CommandService.class),
-						parentInjector.getInstance(PlayerRegistry.class),
-						parentInjector.getInstance(Conditions.class),
-						parentInjector.getInstance(ConditionTexts.class),
-						texts,
-						parentInjector.getInstance(SerializationService.class),
-						parentInjector.getInstance(EventManager.class),
-						parentInjector.getInstance(Styles.class),
-						parentInjector.getInstance(Writings.class),
-						parentInjector.getInstance(ChatFocus.class),
-						parentInjector.getInstance(Spying.class)
-				),
+				new DialogueInjectorConfiguration(parentInjector),
 				new CommonConfiguration(dataFolder)
 		);
 
@@ -101,11 +88,16 @@ public class Dialogue implements SocialisticModule {
 		context.conditions().register(injector.getInstance(IgnoresCondition.class));
 
 		injector.getInstance(Spying.class).add(injector.getInstance(SpiedMessages.class));
-		injector.getInstance(Writings.class).addPlace(Message.PLACE);
+		injector.getInstance(Writings.class).addPlace(WrittenMessage.PLACE);
 		injector.getInstance(CommandRegistrar.class).registerCommands();
-		if (isNetworkEnabled())
+		if (isEnabled(NETWORK))
 			network = DialogueNetwork.attach(parentInjector.getInstance(ResourceRegistry.class), injector).orElse(null);
+		injector.getInstance(CurrentMessaging.class).start();
 		listeners().forEach(eventManager()::register);
+		injector.getInstance(Participants.class).start();
+
+		if (!isEnabled(DATABASE) && injector.getInstance(DialogueSettings.class).getMessaging().getOffline().isEnabled())
+			Logger.warn("Dialogue keeps messages to players who are away only until the server stops. Install SocialismusDatabase to keep them.");
 	}
 
 	@Override
@@ -119,11 +111,23 @@ public class Dialogue implements SocialisticModule {
 		injector.getInstance(Scheduler.class).cancelByModule(ID);
 		injector.getInstance(Spying.class).remove(SpiedMessages.ID);
 		injector.getInstance(DialogueConditions.class).close();
-		injector.getInstance(Writings.class).removePlace(Message.PLACE);
+		injector.getInstance(Writings.class).removePlace(WrittenMessage.PLACE);
+	}
+
+	@Override
+	public @NotNull List<ProvidedResource<?>> provideResources() {
+		return List.of(
+				ProvidedResource.of(DialogueResources.SERVICE, injector.getInstance(DialogueService.class)),
+				ProvidedResource.of(DialogueResources.DELIVERY, injector.getInstance(MessageDelivery.class))
+		);
 	}
 
 	private List<EventListener> listeners() {
 		return List.of(
+				injector.getInstance(CurrentMessaging.class),
+				injector.getInstance(Participants.class),
+				injector.getInstance(Departures.class),
+				injector.getInstance(JoinSummary.class),
 				injector.getInstance(DialogueConditions.class),
 				injector.getInstance(IgnoredChat.class),
 				injector.getInstance(MessageSpying.class)
@@ -131,10 +135,10 @@ public class Dialogue implements SocialisticModule {
 	}
 
 	/**
-	 * Returns whether SocialismusNetwork is enabled, whose API Dialogue reaches only then.
+	 * Returns whether a module Dialogue optionally depends on is enabled, whose API it reaches only then.
 	 */
-	private boolean isNetworkEnabled() {
-		return parentInjector.getInstance(Extensions.class).find(NETWORK)
+	private boolean isEnabled(String id) {
+		return parentInjector.getInstance(Extensions.class).find(id)
 				.filter(module -> module.getState() == ExtensionState.ENABLED)
 				.isPresent();
 	}

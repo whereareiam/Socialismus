@@ -64,10 +64,24 @@ public class DialogueCommandsDefaults implements DefaultsProvider<DialogueComman
 						.build()
 				).build();
 
+		CommandDefinition unread = CommandDefinition.builder()
+				.enabled(true)
+				.aliases(List.of("unread"))
+				.permission("")
+				.description("See who wrote to you while you were away, or read what a player wrote.")
+				.usage("{alias} [player]")
+				.cooldown(CommandDefinition.Cooldown.builder()
+						.enabled(false)
+						.duration(2)
+						.group("global")
+						.build()
+				).build();
+
 		dialogueCommands.getCommands().put("message", msg);
 		dialogueCommands.getCommands().put("toggle", toggle);
 		dialogueCommands.getCommands().put("ignore", ignore);
 		dialogueCommands.getCommands().put("reply", reply);
+		dialogueCommands.getCommands().put("unread", unread);
 
 		return dialogueCommands;
 	}

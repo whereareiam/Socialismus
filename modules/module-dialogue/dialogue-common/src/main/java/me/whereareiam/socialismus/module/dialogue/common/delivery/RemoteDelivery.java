@@ -3,22 +3,19 @@ package me.whereareiam.socialismus.module.dialogue.common.delivery;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.concurrent.CompletableFuture;
+
 /**
  * Delivers private messages to players this server does not host, such as through SocialismusNetwork to the node a
- * player is on. It settles each message it takes, telling the sender whether it reached the recipient.
+ * player is on.
  */
 public interface RemoteDelivery {
 	/**
-	 * Returns whether a player this server does not host can be reached.
+	 * Sends a message to wherever its recipient is.
 	 *
-	 * @param playerName the player's name, in any casing
+	 * @param message the message
+	 * @return whether the recipient was shown it; {@code false} when they are nowhere, did not take it, or nobody
+	 * answered in time
 	 */
-	boolean mayReach(@NotNull String playerName);
-
-	/**
-	 * Sends a message to a recipient this server does not host.
-	 *
-	 * @param message the message, pending until the recipient's side answers
-	 */
-	void send(@NotNull Message message);
+	@NotNull CompletableFuture<Boolean> deliver(@NotNull Message message);
 }

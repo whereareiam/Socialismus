@@ -3,7 +3,7 @@ package me.whereareiam.socialismus.module.dialogue.network;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.event.DialogueDeliveredEvent;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
-import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
+import me.whereareiam.socialismus.module.dialogue.api.model.Participant;
 import me.whereareiam.socialismus.module.dialogue.common.moderation.MessageSpying;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -38,12 +38,10 @@ class SpyCopiesTest {
 		lobby.onDelivered(new DialogueDeliveredEvent(message, bob));
 
 		ArgumentCaptor<Message> copied = ArgumentCaptor.forClass(Message.class);
-		ArgumentCaptor<SocialismusPlayer> recipient = ArgumentCaptor.forClass(SocialismusPlayer.class);
-		verify(survivalSpying).showToSpies(copied.capture(), recipient.capture());
-		assertEquals(HELLO, copied.getValue().getContent());
-		assertEquals("Alice", copied.getValue().getSender().getUsername());
-		assertEquals("Bob", recipient.getValue().getUsername());
-		verify(lobbySpying, never()).showToSpies(any(), any());
+		verify(survivalSpying).showToSpies(copied.capture());
+		assertEquals(message, copied.getValue());
+		assertEquals("Alice", copied.getValue().getSender().getName());
+		verify(lobbySpying, never()).showToSpies(any());
 	}
 
 	@Test
@@ -55,17 +53,16 @@ class SpyCopiesTest {
 
 		lobby.onDelivered(new DialogueDeliveredEvent(message(), player("Bob")));
 
-		verify(survivalSpying, never()).showToSpies(any(), any());
+		verify(survivalSpying, never()).showToSpies(any());
 	}
 
 	private static Message message() {
 		return Message.builder()
 				.id("m-1")
-				.sender(player("Alice"))
-				.recipientName("Bob")
+				.sender(Participant.of(player("Alice")))
+				.recipient(Participant.of(player("Bob")))
 				.content(HELLO)
 				.timestamp(Instant.now())
-				.deliveryStatus(DeliveryStatus.DELIVERED_LOCALLY)
 				.build();
 	}
 }

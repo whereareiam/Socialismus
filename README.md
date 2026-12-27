@@ -26,7 +26,8 @@
 - [Bubbler](./modules/module-bubbler) - The chat bubble artist! Elevate your conversations with animated bubbles that
   hover above players’ heads. Great for adding a splash of creativity to your chat.
 - [Dialogue](./modules/module-dialogue) - The private line! Players message each other with
-  `/msg` and answer with `/reply`, on one server or across the network. Great for the words not meant for everyone.
+  `/msg` and answer with `/reply`, on one server or across the network, and a message
+  to someone who is away waits for them. Great for the words not meant for everyone.
 - [Mentionator](./modules/module-mentionator) - The @mention maestro! Summon anyone and everyone with ease. Great for
   announcements, jokes, or just making sure you’re heard.
 - [Essentials](./modules/module-essentials) - The caretaker! Lock a chat, slow it down, or let newcomers play a while
