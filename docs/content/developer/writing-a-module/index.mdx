@@ -191,6 +191,27 @@ greet(player);
 passed.record();
 ```
 
+## Placeholders
+
+A module fills placeholders of its own, such as `%greeter_visits%`, by registering a `PlaceholderIntegration`. They work wherever PlaceholderAPI's do, on every platform: in texts, in chat formats, where they are the writer's, and in the conditions `placeholder` and `same`.
+
+```java
+public final class Visits implements PlaceholderIntegration {
+    public String getName() { return "Greeter"; }
+    public boolean isAvailable() { return true; }
+
+    public String resolve(UUID player, String text) {
+        return text.replace("%greeter_visits%", String.valueOf(visits(player)));
+    }
+}
+
+Registry<Integration> integrations = parentInjector.getInstance(Key.get(new TypeLiteral<Registry<Integration>>() {}));
+integrations.register(visits);                                       // in enable
+integrations.unregister(visits);                                     // in disable
+```
+
+`resolve` gets the whole text and leaves what it does not know as it is, for the other integrations. A value is read as part of the text, so it may hold MiniMessage tags, and what a player chose themselves must have its tags escaped. Texts are filled on the server's threads, so a module answers from memory.
+
 ## Text players write
 
 Whatever a player writes, in chat, in a private message of Dialogue or with `/socialismus bubble`, passes the handlers of Socialismus's `Writings` before it is sent. A module that checks or changes text adds a handler for one step, and it works in every place:

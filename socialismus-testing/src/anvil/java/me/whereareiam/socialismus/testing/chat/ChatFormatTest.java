@@ -4,6 +4,7 @@ import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.conditia.model.Requirements;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.model.chat.ChatFormat;
+import me.whereareiam.socialismus.testing.environment.ModuleFixture;
 import me.whereareiam.socialismus.testing.environment.ServerFiles;
 import me.whereareiam.socialismus.testing.environment.Socialismus;
 import me.whereareiam.socialismus.testing.journey.Player;
@@ -48,6 +49,19 @@ class ChatFormatTest {
 		bob.neverSees("without a format");
 	}
 
+	@Test
+	@Socialismus(moduleFixtures = ModuleFixture.JOURNEY_TITLER, configure = TitleFormat.class)
+	void aModulesPlaceholderIsTheWritersInFormatsAndConditions(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice");
+		Player bob = Player.joins(anvil, "Bob");
+
+		alice.chat("on deck");
+		bob.sees("[Bridge] Captain Alice: on deck");
+
+		bob.chat("%journey_title% I say");
+		alice.sees("Sailor Bob: %journey_title% I say");
+	}
+
 	/**
 	 * Global chat formats the messages of its staff, who hold the permission, differently.
 	 */
@@ -58,6 +72,22 @@ class ChatFormatTest {
 					.formats(List.of(
 							new ChatFormat(Content.of("[G] {playerName}: {message}"), Requirements.none()),
 							new ChatFormat(Content.of("[Staff] {playerName}: {message}"), permission("socialismus.chat.staff"))
+					))
+					.build());
+		}
+	}
+
+	/**
+	 * Global chat shows the title a module gives the writer, and formats the messages of captains differently.
+	 */
+	static final class TitleFormat implements Consumer<ServerFiles> {
+		@Override
+		public void accept(ServerFiles files) {
+			files.chats(chat("global", 0, "", "%journey_title% {playerName}: {message}").toBuilder()
+					.formats(List.of(
+							new ChatFormat(Content.of("%journey_title% {playerName}: {message}"), Requirements.none()),
+							new ChatFormat(Content.of("[Bridge] %journey_title% {playerName}: {message}"),
+									placeholder("%journey_title%", "Captain"))
 					))
 					.build());
 		}

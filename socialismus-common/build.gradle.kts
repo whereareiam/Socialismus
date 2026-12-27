@@ -11,6 +11,7 @@ dependencies {
     compileOnly(libs.conditia.adapter.configura)
     compileOnly(libs.conditia.common)
     compileOnly(libs.keystone.common)
+    compileOnly(libs.keystone.platform.common)
     compileOnly(libs.keystone.integration.conditia)
     compileOnly(libs.semantica.common)
     compileOnly(libs.semantica.format.adventure.common)
@@ -50,5 +51,6 @@ dependencies {
 
     testAnnotationProcessor(libs.semantica.processor)
 
+    testImplementation(libs.keystone.platform.common)
     testImplementation(libs.semantica.format.adventure.common)
 }

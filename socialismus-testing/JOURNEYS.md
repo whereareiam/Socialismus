@@ -129,6 +129,7 @@ One server unless stated otherwise.
 - [x] Only the players who meet chat history's conditions see the clear button, also when Socialismus sends the messages itself (`vanilla.sending: false`)
 - [x] A moderation plugin edits a message, cancels it, which keeps it out of the chat history too, and takes a player off its recipients (Paper and Spigot)
 - [x] A message whose broadcast a module cancels reaches nobody, on a server and on a proxy
+- [x] A placeholder a module brings is filled in formats and read by a format's `placeholder` condition, both for the writer
 - [ ] PlaceholderAPI placeholders are filled in formats when PlaceholderAPI is installed
 - [x] `/socialismus toggle <chat>` keeps a chat from the player, except from senders who meet `toggle.bypass`; a chat with `parameters.toggleable: false` refuses
 - [x] A sender formats with the tags of the last style of their chat they meet; other tags, and every tag in a chat

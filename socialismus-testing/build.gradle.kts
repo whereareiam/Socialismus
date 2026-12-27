@@ -191,6 +191,7 @@ anvil {
     artifact("module-journey-consumer", shadedJar(projects.fixtureModuleConsumer))
     artifact("module-journey-faulty", shadedJar(projects.fixtureModuleFaulty))
     artifact("module-journey-slow", shadedJar(projects.fixtureModuleSlow))
+    artifact("module-journey-titler", shadedJar(projects.fixtureModuleTitler))
     artifact("module-journey-withholder", shadedJar(projects.fixtureModuleWithholder))
     artifact("module-journey-messenger", shadedJar(projects.fixtureModuleMessenger))
     artifact("plugin-journey-moderator", packagedJar(projects.fixturePluginModerator, "runtimeElements"))

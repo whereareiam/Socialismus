@@ -9,8 +9,9 @@ import java.util.UUID;
  * Integration interface for placeholder resolution systems.
  * Implementations provide the ability to resolve placeholders in text for specific players.
  * <p>
- * This interface is used for direct placeholder resolution in contexts like condition validation,
- * while {@link SerializerIntegration} handles integration into the main serialization pipeline.
+ * One a module adds to the {@code Registry<Integration>} fills the placeholders of texts and chat formats, there for the
+ * player who wrote the message, and of conditions. It leaves the placeholders it does not know as they are, for the
+ * integrations after it, and answers from memory, as it is asked on the server's threads.
  */
 public interface PlaceholderIntegration extends Integration {
 	/**

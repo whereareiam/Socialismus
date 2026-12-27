@@ -4,6 +4,7 @@ import me.whereareiam.configura.Config;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.keystone.Messenger;
+import me.whereareiam.keystone.platform.MessengerBuilder;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.socialismus.event.EventManager;
@@ -73,11 +74,8 @@ class DefaultTextServiceTest {
 	}
 
 	private void add() {
-		MessengerFactory messengers = (built, policy, fallback, clientLanguage, conditions) -> {
-			semantica = built;
-			return messenger();
-		};
-		texts = new DefaultTextService(YAML, data, Settings::new, messengers, mock(PartConditions.class), mock(EventManager.class));
+		MessengerBuilder<SocialismusSender, Component, ?> builder = builder();
+		texts = new DefaultTextService(YAML, data, Settings::new, () -> builder, mock(PartConditions.class), mock(ModulePlaceholders.class), mock(EventManager.class));
 		texts.add("greeter", GreeterMessages.class, data.resolve("modules/greeter"));
 	}
 
@@ -89,9 +87,19 @@ class DefaultTextServiceTest {
 		return semantica.resolve(Message.of(key), Locale.ENGLISH).plain();
 	}
 
+	// A builder that keeps the texts it is given and builds a messenger that shows nothing.
 	@SuppressWarnings("unchecked")
-	private static Messenger<SocialismusSender, Component> messenger() {
-		return mock(Messenger.class, RETURNS_DEEP_STUBS);
+	private MessengerBuilder<SocialismusSender, Component, ?> builder() {
+		Messenger<SocialismusSender, Component> messenger = mock(Messenger.class, RETURNS_DEEP_STUBS);
+
+		return mock(MessengerBuilder.class, call -> switch (call.getMethod().getName()) {
+			case "semantica" -> {
+				semantica = call.getArgument(0);
+				yield call.getMock();
+			}
+			case "build" -> messenger;
+			default -> call.getMock();
+		});
 	}
 
 	private static void write(Path file, String text) throws IOException {
