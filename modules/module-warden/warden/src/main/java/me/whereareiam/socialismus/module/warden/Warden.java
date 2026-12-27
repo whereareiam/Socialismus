@@ -11,6 +11,7 @@ import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.model.resource.ProvidedResource;
 import me.whereareiam.socialismus.module.ModuleContext;
 import me.whereareiam.socialismus.module.SocialisticModule;
+import me.whereareiam.socialismus.module.warden.api.RuleFiles;
 import me.whereareiam.socialismus.module.warden.api.WardenResources;
 import me.whereareiam.socialismus.module.warden.api.check.Checks;
 import me.whereareiam.socialismus.module.warden.api.model.config.WardenCommands;
@@ -87,7 +88,10 @@ public class Warden implements SocialisticModule, ResourceProvider {
 
 	@Override
 	public @NotNull List<ProvidedResource<?>> provideResources() {
-		return List.of(ProvidedResource.of(WardenResources.CHECKS, injector.getInstance(Checks.class)));
+		return List.of(
+				ProvidedResource.of(WardenResources.CHECKS, injector.getInstance(Checks.class)),
+				ProvidedResource.of(WardenResources.RULES, injector.getInstance(RuleFiles.class))
+		);
 	}
 
 	private boolean isEnabled(String id) {

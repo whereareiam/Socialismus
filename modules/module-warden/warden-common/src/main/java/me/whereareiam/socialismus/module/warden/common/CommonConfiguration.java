@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.configura.Config;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.socialismus.module.warden.api.OffenceService;
+import me.whereareiam.socialismus.module.warden.api.RuleFiles;
 import me.whereareiam.socialismus.module.warden.api.check.Checks;
 import me.whereareiam.socialismus.module.warden.api.model.config.WardenCommands;
 import me.whereareiam.socialismus.module.warden.api.model.config.WardenSettings;
@@ -21,6 +22,7 @@ import me.whereareiam.socialismus.module.warden.common.config.provider.RulesProv
 import me.whereareiam.socialismus.module.warden.common.config.provider.WardenCommandsProvider;
 import me.whereareiam.socialismus.module.warden.common.config.provider.WardenSettingsProvider;
 import me.whereareiam.socialismus.module.warden.common.offence.DefaultOffenceService;
+import me.whereareiam.socialismus.module.warden.common.rule.DefaultRuleFiles;
 
 import java.nio.file.Path;
 import java.time.Clock;
@@ -54,6 +56,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(new TypeLiteral<List<WardenRule>>() {}).toProvider(RulesProvider.class);
 
 		bind(Checks.class).to(DefaultChecks.class);
+		bind(RuleFiles.class).to(DefaultRuleFiles.class);
 		bind(OffenceService.class).to(DefaultOffenceService.class);
 	}
 }

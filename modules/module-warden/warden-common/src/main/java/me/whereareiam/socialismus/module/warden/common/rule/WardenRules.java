@@ -72,7 +72,10 @@ public class WardenRules implements EventListener {
 		rebind();
 	}
 
-	private void rebind() {
+	/**
+	 * Binds the rules again; when they cannot be, those in force stay and the console says why.
+	 */
+	public void rebind() {
 		try {
 			bind();
 		} catch (ConditionException | InvalidRuleException | InvalidDictionaryException failure) {
