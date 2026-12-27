@@ -1,6 +1,7 @@
 package me.whereareiam.socialismus.module.gradle
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -86,5 +87,17 @@ class SocialismusModulePluginTest {
             jar.getInputStream(jar.getEntry("module.yml")).reader().readText()
         }
         assertTrue(descriptor.contains("host: \">=2.0.0 <4.0.0\""), descriptor)
+    }
+
+    @Test
+    fun testsHaveTheLibrariesSocialismusProvides() {
+        val build = ModuleBuild(folder)
+        build.script("""socialismusModule { name.set("Greeter") }""")
+
+        val tests = build.run("dependencies", "--configuration", "testRuntimeClasspath").build().output
+        val module = build.run("dependencies", "--configuration", "runtimeClasspath").build().output
+
+        assertTrue(tests.contains("com.example:provided:1.0"), tests)
+        assertFalse(module.contains("com.example:provided"), module)
     }
 }
