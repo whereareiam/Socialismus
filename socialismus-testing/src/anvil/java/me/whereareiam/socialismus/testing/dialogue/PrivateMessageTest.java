@@ -60,12 +60,12 @@ class PrivateMessageTest {
 
 	@Test
 	@Socialismus(modules = Module.DIALOGUE, configure = KnownNotices.class)
-	void messageToAnOfflinePlayerFailsWithAReason(ScenarioContext anvil) {
+	void messageToAnUnknownPlayerFailsWithAReason(ScenarioContext anvil) {
 		Player alice = Player.joins(anvil, "Alice");
 
 		alice.command("message Zed are you there");
 
-		alice.sees("Nobody named Zed is online");
+		alice.sees("Nobody named Zed is known");
 	}
 
 	@Test
@@ -82,7 +82,7 @@ class PrivateMessageTest {
 		@Override
 		public void accept(ServerFiles files) {
 			files.moduleTexts(DialogueFiles.MODULE, Map.of("messaging", Map.of(
-					"no-recipient", "Nobody named {recipientName} is online",
+					"no-recipient", "Nobody named {recipientName} is known",
 					"reply", Map.of("no-conversations", "Nobody to reply to"))));
 		}
 	}

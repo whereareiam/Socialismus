@@ -89,6 +89,12 @@ public @interface Socialismus {
 	boolean statistics() default false;
 
 	/**
+	 * Whether players sign in with the accounts of {@link Accounts}, which the network's proxy verifies, instead of
+	 * joining offline. It needs a network with a proxy, the only process whose session server Anvil can replace.
+	 */
+	boolean accounts() default false;
+
+	/**
 	 * Whether the network starts without any library and downloads each, as a new server of an admin does. Other networks
 	 * start with every library, because each server that downloads asks Maven Central for dozens of files.
 	 */

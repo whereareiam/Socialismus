@@ -1,0 +1,13 @@
+id: journey-messenger
+name: "@projectName@"
+version: "@projectVersion@"
+authors:
+  - whereareiam
+main: me.whereareiam.socialismus.testing.fixture.messenger.JourneyMessenger
+host: "@host@"
+platforms:
+  - name: paper
+  - name: spigot
+  - name: neoforge
+dependencies:
+  - id: dialogue

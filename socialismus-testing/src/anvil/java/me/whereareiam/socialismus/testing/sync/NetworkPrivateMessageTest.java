@@ -34,4 +34,26 @@ class NetworkPrivateMessageTest {
 		bob.command("reply hello from survival");
 		alice.sees("Bob -> Alice: hello from survival");
 	}
+
+	@Test
+	@Socialismus(
+			network = Network.BACKENDS,
+			containers = Container.REDIS,
+			modules = {Module.NETWORK, Module.REDIS, Module.DIALOGUE},
+			configure = ThroughRedis.class
+	)
+	void whatWaitsIsToldOnJoiningOnceAndReadOnAnyBackend(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice").switchesTo(Network.SURVIVAL);
+		Player bob = Player.joins(anvil, "Bob");
+		bob.leaves();
+		alice.command("message Bob from survival");
+		alice.sees("Bob is not online");
+
+		bob.returns();
+		bob.sees("PM | 1 unread from Alice 1");
+		bob.switchesTo(Network.SURVIVAL);
+		bob.neverSees("unread");
+		bob.command("unread Alice");
+		bob.sees("Alice -> Bob: from survival");
+	}
 }
