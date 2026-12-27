@@ -1,4 +1,4 @@
-package me.whereareiam.socialismus.buildlogic.packaging
+package me.whereareiam.socialismus.module.gradle.jar
 
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty

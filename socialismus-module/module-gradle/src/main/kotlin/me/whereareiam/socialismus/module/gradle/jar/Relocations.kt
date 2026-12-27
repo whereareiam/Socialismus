@@ -1,4 +1,4 @@
-package me.whereareiam.socialismus.buildlogic.packaging
+package me.whereareiam.socialismus.module.gradle.jar
 
 /**
  * A package Socialismus's jars relocate.

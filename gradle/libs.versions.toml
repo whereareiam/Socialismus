@@ -259,6 +259,7 @@ shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
 buildconfig = { id = "com.github.gmazzo.buildconfig", version.ref = "buildconfig" }
 toolkit-distribution = { id = "me.whereareiam.toolkit.distribution", version.ref = "toolkit" }
 toolkit-versioning = { id = "me.whereareiam.toolkit.versioning", version.ref = "toolkit" }
+toolkit-publish-maven = { id = "me.whereareiam.toolkit.publish.maven", version.ref = "toolkit" }
 anvil = { id = "me.whereareiam.anvil", version.ref = "anvil" }
 anvil-junit = { id = "me.whereareiam.anvil.junit", version.ref = "anvil" }
 anvil-capability-default = { id = "me.whereareiam.anvil.capability.default", version.ref = "anvil" }

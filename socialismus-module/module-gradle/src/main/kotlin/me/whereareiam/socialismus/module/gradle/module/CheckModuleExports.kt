@@ -1,4 +1,4 @@
-package me.whereareiam.socialismus.buildlogic.packaging
+package me.whereareiam.socialismus.module.gradle.module
 
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
