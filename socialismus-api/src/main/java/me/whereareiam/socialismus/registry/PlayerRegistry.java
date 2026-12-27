@@ -92,6 +92,16 @@ public interface PlayerRegistry {
 	Optional<SocialismusPlayer> findPlayer(@NotNull String username);
 
 	/**
+	 * Finds a player by their unique id, which stays theirs when they rename: one this server hosts, or else one of its
+	 * {@linkplain #addSource sources}.
+	 *
+	 * @param uniqueId the player's unique id
+	 * @return the player, or empty when they are not online anywhere this server knows of
+	 */
+	@NotNull
+	Optional<SocialismusPlayer> findPlayer(@NotNull UUID uniqueId);
+
+	/**
 	 * Returns every player known: those this server hosts and those of its sources, each once.
 	 */
 	@NotNull
