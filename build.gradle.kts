@@ -22,6 +22,12 @@ allprojects {
     extra["socialismusHostVersion"] = hostVersion
 }
 
+// The Gradle plugins modules are built with are a build of their own, checked and published with this one.
+val moduleGradle = gradle.includedBuild("module-gradle")
+listOf("check", "test", "publish", "publishToMavenLocal").forEach { name ->
+    tasks.register(name) { dependsOn(moduleGradle.task(":$name")) }
+}
+
 defaultTasks("pluginJars")
 
 // The NeoForge mod's projects, one per Minecraft version, each in a folder named after it (settings.gradle.kts).

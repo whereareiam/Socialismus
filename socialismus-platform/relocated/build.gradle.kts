@@ -5,7 +5,7 @@ plugins {
 
 description = "What the plugin jars' downloaded libraries are relocated to, and the ones only relocated libraries need"
 
-// A plugin jar relocates packages (packaging-relocations) so they never meet the copies of another plugin or the
+// A plugin jar relocates packages (LibraryRelocationPlugin) so they never meet the copies of another plugin or the
 // server, and what it downloads must call them by the same names. This project's Attache descriptor, which every
 // plugin jar carries, says so for all of them. NeoForge's mods share one copy of a library instead, so its jars leave
 // this project out and bring Guice under its own name (packaging-mod-jar).

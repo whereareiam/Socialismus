@@ -7,8 +7,7 @@ A module is a jar in Socialismus's `modules/` folder. Socialismus reads its `mod
 
 ## Prerequisites
 
-- Java 21 and a build tool; the examples use Gradle Kotlin DSL.
-- The module API on the compile class path, `compileOnly`, as [Consuming the API](../consuming-api/index.mdx) shows under "Socialismus Module". It brings Socialismus's API and the contract of the module system.
+- Java 21 and Gradle; the examples use its Kotlin DSL. With another build tool, put the module API on the compile class path as [Consuming the API](../consuming-api/index.mdx) shows under "Socialismus Module", and do yourself what [the Gradle plugin](#the-build) does.
 
 ## The main class
 
@@ -53,18 +52,74 @@ public final class Greeter implements SocialisticModule {
 - Register what should go away with the module through `context.onClose(...)`; it is closed after `disable`, also when `enable` fails.
 - An exception from `enable` makes the module fail to start. Socialismus logs why and keeps running without it.
 
+## The build
+
+Socialismus's Gradle plugin builds the jar the way Socialismus's own modules are built. Gradle finds it in Socialismus's repository:
+
+```kotlin
+// settings.gradle.kts
+pluginManagement {
+    repositories {
+        maven("https://registry.whereareiam.me/maven/packages")
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        maven("https://registry.whereareiam.me/maven/packages")
+        mavenCentral()
+    }
+}
+
+rootProject.name = "greeter"
+```
+
+```kotlin
+// build.gradle.kts
+plugins {
+    id("me.whereareiam.socialismus.module") version "<version>"
+}
+
+version = "1.0.0"
+
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+}
+
+socialismusModule {
+    name.set("Greeter")
+}
+```
+
+`<version>` is the Socialismus the module is written for: the plugin puts the module API of that version on the compile class path. `./gradlew assemble` writes `build/libs/Greeter-1.0.0.jar`, the file for the `modules/` folder. The plugin
+
+- bundles the `implementation` dependencies and leaves out the libraries Socialismus provides;
+- renames Guice, Jackson and Guava as Socialismus does, see [What a module sees](#what-a-module-sees);
+- fills `@projectName@`, `@projectVersion@` and `@host@` in `module.yml`;
+- turns the classes into ones for Java 11, so the module also runs on Minecraft 1.16.5.
+
+| `socialismusModule` | What it is |
+| --- | --- |
+| `name` | The module's name, which also names the jar. |
+| `version` | The module's version, the project's when left out. |
+| `host` | The Socialismus versions it runs on, from the plugin's own to the next major version when left out. |
+| `exports` | The packages its dependents see, such as its API; the build fails when one has no class. They are written to `module.yml`, so do not list them there. |
+
+A library Socialismus downloads for the module, instead of one in its jar, is declared with `attache(...)` in `dependencies`. In a module of several projects, the ones the jar is put together from apply `me.whereareiam.socialismus.module-part`, and the project of the jar names them as `implementation`.
+
 ## The descriptor
 
 `src/main/resources/module.yml` tells Socialismus who the module is and what it needs:
 
 ```yaml
 id: greeter
-name: Greeter
-version: 1.0.0
+name: "@projectName@"
+version: "@projectVersion@"
 authors:
   - you
 main: com.example.greeter.Greeter
-host: ">=2.0.0-rc.7"
+host: "@host@"
 platforms:
   - name: paper
   - name: folia
@@ -90,7 +145,7 @@ A range is written like `^2.0.0`, `>=1.16 <1.22` or `~26.1`, with `||` between a
 
 A module sees its own jar, the packages its dependencies export, the packages it names of its peers, and of Socialismus: Socialismus's API, the libraries Socialismus provides (Configura, Strata, Keystone, Commandant, Adventure, Cloud, SLF4J, Guice, Jackson and Guava) and the server's or proxy's API. Anything else, such as a database driver, the module brings in its own jar or as a library of its own.
 
-Socialismus relocates Guice, Jackson and Guava below `me.whereareiam.socialismus.library`. A module that uses them, such as the `@Inject` above, relocates them the same way when it shades its jar: `com.google.inject` to `me.whereareiam.socialismus.library.guice`, `com.fasterxml.jackson` to `me.whereareiam.socialismus.library.jackson` and `com.google.common` to `me.whereareiam.socialismus.library.guava`.
+Socialismus relocates Guice, Jackson and Guava below `me.whereareiam.socialismus.library`. The Gradle plugin does the same to a module that uses them, such as the `@Inject` above. Without it, relocate them when you shade the jar: `com.google.inject` to `me.whereareiam.socialismus.library.guice`, `com.fasterxml.jackson` to `me.whereareiam.socialismus.library.jackson` and `com.google.common` to `me.whereareiam.socialismus.library.guava`.
 
 A library only some installations need, such as one database driver, goes in an Attache group of the module and is loaded once the module knows it needs it:
 

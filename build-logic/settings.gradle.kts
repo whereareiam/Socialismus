@@ -1,5 +1,7 @@
 rootProject.name = "build-logic"
 
+includeBuild("../socialismus-module/module-gradle")
+
 dependencyResolutionManagement {
     repositories {
         // Asked nowhere else, as in the build's own settings.gradle.kts

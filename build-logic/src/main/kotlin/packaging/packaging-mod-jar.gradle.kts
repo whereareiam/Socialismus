@@ -1,7 +1,7 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import me.whereareiam.socialismus.buildlogic.packaging.CheckAdventure
 import me.whereareiam.socialismus.buildlogic.packaging.CheckModJar
-import me.whereareiam.socialismus.buildlogic.packaging.Relocations
+import me.whereareiam.socialismus.module.gradle.jar.Relocations
 import org.gradle.jvm.tasks.Jar
 
 // The NEOFORGE jar of one Minecraft version, in a folder of socialismus-platform/type/platform-mod/neoforge/ named

@@ -36,12 +36,14 @@ A module's build file holds its role, dependencies and metadata; shared behaviou
 | --- | --- |
 | `module-java` | every Java module: Java 21 toolchain, Lombok, the libraries Socialismus provides at runtime, JUnit |
 | `module-api` | a published API: `module-java` plus Maven publishing |
-| `packaging-shaded-jar` | a jar that bundles its dependencies, with the relocations of `packaging-relocations` |
+| `packaging-shaded-jar` | a jar that bundles its dependencies, with the relocations of `LibraryRelocationPlugin` |
 | `packaging-platform-jar` | a plugin jar; `platform { name.set("PAPER") }` names its classifier and `Plugin-Type` and it fills `plugin.yml` and `paper-plugin.yml` |
 | `packaging-bundle-jar` | the bundle jar: every platform whose `platform` block keeps `bundled`, with the descriptors it lists in `descriptors` |
 | `packaging-mod-jar` | the jar of a mod platform for one Minecraft version, such as `NEOFORGE-1.21.1`: `socialismusMod(java, adventure, range)` names the Java, the Adventure major and the Minecraft versions; it holds Socialismus's classes alone, under their own names, and `checkModJar` fails when others get in; `checkAdventure` fails when the jar asks for another Adventure major than its adventure-platform is built for |
-| `packaging-module-jar` | the jar of a Socialismus module; `socialismusModule { name.set("Chirper") }` names the jar and fills `module.yml` |
-| `packaging-downgraded-jar` | a jar for servers on an older Java, `downgrade { java.set(11) }`: every module jar is rewritten with JvmDowngrader when it is built. The BUKKIT jar instead applies Attache's `me.whereareiam.attache.bootstrap`: `src/bootstrap/resources/plugin.yml` names Attache's `BukkitBootstrap` as `main`, `bootstrapJar` is the jar a server loads and is rewritten for Java 11, and it carries Socialismus's own jar (`shadowJar`) as built, which the bootstrap downgrades together with its libraries only on a server whose Java is older |
+| `packaging-module-jar` | the jar of a Socialismus module; `socialismusModule { name.set("Chirper") }` names the jar and fills `module.yml`; every module jar is rewritten for Java 11 with JvmDowngrader when it is built |
+| `packaging-downgraded-jar` | the BUKKIT jar, for servers on an older Java, `downgrade { java.set(11) }`: it applies Attache's `me.whereareiam.attache.bootstrap`, `src/bootstrap/resources/plugin.yml` names Attache's `BukkitBootstrap` as `main`, `bootstrapJar` is the jar a server loads and is rewritten for Java 11, and it carries Socialismus's own jar (`shadowJar`) as built, which the bootstrap downgrades together with its libraries only on a server whose Java is older |
+
+What a module's jar is made of lives in `socialismus-module/module-gradle`, a Gradle build of its own that `build-logic` builds on and that is published as the plugins `me.whereareiam.socialismus.module` and `me.whereareiam.socialismus.module-part`, for modules built outside this repository. Change how module jars are built there, never in `build-logic`, so both kinds stay alike; `check` and `publish` of this build include it, and `docs/content/developer/writing-a-module/` describes it for module authors.
 
 The modules compile with Java 21 whichever Java runs Gradle; `platform-bukkit-paper` and `platform-proxy-velocity` use a Java 25 toolchain, because the Paper API of 26.x and the Velocity API of 4.x are built for Java 25. `platform-bukkit-paper` still compiles for Java 21 (`options.release`), which Paper 1.21.10 runs on, so nothing in the PAPER and bundle jars is downgraded.
 
@@ -54,6 +56,7 @@ socialismus-module/
   module/           assembly: ModuleConfiguration     :socialismus-module:module
   module-api/       contracts for modules              :socialismus-module:module-api
   module-common/    loading, resolving, providers      :socialismus-module:module-common
+  module-gradle/    Gradle plugins modules are built with, a build of its own
 
 modules/module-dialogue/
   dialogue/         assembly, the Dialogue jar         :module-dialogue

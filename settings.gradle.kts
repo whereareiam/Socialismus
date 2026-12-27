@@ -3,6 +3,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
     includeBuild("build-logic")
+    includeBuild("socialismus-module/module-gradle")
 
     // Toolkit's and Anvil's plugins come only from the registry; the Gradle Plugin Portal, which passes every plugin it
     // lacks on to Maven Central, serves the others.

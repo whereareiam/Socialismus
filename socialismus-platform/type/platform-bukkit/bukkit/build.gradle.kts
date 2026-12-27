@@ -3,7 +3,6 @@ import me.whereareiam.socialismus.buildlogic.packaging.CheckAdventure
 
 plugins {
     id("packaging-platform-jar")
-    id("me.whereareiam.attache.bootstrap")
     id("packaging-downgraded-jar")
 }
 
