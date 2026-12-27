@@ -1,123 +1,73 @@
 package me.whereareiam.socialismus.module.dialogue.common;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.DialogueService;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
-import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
-import me.whereareiam.socialismus.module.dialogue.api.model.conversation.Conversation;
-import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
-import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationMode;
-import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationService;
-import me.whereareiam.socialismus.module.dialogue.common.delivery.MessageDeliveryCoordinator;
-import me.whereareiam.socialismus.registry.PlayerRegistry;
+import me.whereareiam.socialismus.module.dialogue.api.model.MessageOutcome;
+import me.whereareiam.socialismus.module.dialogue.api.model.Participant;
+import me.whereareiam.socialismus.module.dialogue.api.model.conversation.UnreadConversation;
+import me.whereareiam.socialismus.module.dialogue.common.conversation.Conversing;
+import me.whereareiam.socialismus.module.dialogue.common.sending.PrivateSending;
+import me.whereareiam.socialismus.module.dialogue.common.sending.Replying;
+import me.whereareiam.socialismus.module.dialogue.common.unread.UnreadMessages;
 import org.jetbrains.annotations.NotNull;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
+/**
+ * Hands each thing players do with private messages to the class that does it.
+ */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class DefaultDialogueService implements DialogueService {
-	private final ConversationService conversationService;
-	private final PrivateWriting writing;
-	private final MessagingConditions conditions;
-	private final MessageDeliveryCoordinator deliveryCoordinator;
-	private final DialogueNotices notices;
-	private final PlayerRegistry playerRegistry;
-	private final Provider<DialogueSettings> settings;
-	private final ConversationMode conversationMode;
-	private final SenderPrivileges privileges;
+	private final PrivateSending sending;
+	private final Replying replying;
+	private final Conversing conversing;
+	private final UnreadMessages unread;
+	private final CurrentMessaging messaging;
 
 	@Override
 	public void send(@NotNull SocialismusPlayer sender, @NotNull String recipientName, @NotNull String content) {
-		Optional<SocialismusPlayer> recipient = playerRegistry.getPlayerData(recipientName);
-		String recipientAsSpelled = recipient.map(SocialismusPlayer::getUsername).orElse(recipientName);
-
-		if (sender.getUsername().equalsIgnoreCase(recipientAsSpelled)) {
-			notices.samePlayer(sender);
-			return;
-		}
-
-		// A player hidden from the sender, such as by a vanish plugin, looks offline to them.
-		if (recipient.isPresent() && !sender.canSee(recipient.get())) {
-			notices.noRecipient(sender, recipientName);
-			return;
-		}
-
-		MessagingConditions.Judgement verdict = conditions.judge(sender, recipient.orElse(null), recipientAsSpelled);
-		if (!verdict.allowed()) {
-			notices.notAllowed(sender, recipientAsSpelled, verdict.reason());
-			return;
-		}
-
-		Message message = writing.write(sender, recipientAsSpelled, content).orElse(null);
-		if (message == null) return;
-
-		Conversation conversation = conversationService.getOrCreateConversation(sender.getUsername(), recipientAsSpelled);
-		message.setConversationId(conversation.getId());
-
-		privileges.grant(message);
-		deliveryCoordinator.processMessageDelivery(message);
-		verdict.record();
-		message.recordings().record();
-		// A message the recipient refused belongs to no conversation of theirs.
-		if (message.getDeliveryStatus() != DeliveryStatus.MESSAGES_OFF && message.getDeliveryStatus() != DeliveryStatus.IGNORED)
-			conversationService.addMessage(conversation, message);
+		sending.send(sender, recipientName, content);
 	}
 
 	@Override
 	public void reply(@NotNull SocialismusPlayer sender, @NotNull String content) {
-		List<Conversation> conversations = conversationService.getPlayerConversations(sender.getUsername());
-		if (conversations.isEmpty()) {
-			notices.noConversations(sender);
-			return;
-		}
-
-		DialogueSettings.Messaging.Reply reply = settings.get().getMessaging().getReply();
-		Conversation latest = conversations.getFirst();
-		Instant answerableSince = Instant.now().minus(reply.getTimeout());
-		if (latest.getLastActivity() == null || latest.getLastActivity().isBefore(answerableSince)) {
-			notices.noPartner(sender, conversations);
-			return;
-		}
-
-		String partner = latest.partnerOf(sender.getUsername());
-		if (!reply.isToOffline() && !deliveryCoordinator.mayReach(partner)) {
-			notices.partnerOffline(sender, partner);
-			return;
-		}
-
-		send(sender, partner, content);
+		replying.reply(sender, content);
 	}
 
 	@Override
 	public void converse(@NotNull SocialismusPlayer player, @NotNull String partnerName) {
-		if (!settings.get().getMessaging().isConversationMode()) {
-			notices.noConversationMode(player);
-			return;
-		}
-
-		String partner = playerRegistry.getPlayerData(partnerName).map(SocialismusPlayer::getUsername).orElse(partnerName);
-		if (player.getUsername().equalsIgnoreCase(partner)) {
-			notices.samePlayer(player);
-			return;
-		}
-
-		if (conversationMode.partnerOf(player).filter(partner::equalsIgnoreCase).isPresent()) {
-			conversationMode.leave(player);
-			return;
-		}
-
-		conversationMode.enter(player, partner, text -> send(player, partner, text));
+		conversing.converse(player, partnerName);
 	}
 
 	@Override
-	public @NotNull Optional<String> conversationPartner(@NotNull SocialismusPlayer player) {
-		return conversationMode.partnerOf(player);
+	public @NotNull Optional<Participant> conversationPartner(@NotNull SocialismusPlayer player) {
+		return conversing.partnerOf(player);
+	}
+
+	@Override
+	public @NotNull CompletableFuture<List<UnreadConversation>> unread(@NotNull SocialismusPlayer player) {
+		return unread.of(player);
+	}
+
+	@Override
+	public void showUnread(@NotNull SocialismusPlayer player) {
+		unread.show(player);
+	}
+
+	@Override
+	public void open(@NotNull SocialismusPlayer player, @NotNull String partnerName) {
+		unread.open(player, partnerName);
+	}
+
+	@Override
+	public @NotNull CompletableFuture<MessageOutcome> accept(@NotNull Message message) {
+		return messaging.provider().accept(message);
 	}
 }

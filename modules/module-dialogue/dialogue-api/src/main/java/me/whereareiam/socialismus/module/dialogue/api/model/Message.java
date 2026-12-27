@@ -1,53 +1,55 @@
 package me.whereareiam.socialismus.module.dialogue.api.model;
 
-import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.SuperBuilder;
-import me.whereareiam.socialismus.model.condition.Recordings;
-import me.whereareiam.socialismus.model.player.SocialismusPlayer;
-import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
-import me.whereareiam.socialismus.writing.WritingPlace;
-import me.whereareiam.socialismus.writing.Writings;
-import me.whereareiam.socialismus.writing.Written;
+import lombok.ToString;
+import lombok.With;
 import net.kyori.adventure.text.Component;
-import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;
 
 /**
- * A private message from one player to another, as it is delivered, sent to the other servers of the network and
- * kept in its conversation.
+ * A private message as it is delivered, sent to other servers and kept for a recipient who is away. What the sender's
+ * conditions allow it was decided where they wrote it and travels with it, since only that server can check them.
+ *
+ * <pre>{@code
+ * Message message = Message.builder()
+ *         .id("site-4711")
+ *         .sender(new Participant(account, "Alice"))
+ *         .recipient(bob)
+ *         .content(Component.text("Are you there?"))
+ *         .timestamp(Instant.now())
+ *         .build();
+ * }</pre>
  */
 @Getter
-@Setter
-@SuperBuilder
+@With
+@ToString
+@EqualsAndHashCode
 @NoArgsConstructor
-public class Message implements Written {
+@AllArgsConstructor
+@Builder(toBuilder = true)
+public class Message {
 	/**
-	 * Private messages as a place where players write.
-	 */
-	public static final WritingPlace<Message> PLACE = WritingPlace.of("dialogue:private", Message.class).confidential();
-
-	/**
-	 * Unique identifier of the message, which a delivery confirmation names.
+	 * Unique identifier of the message.
 	 */
 	private String id;
 
 	/**
-	 * The player who wrote the message.
+	 * Who wrote the message.
 	 */
-	private SocialismusPlayer sender;
+	private Participant sender;
 
 	/**
-	 * The name of the player the message is for.
+	 * Whom the message is for.
 	 */
-	private String recipientName;
+	private Participant recipient;
 
 	/**
-	 * What the sender wrote, read with their style and as the {@linkplain Writings handlers} on their server left it.
+	 * What the sender wrote, as the recipient reads it.
 	 */
 	private Component content;
 
@@ -57,42 +59,23 @@ public class Message implements Written {
 	private Instant timestamp;
 
 	/**
-	 * How far the message got.
-	 */
-	private DeliveryStatus deliveryStatus;
-
-	/**
-	 * The identifier of the conversation the message belongs to.
-	 */
-	private String conversationId;
-
-	/**
-	 * Whether the sender reaches recipients who turned private messages off, as {@code control.toggle.bypass}
-	 * decided on the sender's server, where the sender's conditions can be checked.
+	 * Whether the message reaches a recipient who turned private messages off, {@code control.toggle.bypass}.
 	 */
 	private boolean bypassesToggle;
 
 	/**
-	 * Whether the sender cannot be ignored, as {@code control.ignore.exempt} decided on the sender's server.
+	 * Whether the message reaches a recipient who ignores its sender, {@code control.ignore.exempt}.
 	 */
 	private boolean exemptFromIgnore;
 
 	/**
-	 * Whether the sender's messages are never shown to spies, as {@code spy.exempt} decided on the sender's
-	 * server.
+	 * Whether the message is never shown to staff, {@code spy.exempt}.
 	 */
 	private boolean hiddenFromSpies;
 
 	/**
-	 * What is recorded once the message was sent.
+	 * Whether the recipient is online but hidden from the sender, such as by a vanish plugin. The message is treated as
+	 * one to a player who is away, so the sender does not learn that they are online.
 	 */
-	@Builder.Default
-	@Getter(AccessLevel.NONE)
-	@Setter(AccessLevel.NONE)
-	private Recordings recordings = new Recordings();
-
-	@Override
-	public @NotNull Recordings recordings() {
-		return recordings;
-	}
+	private boolean recipientHidden;
 }

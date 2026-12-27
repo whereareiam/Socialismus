@@ -1,151 +1,95 @@
 package me.whereareiam.socialismus.module.dialogue.common.delivery;
 
-import me.whereareiam.conditia.model.Requirements;
-import me.whereareiam.socialismus.common.text.TestTexts;
-import me.whereareiam.socialismus.event.EventManager;
+import me.whereareiam.socialismus.event.EventListener;
+import me.whereareiam.socialismus.event.base.SocialisticEvent;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
+import me.whereareiam.socialismus.module.dialogue.api.MessageControlService;
 import me.whereareiam.socialismus.module.dialogue.api.event.DialogueDeliveredEvent;
-import me.whereareiam.socialismus.module.dialogue.api.model.DialogueFormat;
-import me.whereareiam.socialismus.module.dialogue.api.model.IgnoredPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
-import me.whereareiam.socialismus.module.dialogue.api.model.config.MessagingFormats;
-import me.whereareiam.socialismus.module.dialogue.api.model.config.ModerationFormats;
-import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
+import me.whereareiam.socialismus.module.dialogue.api.model.MessageOutcome;
 import me.whereareiam.socialismus.module.dialogue.common.TestDataBuilder;
-import me.whereareiam.socialismus.module.dialogue.common.TestDialogueConditions;
-import me.whereareiam.socialismus.module.dialogue.common.condition.DialogueConditions;
-import me.whereareiam.socialismus.module.dialogue.common.control.RecipientControl;
-import me.whereareiam.socialismus.module.dialogue.common.store.InMemoryIgnoreStore;
-import me.whereareiam.socialismus.module.dialogue.common.store.InMemoryPreferencesStore;
-import me.whereareiam.socialismus.registry.PlayerRegistry;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import me.whereareiam.socialismus.module.dialogue.common.TestDialogue;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
 
+import static me.whereareiam.socialismus.module.dialogue.common.TestDialogue.eventually;
+import static me.whereareiam.socialismus.module.dialogue.common.TestDialogue.shown;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@DisplayName("Local delivery")
 class LocalDeliveryTest {
-	private final PlayerRegistry playerRegistry = mock(PlayerRegistry.class);
-	private final EventManager eventManager = mock(EventManager.class);
-	private final InMemoryPreferencesStore toggles = new InMemoryPreferencesStore();
-	private final InMemoryIgnoreStore ignores = new InMemoryIgnoreStore();
-	private final SocialismusPlayer alice = TestDataBuilder.mockPlayer("Alice");
-	private final SocialismusPlayer bob = TestDataBuilder.mockPlayer("Bob");
-
-	private LocalDelivery delivery;
+	@TempDir
+	private Path folder;
+	private TestDialogue dialogue;
 
 	@BeforeEach
 	void setUp() {
-		MessagingFormats formats = new MessagingFormats();
-		formats.setSent(List.of(new DialogueFormat("To {recipientName}: {message}", Requirements.none(), Requirements.none())));
-		formats.setReceived(List.of(new DialogueFormat("{senderName} -> {recipientName}: {message}", Requirements.none(), Requirements.none())));
-
-		DialogueConditions conditions = TestDialogueConditions.bound(TestDataBuilder::defaultSettings, () -> formats, ModerationFormats::new);
-		RecipientControl control = new RecipientControl(TestDataBuilder::defaultSettings, toggles, ignores);
-		delivery = new LocalDelivery(playerRegistry, new MessageRenderer(() -> formats, ModerationFormats::new, conditions, TestTexts.of()), eventManager, control);
+		dialogue = new TestDialogue(folder);
 	}
 
-	@DisplayName("Fills the names and the message into both formats")
 	@Test
-	void fillsBothFormats() {
-		when(playerRegistry.getPlayerData("Bob")).thenReturn(Optional.of(bob));
+	void showsAMessageOnlyToItsRecipientAndAnnouncesIt() {
+		SocialismusPlayer alice = dialogue.joins("Alice");
+		SocialismusPlayer bob = dialogue.joins("Bob");
+		Deliveries deliveries = new Deliveries();
+		dialogue.events().register(deliveries);
+		Message message = TestDataBuilder.message("Alice", "Bob").build();
 
-		delivery.deliver(TestDataBuilder.messageFrom(alice, "Bob").content(Component.text("hello")).build(), true);
+		assertEquals(Optional.of(new MessageOutcome.Delivered()), delivery().deliver(message));
 
-		assertEquals("To Bob: hello", received(alice));
-		assertEquals("Alice -> Bob: hello", received(bob));
+		assertEquals(List.of("PM | Alice -> Bob: Test message"), shown(bob));
+		assertTrue(shown(alice).isEmpty());
+		eventually(() -> !deliveries.messages.isEmpty());
+		assertEquals(List.of(message), deliveries.messages);
 	}
 
-	@DisplayName("Shows a message from another server only to its recipient")
 	@Test
-	void showsAMessageFromAnotherServerOnlyToTheRecipient() {
-		when(playerRegistry.getPlayerData("Bob")).thenReturn(Optional.of(bob));
-
-		delivery.deliver(TestDataBuilder.messageFrom(alice, "Bob").content(Component.text("hello")).build(), false);
-
-		verify(alice, never()).sendMessage(any(Component.class));
-		assertEquals("Alice -> Bob: hello", received(bob));
+	void leavesARecipientWhoIsNotHere() {
+		assertEquals(Optional.empty(), delivery().deliver(TestDataBuilder.message("Alice", "Bob").build()));
 	}
 
-	@DisplayName("Tells the add-ons a message reached its recipient")
 	@Test
-	void announcesTheDelivery() {
-		when(playerRegistry.getPlayerData("Bob")).thenReturn(Optional.of(bob));
-		Message message = TestDataBuilder.messageFrom(alice, "Bob").content(Component.text("hello")).build();
+	void refusesWhenTheRecipientTurnedMessagesOffUnlessTheSenderBypassesIt() {
+		SocialismusPlayer bob = dialogue.joins("Bob");
+		dialogue.get(MessageControlService.class).toggleMessages(bob);
 
-		delivery.deliver(message, false);
-
-		ArgumentCaptor<DialogueDeliveredEvent> event = ArgumentCaptor.forClass(DialogueDeliveredEvent.class);
-		verify(eventManager).call(event.capture());
-		assertSame(message, event.getValue().getMessage());
-		assertSame(bob, event.getValue().getRecipient());
+		assertRefused(TestDataBuilder.message("Alice", "Bob").build());
+		assertEquals(Optional.of(new MessageOutcome.Delivered()),
+				delivery().deliver(TestDataBuilder.message("Alice", "Bob").bypassesToggle(true).build()));
 	}
 
-	@DisplayName("Keeps a message from a recipient who turned private messages off")
 	@Test
-	void refusesWhenTheRecipientTurnedMessagesOff() {
-		when(playerRegistry.getPlayerData("Bob")).thenReturn(Optional.of(bob));
-		toggles.update(bob.getUniqueId(), current -> current.withMessagesOff(true));
+	void refusesWhenTheRecipientIgnoresTheSenderUnlessTheyAreExempt() {
+		SocialismusPlayer bob = dialogue.joins("Bob");
+		dialogue.joins("Alice");
+		dialogue.get(MessageControlService.class).ignore(bob, "Alice");
 
-		assertEquals(DeliveryStatus.MESSAGES_OFF, delivery.deliver(TestDataBuilder.messageFrom(alice, "Bob").build(), true));
-		verify(bob, never()).sendMessage(any(Component.class));
-		verify(alice, never()).sendMessage(any(Component.class));
+		assertRefused(TestDataBuilder.message("Alice", "Bob").build());
+		assertEquals(Optional.of(new MessageOutcome.Delivered()),
+				delivery().deliver(TestDataBuilder.message("Alice", "Bob").exemptFromIgnore(true).build()));
 	}
 
-	@DisplayName("Lets a sender who bypasses it reach a recipient who turned messages off")
-	@Test
-	void deliversWhenTheSenderBypassesTheToggle() {
-		when(playerRegistry.getPlayerData("Bob")).thenReturn(Optional.of(bob));
-		toggles.update(bob.getUniqueId(), current -> current.withMessagesOff(true));
-
-		assertEquals(DeliveryStatus.DELIVERED_LOCALLY,
-				delivery.deliver(TestDataBuilder.messageFrom(alice, "Bob").bypassesToggle(true).build(), true));
+	private void assertRefused(Message message) {
+		assertInstanceOf(MessageOutcome.Refused.class, delivery().deliver(message).orElseThrow());
 	}
 
-	@DisplayName("Keeps a message from a recipient who ignores the sender")
-	@Test
-	void refusesWhenTheRecipientIgnoresTheSender() {
-		when(playerRegistry.getPlayerData("Bob")).thenReturn(Optional.of(bob));
-		ignores.ignore(bob.getUniqueId(), new IgnoredPlayer(alice.getUniqueId(), "Alice"));
-
-		assertEquals(DeliveryStatus.IGNORED, delivery.deliver(TestDataBuilder.messageFrom(alice, "Bob").build(), true));
-		verify(bob, never()).sendMessage(any(Component.class));
+	private LocalDelivery delivery() {
+		return dialogue.get(LocalDelivery.class);
 	}
 
-	@DisplayName("Delivers the message of a sender who cannot be ignored")
-	@Test
-	void deliversWhenTheSenderIsExemptFromIgnoring() {
-		when(playerRegistry.getPlayerData("Bob")).thenReturn(Optional.of(bob));
-		ignores.ignore(bob.getUniqueId(), new IgnoredPlayer(alice.getUniqueId(), "Alice"));
+	public static final class Deliveries implements EventListener {
+		private final List<Message> messages = new CopyOnWriteArrayList<>();
 
-		assertEquals(DeliveryStatus.DELIVERED_LOCALLY,
-				delivery.deliver(TestDataBuilder.messageFrom(alice, "Bob").exemptFromIgnore(true).build(), true));
-	}
-
-	@DisplayName("Leaves a recipient who is not on this server to the network")
-	@Test
-	void leavesAMissingRecipient() {
-		when(playerRegistry.getPlayerData("Bob")).thenReturn(Optional.empty());
-
-		assertEquals(DeliveryStatus.RECIPIENT_OFFLINE, delivery.deliver(TestDataBuilder.messageFrom(alice, "Bob").build(), true));
-		verify(alice, never()).sendMessage(any(Component.class));
-		verifyNoInteractions(eventManager);
-	}
-
-	private static String received(SocialismusPlayer player) {
-		ArgumentCaptor<Component> message = ArgumentCaptor.forClass(Component.class);
-		verify(player).sendMessage(message.capture());
-
-		return PlainTextComponentSerializer.plainText().serialize(message.getValue());
+		@SocialisticEvent
+		public void onDelivered(DialogueDeliveredEvent event) {
+			messages.add(event.getMessage());
+		}
 	}
 }

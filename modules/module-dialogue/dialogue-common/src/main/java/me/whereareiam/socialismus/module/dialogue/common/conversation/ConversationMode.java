@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.socialismus.model.chat.message.ChatMessage;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
+import me.whereareiam.socialismus.module.dialogue.api.model.Participant;
 import me.whereareiam.socialismus.module.dialogue.api.text.DialogueMessages;
 import me.whereareiam.socialismus.service.chat.focus.ChatFocus;
 import me.whereareiam.socialismus.service.chat.focus.FocusTarget;
@@ -29,20 +30,20 @@ public class ConversationMode {
 	/**
 	 * Returns the partner of a player in conversation mode.
 	 */
-	public @NotNull Optional<String> partnerOf(@NotNull SocialismusPlayer player) {
+	public @NotNull Optional<Participant> partnerOf(@NotNull SocialismusPlayer player) {
 		return focus.current(player)
 				.filter(Partner.class::isInstance)
-				.map(target -> ((Partner) target).name());
+				.map(target -> ((Partner) target).participant());
 	}
 
 	/**
 	 * Puts a player in conversation mode, in place of whatever their chat was switched to.
 	 *
 	 * @param player  the player
-	 * @param partner the name of who they write to
+	 * @param partner who they write to
 	 * @param sending sends a text of theirs to the partner
 	 */
-	public void enter(@NotNull SocialismusPlayer player, @NotNull String partner, @NotNull Consumer<String> sending) {
+	public void enter(@NotNull SocialismusPlayer player, @NotNull Participant partner, @NotNull Consumer<String> sending) {
 		focus.enter(player, new Partner(partner, sending, messages.messaging().conversationMode()));
 	}
 
@@ -60,7 +61,7 @@ public class ConversationMode {
 		focus.close(MODULE);
 	}
 
-	private record Partner(String name, Consumer<String> sending, DialogueMessages.ConversationMode texts) implements FocusTarget {
+	private record Partner(Participant participant, Consumer<String> sending, DialogueMessages.ConversationMode texts) implements FocusTarget {
 		@Override
 		public @NotNull String module() {
 			return MODULE;
@@ -68,12 +69,12 @@ public class ConversationMode {
 
 		@Override
 		public @NotNull Message entered() {
-			return texts.entered(name);
+			return texts.entered(participant.getName());
 		}
 
 		@Override
 		public @NotNull Message left() {
-			return texts.left(name);
+			return texts.left(participant.getName());
 		}
 
 		@Override

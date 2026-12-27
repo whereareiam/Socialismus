@@ -103,20 +103,44 @@ public class DialogueConditions implements EventListener {
 	}
 
 	/**
+	 * Checks whether a sender may write at all: {@code messaging.requires}, such as to someone who is away.
+	 *
+	 * @param sender the player who writes
+	 * @return the verdict
+	 */
+	public @NotNull Verdict writes(@NotNull SocialismusPlayer sender) {
+		DialoguePlaces current = places;
+
+		return current == null ? unbound("messaging") : current.getRequires().check(Situation.of(SENDER, sender));
+	}
+
+	/**
+	 * Checks whether a recipient on this server may receive a sender's message: {@code messaging.reaches}.
+	 *
+	 * @param recipient the recipient
+	 * @param sender    who wrote, wherever they are now
+	 * @return whether they may
+	 */
+	public boolean receives(@NotNull SocialismusPlayer recipient, @NotNull SocialismusPlayer sender) {
+		DialoguePlaces current = places;
+		if (current == null) return false;
+
+		return current.isReachesAnyone() || current.getReaches().check(Situation.of(RECIPIENT, recipient).and(SENDER, sender)).passed();
+	}
+
+	/**
 	 * Checks whether a sender may write to a recipient: {@code messaging.requires}, then {@code messaging.reaches}. A
 	 * recipient on another server cannot be checked here, so it meets only an empty {@code reaches}.
 	 *
 	 * @param sender    the player who writes
-	 * @param recipient the player written to, or {@code null} when they are on another server
+	 * @param recipient the player written to
 	 * @return the verdict; a failed one names the condition and the part it was about
 	 */
-	public @NotNull Verdict writes(@NotNull SocialismusPlayer sender, @Nullable SocialismusPlayer recipient) {
+	public @NotNull Verdict writes(@NotNull SocialismusPlayer sender, @NotNull SocialismusPlayer recipient) {
 		DialoguePlaces current = places;
-		if (current == null) return unbound("messaging");
-
-		Verdict requires = current.getRequires().check(Situation.of(SENDER, sender));
-		if (!requires.passed() || current.isReachesAnyone()) return requires;
-		if (recipient == null) return unbound("messaging.reaches");
+		Verdict requires = writes(sender);
+		if (current == null || !requires.passed() || current.isReachesAnyone()) return requires;
+		if (!recipient.isHostedHere()) return unbound("messaging.reaches");
 
 		Verdict reaches = current.getReaches().check(Situation.of(RECIPIENT, recipient).and(SENDER, sender));
 		if (!(reaches instanceof Verdict.Passed both)) return reaches;
@@ -197,14 +221,14 @@ public class DialogueConditions implements EventListener {
 		 * on another server cannot be checked here, so it meets only an empty {@code reaches}.
 		 *
 		 * @param sender    the player who writes
-		 * @param recipient the player written to, or {@code null} when they are on another server
+		 * @param recipient the player written to
 		 * @return whether the format fits
 		 */
-		public boolean fits(@NotNull SocialismusPlayer sender, @Nullable SocialismusPlayer recipient) {
+		public boolean fits(@NotNull SocialismusPlayer sender, @NotNull SocialismusPlayer recipient) {
 			if (!requires.check(Situation.of(SENDER, sender)).passed()) return false;
 			if (reachesAnyone) return true;
 
-			return recipient != null && reaches.check(Situation.of(RECIPIENT, recipient).and(SENDER, sender)).passed();
+			return recipient.isHostedHere() && reaches.check(Situation.of(RECIPIENT, recipient).and(SENDER, sender)).passed();
 		}
 
 		void close() {

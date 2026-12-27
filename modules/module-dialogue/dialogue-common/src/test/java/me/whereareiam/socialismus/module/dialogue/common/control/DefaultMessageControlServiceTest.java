@@ -1,109 +1,125 @@
 package me.whereareiam.socialismus.module.dialogue.common.control;
 
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
-import me.whereareiam.socialismus.module.dialogue.api.model.IgnoredPlayer;
-import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
-import me.whereareiam.socialismus.module.dialogue.common.DialogueNotices;
-import me.whereareiam.socialismus.module.dialogue.common.SenderPrivileges;
-import me.whereareiam.socialismus.module.dialogue.common.TestDataBuilder;
-import me.whereareiam.socialismus.module.dialogue.common.TestDialogueConditions;
-import me.whereareiam.socialismus.module.dialogue.common.store.InMemoryIgnoreStore;
-import me.whereareiam.socialismus.module.dialogue.common.store.InMemoryPreferencesStore;
-import me.whereareiam.socialismus.registry.PlayerRegistry;
-import me.whereareiam.socialismus.service.spy.Spying;
+import me.whereareiam.socialismus.module.dialogue.api.MessageControlService;
+import me.whereareiam.socialismus.module.dialogue.api.model.Participant;
+import me.whereareiam.socialismus.module.dialogue.common.CurrentMessaging;
+import me.whereareiam.socialismus.module.dialogue.common.TestDialogue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
+import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
+import static me.whereareiam.socialismus.module.dialogue.common.TestDialogue.shown;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DefaultMessageControlServiceTest {
-	private final DialogueSettings settings = TestDataBuilder.defaultSettings();
-	private final InMemoryPreferencesStore toggles = new InMemoryPreferencesStore();
-	private final InMemoryIgnoreStore ignores = new InMemoryIgnoreStore();
-	private final PlayerRegistry playerRegistry = mock(PlayerRegistry.class);
-	private final DialogueNotices notices = mock(DialogueNotices.class);
-	private final SocialismusPlayer alice = TestDataBuilder.mockPlayer("Alice");
-	private final SocialismusPlayer bob = TestDataBuilder.mockPlayer("Bob");
-
-	private DefaultMessageControlService service;
+	@TempDir
+	private Path folder;
+	private TestDialogue dialogue;
 
 	@BeforeEach
 	void setUp() {
-		when(playerRegistry.getPlayerData(anyString())).thenReturn(Optional.empty());
-		when(playerRegistry.getPlayerData("bob")).thenReturn(Optional.of(bob));
-		when(playerRegistry.getPlayerData("alice")).thenReturn(Optional.of(alice));
-		service = new DefaultMessageControlService(() -> settings, toggles, ignores, new SenderPrivileges(TestDialogueConditions.bound(settings), mock(Spying.class)), playerRegistry, notices);
+		dialogue = new TestDialogue(folder);
 	}
 
 	@Test
 	void togglesPrivateMessagesOffAndBackOn() {
-		service.toggleMessages(alice);
-		assertTrue(toggles.get(alice.getUniqueId()).isMessagesOff());
-		verify(notices).messagesToggled(alice, true);
+		SocialismusPlayer alice = dialogue.joins("Alice");
 
-		service.toggleMessages(alice);
-		assertFalse(toggles.get(alice.getUniqueId()).isMessagesOff());
-		verify(notices).messagesToggled(alice, false);
+		control().toggleMessages(alice);
+		assertTrue(messagesOff(alice));
+
+		control().toggleMessages(alice);
+		assertFalse(messagesOff(alice));
 	}
 
 	@Test
 	void togglingCanBeTurnedOff() {
-		settings.getControl().getToggle().setEnabled(false);
+		dialogue.settings().getControl().getToggle().setEnabled(false);
+		SocialismusPlayer alice = dialogue.joins("Alice");
 
-		service.toggleMessages(alice);
+		control().toggleMessages(alice);
 
-		assertFalse(toggles.get(alice.getUniqueId()).isMessagesOff());
-		verify(notices).toggleUnavailable(alice);
+		assertFalse(messagesOff(alice));
 	}
 
 	@Test
-	void ignoresAPlayerAndStopsWhenNamedAgainEvenIfTheyLeft() {
-		service.ignore(alice, "bob");
-		assertEquals(List.of(new IgnoredPlayer(bob.getUniqueId(), "Bob")), ignores.ignored(alice.getUniqueId()));
-		verify(notices).ignoreChanged(alice, "Bob", true);
+	void ignoresAPlayerWhoIsAwayAndStopsWhenTheyAreNamedAgain() {
+		SocialismusPlayer alice = dialogue.joins("Alice");
+		SocialismusPlayer bob = dialogue.joins("Bob");
+		dialogue.quits(bob);
 
-		when(playerRegistry.getPlayerData("BOB")).thenReturn(Optional.empty());
-		service.ignore(alice, "BOB");
-		assertTrue(ignores.ignored(alice.getUniqueId()).isEmpty());
-		verify(notices).ignoreChanged(alice, "Bob", false);
+		control().ignore(alice, "bob");
+		assertEquals(List.of(Participant.of(bob)), ignored(alice));
+
+		control().ignore(alice, "BOB");
+		assertTrue(ignored(alice).isEmpty());
+	}
+
+	@Test
+	void whoTookTheNameOfSomeoneIgnoredIsIgnoredOnTheirOwn() {
+		SocialismusPlayer alice = dialogue.joins("Alice");
+		SocialismusPlayer bob = dialogue.joins("Bob");
+		control().ignore(alice, "Bob");
+		dialogue.quits(bob);
+		dialogue.joins(bob.getUniqueId(), "Robert");
+		SocialismusPlayer taker = dialogue.joins(UUID.randomUUID(), "Bob");
+
+		control().ignore(alice, "Bob");
+
+		assertEquals(List.of(Participant.of(bob), Participant.of(taker)), ignored(alice));
 	}
 
 	@Test
 	void aPlayerWhoMeetsTheExemptionCannotBeIgnored() {
-		when(bob.hasPermission("socialismus.dialogue.ignore.exempt")).thenReturn(true);
+		SocialismusPlayer alice = dialogue.joins("Alice");
+		dialogue.joins("Bob", "socialismus.dialogue.ignore.exempt");
 
-		service.ignore(alice, "bob");
+		control().ignore(alice, "Bob");
 
-		assertTrue(ignores.ignored(alice.getUniqueId()).isEmpty());
-		verify(notices).ignoreExempt(alice, "Bob");
+		assertTrue(ignored(alice).isEmpty());
+		assertEquals(1, shown(alice).size());
 	}
 
 	@Test
-	void anUnknownPlayerCannotBeIgnored() {
-		service.ignore(alice, "nobody");
+	void nobodyIgnoresThemselvesOrSomeoneUnknown() {
+		SocialismusPlayer alice = dialogue.joins("Alice");
 
-		verify(notices).noRecipient(alice, "nobody");
+		control().ignore(alice, "Alice");
+		control().ignore(alice, "Nobody");
+
+		assertTrue(ignored(alice).isEmpty());
+		assertEquals(2, shown(alice).size());
 	}
 
 	@Test
-	void nobodyIgnoresThemselves() {
-		service.ignore(alice, "alice");
+	void listsThoseIgnoredByTheirCurrentNames() {
+		SocialismusPlayer alice = dialogue.joins("Alice");
+		SocialismusPlayer bob = dialogue.joins("Bob");
+		control().ignore(alice, "Bob");
+		dialogue.quits(bob);
+		dialogue.quits(dialogue.joins(bob.getUniqueId(), "Robert"));
 
-		verify(notices).samePlayer(alice);
-		assertTrue(ignores.ignored(alice.getUniqueId()).isEmpty());
+		control().showIgnored(alice);
+
+		assertTrue(shown(alice).getLast().contains("Robert"));
 	}
 
-	@Test
-	void showsWhomAPlayerIgnores() {
-		ignores.ignore(alice.getUniqueId(), new IgnoredPlayer(bob.getUniqueId(), "Bob"));
+	private MessageControlService control() {
+		return dialogue.get(MessageControlService.class);
+	}
 
-		service.showIgnored(alice);
+	private List<Participant> ignored(SocialismusPlayer player) {
+		return dialogue.get(CurrentMessaging.class).ignores().ignored(player.getUniqueId());
+	}
 
-		verify(notices).ignored(alice, List.of(new IgnoredPlayer(bob.getUniqueId(), "Bob")));
+	private boolean messagesOff(SocialismusPlayer player) {
+		return dialogue.get(CurrentMessaging.class).preferences().get(player.getUniqueId()).isMessagesOff();
 	}
 }

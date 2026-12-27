@@ -294,7 +294,7 @@ Every server keeps a working copy, so `get` and `entries` answer at once, even o
 
 ## Resources for other modules
 
-A main class that implements `ResourceProvider` has its resources registered as soon as it is enabled, before the modules that depend on it start, and unregistered when it stops. A module that uses another module's resource depends on that module.
+A main class that implements `ResourceProvider` has its resources registered as soon as it is enabled, before the modules that depend on it start, and unregistered when it stops. A module that uses another module's resource depends on that module. Dialogue also takes resources: [Private messages](../private-messages/index.mdx) shows how a module replaces its message system or keeps its data.
 
 ## Install and check
 

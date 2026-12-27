@@ -2,6 +2,7 @@
   "title": "Developer",
   "pages": [
     "consuming-api",
-    "writing-a-module"
+    "writing-a-module",
+    "private-messages"
   ]
 }

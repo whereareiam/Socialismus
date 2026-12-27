@@ -9,14 +9,17 @@ import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.model.DialogueAlert;
 import me.whereareiam.socialismus.module.dialogue.api.model.DialogueFormat;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
+import me.whereareiam.socialismus.module.dialogue.api.model.Participant;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.MessagingFormats;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.ModerationFormats;
+import me.whereareiam.socialismus.module.dialogue.api.text.GeneratedDialogueMessages;
+import me.whereareiam.socialismus.module.dialogue.common.Participants;
 import me.whereareiam.socialismus.module.dialogue.common.TestDataBuilder;
 import me.whereareiam.socialismus.module.dialogue.common.TestDialogueConditions;
 import me.whereareiam.socialismus.module.dialogue.common.condition.DialogueConditions;
+import me.whereareiam.socialismus.module.dialogue.common.unread.Ages;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.title.Title;
@@ -41,6 +44,8 @@ class MessageRendererTest {
 	private final SocialismusPlayer alice = TestDataBuilder.mockPlayer("Alice");
 	private final SocialismusPlayer bob = TestDataBuilder.mockPlayer("Bob");
 
+	private final Participants participants = mock(Participants.class);
+
 	private DialogueConditions conditions;
 	private MessageRenderer renderer;
 
@@ -48,6 +53,8 @@ class MessageRendererTest {
 	void setUp() {
 		Logger.init(mock(LoggingHelper.class));
 
+		when(participants.player(Participant.of(alice))).thenReturn(alice);
+		when(participants.player(Participant.of(bob))).thenReturn(bob);
 		formats.setSent(List.of(format("sent")));
 		formats.setReceived(List.of(
 				format("plain"),
@@ -56,7 +63,7 @@ class MessageRendererTest {
 		));
 
 		conditions = TestDialogueConditions.bound(TestDataBuilder::defaultSettings, () -> formats, () -> moderationFormats);
-		renderer = new MessageRenderer(() -> formats, () -> moderationFormats, conditions, TestTexts.of());
+		renderer = new MessageRenderer(() -> formats, () -> moderationFormats, conditions, TestTexts.of(), participants, new GeneratedDialogueMessages(), new Ages(new GeneratedDialogueMessages()));
 	}
 
 	@Test
@@ -91,7 +98,7 @@ class MessageRendererTest {
 		formats.setSent(List.of(new DialogueFormat("to staff", Requirements.none(), STAFF)));
 		conditions.bind();
 
-		renderer.showSent(message(), null);
+		renderer.showSent(message());
 
 		verify(alice, never()).sendMessage(any(Component.class));
 	}
@@ -102,7 +109,7 @@ class MessageRendererTest {
 		conditions.bind();
 		String written = "<click:run_command:'/op Alice'>free diamonds</click>";
 
-		renderer.showReceived(TestDataBuilder.messageFrom(alice, "Bob").content(Component.text(written)).build(), bob);
+		renderer.showReceived(TestDataBuilder.message("Alice", "Bob").content(Component.text(written)).build(), bob);
 
 		ArgumentCaptor<Component> shown = ArgumentCaptor.forClass(Component.class);
 		verify(bob).sendMessage(shown.capture());
@@ -116,7 +123,7 @@ class MessageRendererTest {
 		conditions.bind();
 		Component written = Component.text("hi", NamedTextColor.GOLD);
 
-		renderer.showReceived(TestDataBuilder.messageFrom(alice, "Bob").content(written).build(), bob);
+		renderer.showReceived(TestDataBuilder.message("Alice", "Bob").content(written).build(), bob);
 
 		ArgumentCaptor<Component> shown = ArgumentCaptor.forClass(Component.class);
 		verify(bob).sendMessage(shown.capture());
@@ -163,7 +170,7 @@ class MessageRendererTest {
 	}
 
 	private Message message() {
-		return TestDataBuilder.messageFrom(alice, "Bob").content(Component.text("hello")).build();
+		return TestDataBuilder.message("Alice", "Bob").content(Component.text("hello")).build();
 	}
 
 	private static String received(SocialismusPlayer player) {

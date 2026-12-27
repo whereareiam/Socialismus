@@ -1,0 +1,97 @@
+---
+title: Private messages
+description: Send private messages through Dialogue, keep its data elsewhere, or replace its message system.
+---
+
+A module that depends on `dialogue` works with it through Socialismus's resources, under the keys of `DialogueResources`:
+
+| Key | Who offers it | For |
+|-----|---------------|-----|
+| `SERVICE` | Dialogue | sending a private message for a player, reading what waits |
+| `DELIVERY` | Dialogue | showing a message to a player of this server |
+| `STORES` | your module | keeping the data of Dialogue's own message system elsewhere |
+| `PROVIDER` | your module | replacing that message system |
+
+Name the module in `module.yml`, so it starts after Dialogue and sees its API, and compile against `me.whereareiam.socialismus.module:Dialogue`, `compileOnly`:
+
+```yaml
+dependencies:
+  - id: dialogue
+```
+
+## A store or a provider
+
+Offer **stores** when only the place of the data is yours, such as your own database. Dialogue still decides who is known, how many messages wait and for how long, when a message is read, and how it reaches another server.
+
+Offer a **provider** when the messages belong to a system of yours that others use too, such as a backend whose website shows the same conversations. It decides what becomes of a message, what is unread and whom `/reply` answers, and it carries messages between servers.
+
+If SocialismusDatabase and SocialismusNetwork already do what you need, offer neither: Dialogue's data is kept and shared by them.
+
+Either way the commands, formats, texts, conditions, the handlers of what players write, the line on joining and staff spying stay Dialogue's.
+
+## Replacing the message system
+
+The main class offers the provider as a resource. Dialogue uses it from then on, and goes back to its own when your module stops:
+
+```java
+@RequiredArgsConstructor(onConstructor_ = @Inject)
+public final class SharedMessages implements SocialisticModule, ResourceProvider {
+    private final ResourceRegistry resources;
+    private BackendMessages messages;
+
+    @Override
+    public void enable(@NotNull ModuleContext context) {
+        messages = new BackendMessages(resources.get(DialogueResources.DELIVERY).orElseThrow());
+    }
+
+    @Override
+    public void disable() {
+        messages.close();
+    }
+
+    @Override
+    public @NotNull List<ProvidedResource<?>> provideResources() {
+        return List.of(ProvidedResource.of(DialogueResources.PROVIDER, messages));
+    }
+}
+```
+
+`MessageProvider` has these methods:
+
+| Method | Answers |
+|--------|---------|
+| `find(name)` | who has a name now, for someone who is not online |
+| `accept(message)` | what became of a message: `Delivered`, `Waiting`, or `Refused` with the text its sender is told |
+| `conversations(player)` | the player's conversations, the latest first; `/reply` answers the first |
+| `unread(player)` | what waits for the player, the oldest first, without reading it |
+| `read(player, partner, shown)` | nothing; the player opened the conversation or wrote back |
+| `ignores()`, `preferences()` | your own list of ignores, or of what players turned off; Dialogue's when left out |
+
+- They are called on chat and command threads: return a future at once and complete it later. When it fails, Dialogue tells the player `messaging.failed`.
+- `ignores()` and `preferences()` are asked while a message is sent, so what they return answers from memory.
+- A `Participant` is a unique id and a current name. Store the id and compare by it; a name can change hands. Someone who is no player, such as a website account, needs an id of its own.
+- When `message.isRecipientHidden()`, the recipient is online but hidden from the sender, such as by a vanish plugin: treat them as away, or the answer gives them away.
+- Return `Waiting` only for a message `unread` will return.
+
+To show a message to a player, also one that arrives from outside the game, hand it to `MessageDelivery`:
+
+```java
+MessageOutcome outcome = delivery.deliver(message).orElseGet(() -> keep(message));
+```
+
+It is empty when the recipient is not on this server. It checks the recipient's ignores, toggle and `messaging.reaches`, and returns `Refused` when they do not get the message. A message from outside has not passed the handlers of `Writings`, such as Warden's rules, so check its text in your system.
+
+## Keeping the data elsewhere
+
+Offer all five stores of `DialogueStores` under `DialogueResources.STORES`: conversations, messages that wait, ignores, preferences and known players. They are asked on chat and command threads, so they answer from memory and save in the background. Limits are not theirs to keep: `WaitingStore.add` is given how long a message waits, and Dialogue counts the messages.
+
+## Sending a message
+
+`DialogueService.send` sends for a player as `/message` does, with every check:
+
+```java
+DialogueService dialogue = resources.get(DialogueResources.SERVICE).orElseThrow();
+dialogue.send(player, "Bob", "are you there");
+```
+
+A message whose sender is not a player of this server, such as one from a website, goes in through `dialogue.accept(message)`. It is delivered or waits as any other; `messaging.requires` and the text are not checked.

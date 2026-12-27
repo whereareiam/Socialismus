@@ -7,10 +7,8 @@ import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.Value;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
-import me.whereareiam.socialismus.module.dialogue.api.model.IgnoredPlayer;
-import me.whereareiam.socialismus.module.dialogue.api.model.conversation.Conversation;
+import me.whereareiam.socialismus.module.dialogue.api.model.Participant;
 import me.whereareiam.socialismus.module.dialogue.api.text.DialogueMessages;
-import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
 import me.whereareiam.socialismus.module.dialogue.common.moderation.SpiedMessages;
 import me.whereareiam.socialismus.service.spy.Spying;
 import org.jetbrains.annotations.NotNull;
@@ -57,20 +55,25 @@ public class DialogueNotices {
 	}
 
 	/**
-	 * Tells the sender why their message did not reach the recipient.
-	 *
-	 * @param sender        the player who wrote it
-	 * @param recipientName the recipient's name
-	 * @param status        why: the recipient is offline, turned messages off, or ignores the sender
+	 * Tells the sender that the recipient is away and gets their message later.
 	 */
-	public void undelivered(@NotNull SocialismusPlayer sender, @NotNull String recipientName, @NotNull DeliveryStatus status) {
-		switch (status) {
-			case MESSAGES_OFF -> send(sender, messages.control().toggle().blocked(recipientName));
-			case IGNORED -> send(sender, messages.control().ignore().blocked(recipientName));
-			case RECIPIENT_OFFLINE -> noRecipient(sender, recipientName);
-			default -> {
-			}
-		}
+	public void waiting(@NotNull SocialismusPlayer sender, @NotNull String recipientName) {
+		send(sender, messages.messaging().waiting(recipientName));
+	}
+
+	/**
+	 * Tells a player that the message system did not answer.
+	 */
+	public void failed(@NotNull SocialismusPlayer player) {
+		send(player, messages.messaging().failed());
+	}
+
+	public void noUnread(@NotNull SocialismusPlayer player) {
+		send(player, messages.unread().none());
+	}
+
+	public void noUnreadFrom(@NotNull SocialismusPlayer player, @NotNull String senderName) {
+		send(player, messages.unread().noneFrom(senderName));
 	}
 
 	public void messagesToggled(@NotNull SocialismusPlayer player, boolean off) {
@@ -97,7 +100,7 @@ public class DialogueNotices {
 	/**
 	 * Shows a player whom they ignore.
 	 */
-	public void ignored(@NotNull SocialismusPlayer player, @NotNull List<IgnoredPlayer> ignored) {
+	public void ignored(@NotNull SocialismusPlayer player, @NotNull List<Participant> ignored) {
 		DialogueMessages.Listing listing = messages.control().ignore().list();
 		if (ignored.isEmpty()) {
 			send(player, listing.empty());
@@ -119,22 +122,18 @@ public class DialogueNotices {
 		send(sender, messages.messaging().reply().noConversations());
 	}
 
-	public void partnerOffline(@NotNull SocialismusPlayer sender, @NotNull String partner) {
-		send(sender, messages.messaging().reply().partnerOffline(partner));
-	}
-
 	/**
 	 * Tells the sender they have no conversation to answer, followed by their recent conversations.
 	 *
-	 * @param sender        the player who replied
-	 * @param conversations their conversations, the most recently active first
+	 * @param sender   the player who replied
+	 * @param partners the partners of their conversations, the most recently active first
 	 */
-	public void noPartner(@NotNull SocialismusPlayer sender, @NotNull List<Conversation> conversations) {
+	public void noPartner(@NotNull SocialismusPlayer sender, @NotNull List<Participant> partners) {
 		DialogueMessages.Reply reply = messages.messaging().reply();
 
 		List<Message> lines = new ArrayList<>();
-		for (int i = 0; i < conversations.size(); i++)
-			lines.add(reply.conversation(i + 1, conversations.get(i).partnerOf(sender.getUsername())));
+		for (int i = 0; i < partners.size(); i++)
+			lines.add(reply.conversation(i + 1, partners.get(i).getName()));
 
 		send(sender, reply.noPartner(lines(lines)));
 	}

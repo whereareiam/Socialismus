@@ -14,6 +14,8 @@ import me.whereareiam.semantica.declaration.Messages;
 public interface DialogueMessages {
 	Messaging messaging();
 
+	Unread unread();
+
 	Control control();
 
 	Spy spy();
@@ -23,6 +25,18 @@ public interface DialogueMessages {
 	interface Messaging {
 		@Default("{@messages.prefix}<white>Recipient not found")
 		Message noRecipient(String recipientName);
+
+		@Default("{@messages.prefix}<gray>{recipientName}</gray> <white>is not online.")
+		Message offline(String recipientName);
+
+		@Default("{@messages.prefix}<gray>{recipientName}</gray> <white>is not online and can read your message when they return.")
+		Message waiting(String recipientName);
+
+		@Default("{@messages.prefix}<white>Too many messages already wait for <gray>{recipientName}</gray>.")
+		Message full(String recipientName);
+
+		@Default("{@messages.prefix}<white>Private messages do not work right now. Try again later.")
+		Message failed();
 
 		@Default("{@messages.prefix}<white>You cannot send a message to yourself")
 		Message samePlayer();
@@ -42,9 +56,6 @@ public interface DialogueMessages {
 		@Default({"{@messages.prefix}<white>Your conversations are too old to reply to. Recent conversations:", "{conversations}"})
 		Message noPartner(Value conversations);
 
-		@Default("{@messages.prefix}<white>{partner} is no longer online.")
-		Message partnerOffline(String partner);
-
 		@Default("<gray>{index}. <white>{partner}")
 		Message conversation(long index, String partner);
 	}
@@ -58,6 +69,67 @@ public interface DialogueMessages {
 
 		@Default("{@messages.prefix}<white>Write a message: <gray>/message <player> <message>")
 		Message unavailable();
+	}
+
+	/**
+	 * What was written to a player while they were away.
+	 */
+	interface Unread {
+		/**
+		 * The line a player reads after they joined; {@code senders} are {@link #sender} for each who wrote, joined by
+		 * {@link #separator}, and {@link #more} when they are many.
+		 */
+		@Default("<gold><bold>PM</bold> <dark_gray>| <white>{total} unread from {senders}")
+		Message summary(long total, Value senders);
+
+		/**
+		 * One who wrote; clicking the name shows their messages.
+		 */
+		@Default("{name} <gray>{count}")
+		Message sender(Value name, long count);
+
+		@Default("<green>{senderName}")
+		Message name(String senderName);
+
+		@Default("<gray>, ")
+		Message separator();
+
+		/**
+		 * Stands for those who wrote and are not named; clicking it names everyone.
+		 */
+		@Default("<gray> and {count} more")
+		Message more(long count);
+
+		/**
+		 * A message that waited: how it looks in its format, and how old it is.
+		 */
+		@Default("{message} <dark_gray>{age}")
+		Message message(Value message, Value age);
+
+		@Default("{@messages.prefix}<white>You have no unread messages.")
+		Message none();
+
+		@Default("{@messages.prefix}<white>You have no unread messages from <gray>{senderName}</gray>.")
+		Message noneFrom(String senderName);
+
+		Age age();
+	}
+
+	/**
+	 * How long ago a message was sent.
+	 */
+	interface Age {
+		@Default("just now")
+		Message now();
+
+		@Default("{count} min ago")
+		Message minutes(long count);
+
+		@Default("{count} h ago")
+		Message hours(long count);
+
+		@Default("{count} d ago")
+		Message days(long count);
 	}
 
 	interface Control {

@@ -1,35 +1,31 @@
 package me.whereareiam.socialismus.module.dialogue.network;
 
 import me.whereareiam.socialismus.logging.Logger;
-import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.model.scheduler.DelayedRunnableTask;
+import me.whereareiam.socialismus.module.dialogue.api.MessageDelivery;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
-import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
-import me.whereareiam.socialismus.module.dialogue.common.DialogueNotices;
-import me.whereareiam.socialismus.module.dialogue.common.delivery.LocalDelivery;
-import me.whereareiam.socialismus.module.dialogue.common.delivery.MessageRenderer;
+import me.whereareiam.socialismus.module.dialogue.api.model.MessageOutcome;
 import me.whereareiam.socialismus.module.dialogue.common.delivery.RemoteDelivery;
 import me.whereareiam.socialismus.module.network.api.NetworkService;
 import me.whereareiam.socialismus.module.network.api.model.NodeId;
 import me.whereareiam.socialismus.module.network.api.model.Origin;
 import me.whereareiam.socialismus.module.network.api.player.NetworkPlayer;
 import me.whereareiam.socialismus.module.network.api.replication.ReplicatedChannel;
-import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.service.Scheduler;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
-import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
  * Delivers private messages through SocialismusNetwork: a message goes to the node that hosts its recipient, which
- * delivers it like one written there and answers whether it reached them. A message the node does not answer within
- * {@code messaging.confirmation} tells the sender the recipient is not online.
+ * shows it like one written there and answers whether it did. A node that does not answer within
+ * {@code messaging.confirmation} did not deliver it.
  */
 public final class DialogueNetworkDelivery implements RemoteDelivery {
 	static final String MESSAGES = "dialogue:messages";
@@ -38,20 +34,14 @@ public final class DialogueNetworkDelivery implements RemoteDelivery {
 	private final NetworkService network;
 	private final ReplicatedChannel<MessageRecord> messages;
 	private final ReplicatedChannel<ConfirmationRecord> confirmations;
-	private final LocalDelivery localDelivery;
-	private final MessageRenderer renderer;
-	private final DialogueNotices notices;
-	private final PlayerRegistry playerRegistry;
+	private final MessageDelivery localDelivery;
 	private final Scheduler scheduler;
 	private final Supplier<Duration> confirmation;
-	private final Map<String, Message> awaiting = new ConcurrentHashMap<>();
+	private final Map<String, CompletableFuture<Boolean>> awaiting = new ConcurrentHashMap<>();
 
 	public DialogueNetworkDelivery(
 			@NotNull NetworkService network,
-			@NotNull LocalDelivery localDelivery,
-			@NotNull MessageRenderer renderer,
-			@NotNull DialogueNotices notices,
-			@NotNull PlayerRegistry playerRegistry,
+			@NotNull MessageDelivery localDelivery,
 			@NotNull Scheduler scheduler,
 			@NotNull Supplier<Duration> confirmation
 	) {
@@ -59,9 +49,6 @@ public final class DialogueNetworkDelivery implements RemoteDelivery {
 		this.messages = network.replication().channel(MESSAGES, MessageRecord.class);
 		this.confirmations = network.replication().channel(CONFIRMATIONS, ConfirmationRecord.class);
 		this.localDelivery = localDelivery;
-		this.renderer = renderer;
-		this.notices = notices;
-		this.playerRegistry = playerRegistry;
 		this.scheduler = scheduler;
 		this.confirmation = confirmation;
 
@@ -70,101 +57,49 @@ public final class DialogueNetworkDelivery implements RemoteDelivery {
 	}
 
 	@Override
-	public boolean mayReach(@NotNull String playerName) {
-		return network.players().find(playerName).isPresent();
-	}
+	public @NotNull CompletableFuture<Boolean> deliver(@NotNull Message message) {
+		Optional<NetworkPlayer> recipient = network.players().find(message.getRecipient().getUniqueId());
+		if (recipient.isEmpty()) return CompletableFuture.completedFuture(false);
 
-	@Override
-	public void send(@NotNull Message message) {
-		Optional<NetworkPlayer> recipient = network.players().find(message.getRecipientName());
-		if (recipient.isEmpty()) {
-			undelivered(message, DeliveryStatus.RECIPIENT_OFFLINE, message.getRecipientName());
-			return;
-		}
-
-		SocialismusPlayer sender = message.getSender();
-		awaiting.put(message.getId(), message);
-		messages.publish(new MessageRecord(
-				message.getId(),
-				recipient.get().getNode().value(),
-				sender.getUniqueId().toString(),
-				sender.getUsername(),
-				sender.getServer(),
-				message.getRecipientName(),
-				message.getContent(),
-				message.getTimestamp() == null ? System.currentTimeMillis() : message.getTimestamp().toEpochMilli(),
-				message.getConversationId(),
-				message.isBypassesToggle(),
-				message.isExemptFromIgnore(),
-				message.isHiddenFromSpies()
-		));
+		CompletableFuture<Boolean> answer = new CompletableFuture<>();
+		awaiting.put(message.getId(), answer);
+		messages.publish(new MessageRecord(recipient.get().getNode().value(), message));
 
 		scheduler.schedule(DelayedRunnableTask.builder()
 				.module("dialogue")
 				.delay(confirmation.get().toMillis())
-				.runnable(() -> expire(message))
+				.runnable(() -> expire(message.getId()))
 				.build());
+
+		return answer;
+	}
+
+	/**
+	 * Stops waiting for answers: what no node confirmed yet counts as not delivered.
+	 */
+	public void close() {
+		List.copyOf(awaiting.keySet()).forEach(id -> answer(id, false));
 	}
 
 	private void receive(MessageRecord record, Origin origin) {
 		if (!isMine(record.getTarget()) || origin.getNode() == null) return;
 
-		UUID senderId = UUID.fromString(record.getSender());
-		SocialismusPlayer sender = network.players().find(senderId)
-				.map(SocialismusPlayer.class::cast)
-				.orElseGet(() -> new NetworkPlayer(senderId, record.getSenderName(), origin.getNode(), record.getSenderServer()));
-		Message message = Message.builder()
-				.id(record.getId())
-				.sender(sender)
-				.recipientName(record.getRecipientName())
-				.content(record.getContent())
-				.timestamp(Instant.ofEpochMilli(record.getTimestamp()))
-				.deliveryStatus(DeliveryStatus.PENDING_DELIVERY)
-				.conversationId(record.getConversationId())
-				.bypassesToggle(record.isBypassesToggle())
-				.exemptFromIgnore(record.isExemptFromIgnore())
-				.hiddenFromSpies(record.isHiddenFromSpies())
-				.build();
-
-		DeliveryStatus status = localDelivery.deliver(message, false);
-		String recipientName = playerRegistry.getPlayerData(record.getRecipientName())
-				.map(SocialismusPlayer::getUsername)
-				.orElse(record.getRecipientName());
-		confirmations.publish(new ConfirmationRecord(
-				record.getId(),
-				origin.getNode().value(),
-				recipientName,
-				status == DeliveryStatus.DELIVERED_LOCALLY ? DeliveryStatus.DELIVERED_REMOTELY : status
-		));
+		boolean delivered = localDelivery.deliver(record.getMessage()).filter(MessageOutcome::isTaken).isPresent();
+		confirmations.publish(new ConfirmationRecord(origin.getNode().value(), record.getMessage().getId(), delivered));
 	}
 
 	private void confirm(ConfirmationRecord record, Origin origin) {
-		if (!isMine(record.getTarget())) return;
-
-		Message message = awaiting.remove(record.getId());
-		if (message == null) return;
-
-		if (record.getStatus() == DeliveryStatus.DELIVERED_REMOTELY) {
-			message.setDeliveryStatus(DeliveryStatus.DELIVERED_REMOTELY);
-			message.setRecipientName(record.getRecipientName());
-			renderer.showSent(message, null);
-			notices.readByStaff(message.getSender());
-			return;
-		}
-
-		undelivered(message, record.getStatus(), record.getRecipientName());
+		if (isMine(record.getTarget())) answer(record.getMessageId(), record.isDelivered());
 	}
 
-	private void expire(Message message) {
-		if (awaiting.remove(message.getId()) == null) return;
-
-		Logger.debug("No node confirmed the private message %s in time", message.getId());
-		undelivered(message, DeliveryStatus.RECIPIENT_OFFLINE, message.getRecipientName());
+	private void expire(String id) {
+		if (answer(id, false)) Logger.debug("No node confirmed the private message %s in time", id);
 	}
 
-	private void undelivered(Message message, DeliveryStatus status, String recipientName) {
-		message.setDeliveryStatus(status);
-		notices.undelivered(message.getSender(), recipientName, status);
+	private boolean answer(String id, boolean delivered) {
+		CompletableFuture<Boolean> answer = awaiting.remove(id);
+
+		return answer != null && answer.complete(delivered);
 	}
 
 	private boolean isMine(String target) {

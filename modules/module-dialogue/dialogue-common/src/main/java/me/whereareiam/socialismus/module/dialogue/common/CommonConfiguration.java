@@ -5,11 +5,9 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.socialismus.module.dialogue.api.ConversationStore;
 import me.whereareiam.socialismus.module.dialogue.api.DialogueService;
-import me.whereareiam.socialismus.module.dialogue.api.IgnoreStore;
 import me.whereareiam.socialismus.module.dialogue.api.MessageControlService;
-import me.whereareiam.socialismus.module.dialogue.api.PreferencesStore;
+import me.whereareiam.socialismus.module.dialogue.api.MessageDelivery;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueCommands;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.MessagingFormats;
@@ -21,9 +19,7 @@ import me.whereareiam.socialismus.module.dialogue.common.config.provider.Dialogu
 import me.whereareiam.socialismus.module.dialogue.common.config.provider.MessagingFormatsProvider;
 import me.whereareiam.socialismus.module.dialogue.common.config.provider.ModerationFormatsProvider;
 import me.whereareiam.socialismus.module.dialogue.common.control.DefaultMessageControlService;
-import me.whereareiam.socialismus.module.dialogue.common.store.SelectedConversationStore;
-import me.whereareiam.socialismus.module.dialogue.common.store.SelectedIgnoreStore;
-import me.whereareiam.socialismus.module.dialogue.common.store.SelectedPreferencesStore;
+import me.whereareiam.socialismus.module.dialogue.common.delivery.LocalDelivery;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -52,10 +48,8 @@ public class CommonConfiguration extends AbstractModule {
 
 		// General
 		bind(DialogueService.class).to(DefaultDialogueService.class);
-		bind(ConversationStore.class).to(SelectedConversationStore.class);
-		bind(PreferencesStore.class).to(SelectedPreferencesStore.class);
-		bind(IgnoreStore.class).to(SelectedIgnoreStore.class);
 		bind(MessageControlService.class).to(DefaultMessageControlService.class);
+		bind(MessageDelivery.class).to(LocalDelivery.class);
 	}
 
 	@Provides

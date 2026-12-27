@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The commands of Dialogue, {@code commands} in its working directory: {@code message} and {@code reply}.
+ * The commands of Dialogue, {@code commands} in its working directory, such as {@code message} and {@code unread}.
  */
 @Getter
 @ToString
