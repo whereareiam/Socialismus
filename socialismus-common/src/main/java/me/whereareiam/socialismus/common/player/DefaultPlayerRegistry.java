@@ -116,6 +116,18 @@ public class DefaultPlayerRegistry implements PlayerRegistry {
 
 	@Override
 	@NotNull
+	public Optional<SocialismusPlayer> findPlayer(@NotNull UUID uniqueId) {
+		Optional<SocialismusPlayer> hosted = getPlayerData(uniqueId);
+		if (hosted.isPresent()) return hosted;
+
+		return sources.stream()
+				.map(source -> source.findPlayer(uniqueId))
+				.flatMap(Optional::stream)
+				.findFirst();
+	}
+
+	@Override
+	@NotNull
 	public Collection<SocialismusPlayer> getKnownPlayers() {
 		Map<UUID, SocialismusPlayer> known = new LinkedHashMap<>(playerDataMap);
 		sources.forEach(source -> source.knownPlayers().forEach(player -> known.putIfAbsent(player.getUniqueId(), player)));
