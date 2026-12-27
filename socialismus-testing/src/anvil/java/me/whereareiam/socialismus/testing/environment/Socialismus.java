@@ -87,4 +87,10 @@ public @interface Socialismus {
 	 * otherwise, so no journey reports to the real one.
 	 */
 	boolean statistics() default false;
+
+	/**
+	 * Whether the network starts without any library and downloads each, as a new server of an admin does. Other networks
+	 * start with every library, because each server that downloads asks Maven Central for dozens of files.
+	 */
+	boolean downloads() default false;
 }

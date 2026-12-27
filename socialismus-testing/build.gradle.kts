@@ -71,6 +71,26 @@ fun thirdPartyPlugin(plugin: Provider<MinimalExternalModuleDependency>): Configu
         .apply { isTransitive = false }
 
 /**
+ * Every library the jars of this build download at runtime, laid out as Attache keeps them. The servers of the journeys
+ * start with it instead of asking Maven Central, which refuses GitHub's machines with "429 Too Many Requests" once many
+ * of them do.
+ */
+val libraryFolders = configurations.create("libraryFolders") {
+    isCanBeConsumed = false
+}
+rootProject.subprojects {
+    val path = path
+    pluginManager.withPlugin("me.whereareiam.attache") {
+        libraryFolders.dependencies.add(dependencies.project(path, "attacheLibraryFolderElements"))
+    }
+}
+val collectLibraries = tasks.register<Sync>("collectLibraries") {
+    from(libraryFolders)
+    into(layout.buildDirectory.dir("libraries"))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+/**
  * Journeys that run at once. Each one has its own network, so the default leaves four processors to every
  * network; a machine with fewer than eight runs one journey after another.
  */
@@ -138,6 +158,7 @@ anvil {
         if (!System.getProperty("os.name").lowercase().contains("win")) processPriority.set("low")
     }
 
+    artifact("libraries", files(collectLibraries))
     artifact("paper", shadedJar(projects.platformBukkitPaper))
     artifact("bukkit", bootstrapJar(projects.platformBukkitBukkit))
     // One jar per Minecraft version; Attache's locator, which a server installs beside it, brings its libraries.
@@ -200,6 +221,13 @@ tasks.withType<AnvilTest>().configureEach {
     listOf("platform", "minecraft", "velocity").forEach { name ->
         providers.gradleProperty("socialismus.journeys.$name").orNull?.let { systemProperty("socialismus.journeys.$name", it) }
     }
+
+    // An offline run asked for together with a download starts with what that download got.
+    mustRunAfter(tasks.named("anvilDownload"))
+    // Fails a journey whose server, player library or container image is missing instead of downloading it, for the
+    // workflows.
+    if (providers.gradleProperty("socialismus.journeys.offline").map(String::toBoolean).getOrElse(false))
+        systemProperty("anvil.offline", "true")
 
     // A server nobody pinned stops the run; its journeys could all be skipped and look like they passed.
     val platform = providers.gradleProperty("socialismus.journeys.platform").getOrElse("paper")

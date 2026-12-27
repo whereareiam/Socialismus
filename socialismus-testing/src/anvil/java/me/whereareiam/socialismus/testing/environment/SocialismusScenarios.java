@@ -6,10 +6,8 @@ import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.workspace.model.AssetSource;
 import me.whereareiam.anvil.api.workspace.model.WorkspaceAsset;
-import me.whereareiam.anvil.api.workspace.model.WorkspaceCache;
 import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
 import me.whereareiam.anvil.api.workspace.type.AssetInstallMode;
-import me.whereareiam.anvil.api.workspace.type.CacheIdentity;
 import me.whereareiam.anvil.integration.junit.AnvilScenarioFactory;
 import me.whereareiam.anvil.integration.junit.ScenarioResources;
 import org.jetbrains.annotations.NotNull;
@@ -59,6 +57,10 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 			instantiate(change).accept(files);
 
 		AnvilScenario.AnvilScenarioBuilder scenario = AnvilScenario.builder().name(name(socialismus));
+		if (!socialismus.downloads()) scenario.setupHook(anvil -> {
+			for (String process : network.socialismus())
+				LibraryFolder.requireNoDownload(anvil, process, network.libraryFolders(process));
+		});
 		for (Container container : socialismus.containers())
 			scenario.container(container.process());
 
@@ -130,14 +132,9 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 						.group("socialismus")
 						.source(AssetSource.artifact(network.artifact(process, socialismus.bundle())))
 						.target(Path.of(network.plugins(process), "Socialismus.jar"))
-						.build())
-				// Socialismus downloads its libraries on first start and checks them itself, so a rebuilt plugin
-				// keeps them.
-				.cache(WorkspaceCache.builder()
-						.group("socialismus-libraries")
-						.path(Path.of(data, ".libraries"))
-						.identity(CacheIdentity.PROCESS)
 						.build());
+		if (!socialismus.downloads()) for (String folder : network.libraryFolders(process))
+			LibraryFolder.fill(workspace, folder);
 
 		// Attache's locator is a server's too; the proxy's jar loads its libraries by itself.
 		if (Platform.CURRENT == Platform.NEOFORGE && !process.equals(Network.PROXY))
@@ -145,11 +142,6 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 							.group("socialismus")
 							.source(AssetSource.artifact("attache-neoforge"))
 							.target(Path.of(network.plugins(process), "attache-neoforge.jar"))
-							.build())
-					.cache(WorkspaceCache.builder()
-							.group("attache-libraries")
-							.path(Path.of("attache", "libraries"))
-							.identity(CacheIdentity.PROCESS)
 							.build());
 
 		// The plugins are a server's; a proxy runs none of them.
@@ -260,7 +252,8 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 						Arrays.stream(socialismus.proxyConfigure()).map(SocialismusScenarios::changeName).collect(Collectors.joining("+")),
 						Versions.MINECRAFT,
 						network.proxied() ? "velocity" + Versions.VELOCITY : "",
-						socialismus.statistics() ? "statistics" : "")
+						socialismus.statistics() ? "statistics" : "",
+						socialismus.downloads() ? "downloads" : "")
 				.filter(part -> !part.isBlank())
 				.collect(Collectors.joining("-"))
 				.toLowerCase(Locale.ROOT);

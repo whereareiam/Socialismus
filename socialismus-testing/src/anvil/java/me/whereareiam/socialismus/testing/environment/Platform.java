@@ -101,18 +101,19 @@ public enum Platform {
 	}
 
 	/**
-	 * Describes a server of this platform at the Minecraft version of this run.
+	 * Describes a server of this platform.
 	 *
-	 * @param name the server's process name
+	 * @param name    the server's process name
+	 * @param version a Minecraft version {@link Servers} pins a build of
 	 */
 	@NotNull
-	MinecraftServer.MinecraftServerBuilder server(@NotNull String name) {
-		String build = Versions.build(this);
+	MinecraftServer.MinecraftServerBuilder server(@NotNull String name, @NotNull String version) {
+		String build = Versions.build(this, version);
 		MinecraftServer.MinecraftServerBuilder server = MinecraftServer.builder()
 				.name(name)
 				.platform(name().toLowerCase(Locale.ROOT))
 				// Spigot's builds are pinned by the checksum of their jar.
-				.distribution(this == SPIGOT ? Distribution.pinned(Versions.MINECRAFT, build) : Distribution.remote(Versions.MINECRAFT, build))
+				.distribution(this == SPIGOT ? Distribution.pinned(version, build) : Distribution.remote(version, build))
 				.memoryMegabytes(1024)
 				.setting("view-distance", "4")
 				.setting("simulation-distance", "4")

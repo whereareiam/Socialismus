@@ -44,11 +44,11 @@ public final class Versions {
 	}
 
 	/**
-	 * Returns the build of a platform that this run's servers are.
+	 * Returns the pinned build of a platform's server at a Minecraft version.
 	 */
 	@NotNull
-	static String build(@NotNull Platform platform) {
-		return known(Servers.PINNED.of(platform).getBuilds(), platform.name(), MINECRAFT);
+	static String build(@NotNull Platform platform, @NotNull String version) {
+		return known(Servers.PINNED.of(platform).getBuilds(), platform.name(), version);
 	}
 
 	/**
@@ -64,8 +64,8 @@ public final class Versions {
 	}
 
 	@NotNull
-	static Distribution velocity() {
-		return Distribution.remote(VELOCITY, known(Servers.PINNED.getVelocity().getBuilds(), "Velocity", VELOCITY));
+	static Distribution velocity(@NotNull String version) {
+		return Distribution.remote(version, known(Servers.PINNED.getVelocity().getBuilds(), "Velocity", version));
 	}
 
 	private static String known(Map<String, String> builds, String platform, String version) {
