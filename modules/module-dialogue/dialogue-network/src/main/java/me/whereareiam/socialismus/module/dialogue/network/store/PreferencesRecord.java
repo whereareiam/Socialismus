@@ -15,13 +15,12 @@ import me.whereareiam.socialismus.module.dialogue.api.model.DialoguePreferences;
 @AllArgsConstructor
 public class PreferencesRecord {
 	private boolean messagesOff;
-	private boolean spying;
 
 	static PreferencesRecord of(DialoguePreferences preferences) {
-		return new PreferencesRecord(preferences.isMessagesOff(), preferences.isSpying());
+		return new PreferencesRecord(preferences.isMessagesOff());
 	}
 
 	DialoguePreferences toPreferences() {
-		return DialoguePreferences.builder().messagesOff(messagesOff).spying(spying).build();
+		return DialoguePreferences.builder().messagesOff(messagesOff).build();
 	}
 }

@@ -9,18 +9,20 @@ import me.whereareiam.socialismus.module.dialogue.common.SenderPrivileges;
 import me.whereareiam.socialismus.module.dialogue.common.TestDataBuilder;
 import me.whereareiam.socialismus.module.dialogue.common.TestDialogueConditions;
 import me.whereareiam.socialismus.module.dialogue.common.store.InMemoryIgnoreStore;
+import me.whereareiam.socialismus.service.spy.Spying;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class IgnoredChatTest {
 	private final DialogueSettings settings = TestDataBuilder.defaultSettings();
 	private final InMemoryIgnoreStore ignores = new InMemoryIgnoreStore();
-	private final IgnoredChat ignoredChat = new IgnoredChat(() -> settings, ignores, new SenderPrivileges(TestDialogueConditions.bound(settings)));
+	private final IgnoredChat ignoredChat = new IgnoredChat(() -> settings, ignores, new SenderPrivileges(TestDialogueConditions.bound(settings), mock(Spying.class)));
 	private final SocialismusPlayer alice = TestDataBuilder.mockPlayer("Alice");
 	private final SocialismusPlayer bob = TestDataBuilder.mockPlayer("Bob");
 	private final SocialismusPlayer carol = TestDataBuilder.mockPlayer("Carol");

@@ -2,6 +2,7 @@ package me.whereareiam.socialismus.common.chat.worker.base;
 
 import me.whereareiam.conditia.model.Part;
 import me.whereareiam.conditia.result.Verdict;
+import me.whereareiam.socialismus.common.chat.spy.Unreached;
 import me.whereareiam.socialismus.common.chat.toggle.ChatToggles;
 import me.whereareiam.socialismus.common.config.SerializationServiceAdapter;
 import me.whereareiam.socialismus.common.config.defaults.chat.ChatSettingsDefaults;
@@ -161,6 +162,17 @@ class RecipientSelectorTest {
 
 		assertTrue(selector.apply(message(chat(true))).isCancelled());
 		verify(nobody, never()).tell(any(), any(), any());
+	}
+
+	@Test
+	void whomTheChatDoesNotReachIsRemembered_ButNotWhoTurnedItOff() {
+		toggles.setOff(carol.getUniqueId(), "global", true);
+		when(places.reaches(any(), any())).thenReturn(refused("chats.global.reaches[0].nearby"));
+		when(places.reaches(eq(alice), any())).thenReturn(new Verdict.Passed());
+
+		ChatMessage message = selector.apply(message(chat(true)));
+
+		assertEquals(Set.of(bob), message.getAttribute(Unreached.ATTRIBUTE).orElseThrow().players());
 	}
 
 	@Test

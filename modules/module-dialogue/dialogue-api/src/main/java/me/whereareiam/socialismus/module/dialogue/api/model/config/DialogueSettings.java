@@ -6,6 +6,7 @@ import lombok.ToString;
 import me.whereareiam.conditia.model.Requirements;
 import me.whereareiam.configura.annotation.merge.Merge;
 import me.whereareiam.configura.type.merge.WhenPresent;
+import me.whereareiam.socialismus.service.spy.SpySettings;
 
 import java.time.Duration;
 import java.util.List;
@@ -28,9 +29,10 @@ public class DialogueSettings {
 	private Control control;
 
 	/**
-	 * What staff see of private messages.
+	 * Whether and which staff may read private messages between others. Dialogue keeps nothing it could show them
+	 * later.
 	 */
-	private Moderation moderation;
+	private SpySettings spy;
 
 	/**
 	 * Who may message whom, and how replies and conversations work.
@@ -175,42 +177,6 @@ public class DialogueSettings {
 			/**
 			 * The players who cannot be ignored, such as staff, checked with the part sender; an empty list exempts
 			 * everyone.
-			 */
-			@Merge(present = WhenPresent.KEEP_AS_WRITTEN)
-			private Requirements exempt = Requirements.none();
-		}
-	}
-
-	/**
-	 * What staff see of private messages.
-	 */
-	@Getter
-	@Setter
-	@ToString
-	public static class Moderation {
-		private Spy spy;
-
-		/**
-		 * Privacy mode: spying is unavailable to everyone. Dialogue keeps nothing it could expose later, and once it
-		 * stores conversations in a database it encrypts them there.
-		 */
-		private boolean privacy;
-
-		/**
-		 * Spying on private messages between other players.
-		 */
-		@Getter
-		@Setter
-		@ToString
-		public static class Spy {
-			/**
-			 * Whether staff may spy.
-			 */
-			private boolean enabled;
-
-			/**
-			 * The players whose private messages are never shown to spies, checked with the part sender; an empty list
-			 * hides everyone's.
 			 */
 			@Merge(present = WhenPresent.KEEP_AS_WRITTEN)
 			private Requirements exempt = Requirements.none();

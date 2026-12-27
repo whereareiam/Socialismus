@@ -25,7 +25,8 @@ import me.whereareiam.socialismus.module.dialogue.common.condition.IgnoresCondit
 import me.whereareiam.socialismus.module.dialogue.common.config.migration.DialogueConfigMigrations;
 import me.whereareiam.socialismus.module.dialogue.common.control.IgnoredChat;
 import me.whereareiam.socialismus.module.dialogue.common.conversation.ConversationMode;
-import me.whereareiam.socialismus.module.dialogue.common.moderation.Spying;
+import me.whereareiam.socialismus.module.dialogue.common.moderation.MessageSpying;
+import me.whereareiam.socialismus.module.dialogue.common.moderation.SpiedMessages;
 import me.whereareiam.socialismus.module.dialogue.network.DialogueNetwork;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.registry.ResourceRegistry;
@@ -35,6 +36,7 @@ import me.whereareiam.socialismus.service.Scheduler;
 import me.whereareiam.socialismus.service.SerializationService;
 import me.whereareiam.socialismus.service.chat.focus.ChatFocus;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
+import me.whereareiam.socialismus.service.spy.Spying;
 import me.whereareiam.socialismus.service.style.Styles;
 import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.writing.Writings;
@@ -80,7 +82,8 @@ public class Dialogue implements SocialisticModule {
 						parentInjector.getInstance(EventManager.class),
 						parentInjector.getInstance(Styles.class),
 						parentInjector.getInstance(Writings.class),
-						parentInjector.getInstance(ChatFocus.class)
+						parentInjector.getInstance(ChatFocus.class),
+						parentInjector.getInstance(Spying.class)
 				),
 				new CommonConfiguration(dataFolder)
 		);
@@ -97,6 +100,7 @@ public class Dialogue implements SocialisticModule {
 		// dialogue:ignores, for other modules' lists, such as the players Mentionator tags.
 		context.conditions().register(injector.getInstance(IgnoresCondition.class));
 
+		injector.getInstance(Spying.class).add(injector.getInstance(SpiedMessages.class));
 		injector.getInstance(Writings.class).addPlace(Message.PLACE);
 		injector.getInstance(CommandRegistrar.class).registerCommands();
 		if (isNetworkEnabled())
@@ -113,6 +117,7 @@ public class Dialogue implements SocialisticModule {
 		injector.getInstance(ConversationMode.class).close();
 		listeners().forEach(eventManager()::unregister);
 		injector.getInstance(Scheduler.class).cancelByModule(ID);
+		injector.getInstance(Spying.class).remove(SpiedMessages.ID);
 		injector.getInstance(DialogueConditions.class).close();
 		injector.getInstance(Writings.class).removePlace(Message.PLACE);
 	}
@@ -121,7 +126,7 @@ public class Dialogue implements SocialisticModule {
 		return List.of(
 				injector.getInstance(DialogueConditions.class),
 				injector.getInstance(IgnoredChat.class),
-				injector.getInstance(Spying.class)
+				injector.getInstance(MessageSpying.class)
 		);
 	}
 

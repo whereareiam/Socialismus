@@ -18,6 +18,7 @@ import me.whereareiam.socialismus.module.roomster.api.model.RoomRole;
 import me.whereareiam.socialismus.module.roomster.api.type.RoomVisibility;
 import me.whereareiam.socialismus.module.roomster.common.TestRoomster;
 import me.whereareiam.socialismus.module.roomster.common.condition.MemberCondition;
+import me.whereareiam.socialismus.service.spy.SpyTopic;
 import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -74,6 +75,7 @@ class RoomMessagesTest {
 
 		assertFalse(message.isCancelled());
 		assertEquals(RoomReference.to(room), message.getAttribute(RoomReference.ATTRIBUTE).orElseThrow());
+		assertEquals(SpyTopic.of("rooms", "raid"), message.getAttribute(SpyTopic.ATTRIBUTE).orElseThrow());
 	}
 
 	@Test

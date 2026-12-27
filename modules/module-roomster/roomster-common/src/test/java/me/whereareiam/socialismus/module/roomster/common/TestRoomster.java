@@ -45,6 +45,7 @@ import me.whereareiam.socialismus.service.chat.ChatOwnershipService;
 import me.whereareiam.socialismus.service.chat.focus.ChatFocus;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.container.ChatContainerService;
+import me.whereareiam.socialismus.service.spy.Spying;
 import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.store.Stores;
 import me.whereareiam.socialismus.writing.Writings;
@@ -75,6 +76,7 @@ public final class TestRoomster {
 	private final ChatContainerService chats = mock(ChatContainerService.class);
 	private final ChatCoordinationService coordination = mock(ChatCoordinationService.class);
 	private final EventManager events = mock(EventManager.class);
+	private final Spying spying = mock(Spying.class);
 	private final Writings writings = new DefaultWritings(new GeneratedChatMessages());
 	private final PlayerRegistry registry = registry();
 	private final DefaultChatFocus focus = new DefaultChatFocus(registry, events);
@@ -170,6 +172,13 @@ public final class TestRoomster {
 	}
 
 	/**
+	 * What staff who watch are asked about.
+	 */
+	public @NotNull Spying spying() {
+		return spying;
+	}
+
+	/**
 	 * What checks and changes the texts players write.
 	 */
 	public @NotNull Writings writings() {
@@ -220,6 +229,7 @@ public final class TestRoomster {
 			bind(ChatOwnershipService.class).toInstance(ownership);
 			bind(ChatFocus.class).toInstance(focus);
 			bind(Writings.class).toInstance(writings);
+			bind(Spying.class).toInstance(spying);
 			bind(new TypeLiteral<Registry<Reloadable>>() {}).toInstance(mock(Registry.class));
 		}
 	}

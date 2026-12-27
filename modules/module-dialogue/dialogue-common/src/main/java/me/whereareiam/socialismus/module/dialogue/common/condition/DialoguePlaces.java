@@ -32,7 +32,6 @@ final class DialoguePlaces implements AutoCloseable {
 	private final boolean reachesAnyone;
 	private final Place bypassesToggle;
 	private final Place exemptFromIgnore;
-	private final Place hiddenFromSpies;
 	private final Map<DialogueFormat, DialogueConditions.FormatPlaces> formats;
 	private final StylePlace styles;
 
@@ -66,7 +65,6 @@ final class DialoguePlaces implements AutoCloseable {
 					reaches.getConditions().items().isEmpty(),
 					binding.open("control.toggle.bypass", settings.getControl().getToggle().getBypass(), false),
 					binding.open("control.ignore.exempt", settings.getControl().getIgnore().getExempt(), false),
-					binding.open("moderation.spy.exempt", settings.getModeration().getSpy().getExempt(), false),
 					new IdentityHashMap<>(),
 					binding.styles(styles, settings.getMessaging().getStyles())
 			);
@@ -93,7 +91,6 @@ final class DialoguePlaces implements AutoCloseable {
 		reaches.close();
 		bypassesToggle.close();
 		exemptFromIgnore.close();
-		hiddenFromSpies.close();
 		formats.values().forEach(DialogueConditions.FormatPlaces::close);
 		styles.close();
 	}

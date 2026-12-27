@@ -8,6 +8,7 @@ import lombok.ToString;
 import me.whereareiam.conditia.model.Requirements;
 import me.whereareiam.configura.annotation.merge.Merge;
 import me.whereareiam.configura.type.merge.WhenPresent;
+import me.whereareiam.socialismus.service.spy.SpySettings;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -45,6 +46,10 @@ public class RoomsterSettings {
 	 * What happens to rooms nobody writes in.
 	 */
 	private Unused unused = new Unused();
+	/**
+	 * Whether and which staff may read rooms they are not in.
+	 */
+	private SpySettings spy = new SpySettings();
 	/**
 	 * Who may do everything in every room without being its member, checked with the part sender.
 	 */

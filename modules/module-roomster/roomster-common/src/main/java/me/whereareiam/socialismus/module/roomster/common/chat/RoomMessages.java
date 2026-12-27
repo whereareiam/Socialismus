@@ -24,6 +24,7 @@ import me.whereareiam.socialismus.module.roomster.common.CommandLines;
 import me.whereareiam.socialismus.module.roomster.common.member.Preferences;
 import me.whereareiam.socialismus.module.roomster.common.room.RoomActivity;
 import me.whereareiam.socialismus.module.roomster.common.room.RoomDirectory;
+import me.whereareiam.socialismus.service.spy.SpyTopic;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -88,6 +89,7 @@ public class RoomMessages implements EventListener {
 		if (!mayWrite(sender, room.get())) return refuse(message, messages.writing().refused(room.get().getName()));
 
 		message.setAttribute(RoomReference.ATTRIBUTE, RoomReference.to(room.get()));
+		message.setAttribute(SpyTopic.ATTRIBUTE, SpyTopic.of(SpiedRooms.ID, room.get().getName()));
 		message.setConfidential(room.get().getVisibility() == RoomVisibility.PRIVATE);
 		activity.touch(room.get().getId());
 

@@ -161,16 +161,6 @@ public class DialogueConditions implements EventListener {
 	}
 
 	/**
-	 * Checks whether a player's private messages are hidden from spies: {@code moderation.spy.exempt}.
-	 *
-	 * @param player the player
-	 * @return whether spies never see their messages
-	 */
-	public boolean hiddenFromSpies(@NotNull SocialismusPlayer player) {
-		return meets(DialoguePlaces::getHiddenFromSpies, player);
-	}
-
-	/**
 	 * Chooses the style a sender writes private messages with: the last of {@code messaging.styles} whose conditions
 	 * they meet, on the sender's server.
 	 *

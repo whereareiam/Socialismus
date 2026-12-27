@@ -4,6 +4,8 @@ import com.google.inject.Singleton;
 import me.whereareiam.configura.merge.defaults.DefaultsProvider;
 import me.whereareiam.socialismus.model.condition.ConditionLists;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
+import me.whereareiam.socialismus.module.dialogue.common.moderation.SpiedMessages;
+import me.whereareiam.socialismus.service.spy.SpySettings;
 
 import java.time.Duration;
 import java.util.List;
@@ -45,14 +47,7 @@ public class DialogueSettingsDefaults implements DefaultsProvider<DialogueSettin
 		control.setIgnore(ignore);
 		config.setControl(control);
 
-		DialogueSettings.Moderation.Spy spy = new DialogueSettings.Moderation.Spy();
-		spy.setEnabled(true);
-		spy.setExempt(ConditionLists.permission("socialismus.dialogue.spy.exempt"));
-
-		DialogueSettings.Moderation moderation = new DialogueSettings.Moderation();
-		moderation.setSpy(spy);
-		moderation.setPrivacy(false);
-		config.setModeration(moderation);
+		config.setSpy(SpySettings.defaults(SpiedMessages.ID, true, SpySettings.Repeat.JOIN));
 
 		return config;
 	}

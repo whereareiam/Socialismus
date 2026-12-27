@@ -1,0 +1,79 @@
+---
+title: Spying
+description: How staff read chats, rooms and private messages that do not reach them, and what players are told about it.
+---
+
+With `/socialspy`, staff read what players write elsewhere: local chat far away, rooms they are not in, and private messages. Each feature has its own switch, and can tell players that staff can read along.
+
+## Commands
+
+| Command | What it does |
+|---------|--------------|
+| `/socialspy` | watches everything you may, or stops when you watch any of it |
+| `/socialspy <subject>` | watches all of a subject, or stops |
+| `/socialspy <subject> <detail>` | watches one part of it, or stops |
+
+| Subject | Of | Detail |
+|---------|----|--------|
+| `chats` | Socialismus | a chat, such as `local` |
+| `messages` | Dialogue | a player who writes or receives them |
+| `rooms` | Roomster | a room |
+
+Naming a part while you watch the whole subject leaves only that part. You can watch several parts.
+
+Staff see only what did not reach them anyway, marked with `[Spy]`. What they turned off, muted or ignored is not shown, and neither is a message that was held back and reached nobody.
+
+With SocialismusNetwork, staff read along from any server, and what they watch is remembered there too. SocialismusDatabase keeps it after a restart.
+
+## Settings
+
+Each feature has a `spy` block in its own file:
+
+| File | Subject | Notice by default |
+|------|---------|-------------------|
+| `chat/settings.yml` | `chats` | off |
+| `modules/dialogue/settings.yml` | `messages` | on, `JOIN` |
+| `modules/roomster/settings.yml` | `rooms` | on, `ALWAYS` |
+
+```yaml
+spy:
+  enabled: true
+  notice:
+    enabled: true
+    repeat: "JOIN"
+  requires:
+    - permission: "socialismus.spy.messages"
+  exempt:
+    - permission: "socialismus.spy.exempt"
+```
+
+| Setting | What it does |
+|---------|--------------|
+| `enabled` | whether anyone can read along; `false` keeps the feature private and tells nobody anything |
+| `notice.enabled` | whether players are told that staff can read what they write |
+| `notice.repeat` | how often: `ONCE` ever, `JOIN` once each time they join, or `ALWAYS` |
+| `requires` | [conditions](../conditions/index.mdx) for staff to read along; an empty list allows everyone who may use the command |
+| `exempt` | whose texts are never read. An empty list hides everyone's |
+
+The notice says that staff *can* read, not that someone does. Players hear it when they write in a chat that does not reach everyone, when they send or receive a private message, and when they make or join a room. Exempt players are told nothing.
+
+To keep staff out of one chat only, turn it off in the chat's file:
+
+```yaml
+parameters:
+  spyable: false
+```
+
+In the chat of rooms, `modules/roomster/chat.yml`, it keeps staff out of every room. Rooms are a subject of their own, so `/socialspy chats rooms` shows nothing; use `/socialspy rooms`.
+
+## Permissions
+
+| Permission | For |
+|------------|-----|
+| `socialismus.spy` | the command |
+| `socialismus.spy.chats`, `socialismus.spy.messages`, `socialismus.spy.rooms` | reading each subject |
+| `socialismus.spy.exempt` | never being read; operators have it unless a permission plugin says otherwise |
+
+## Texts
+
+The command's texts, the `[Spy]` mark and the notice of chats are `spy.*` in `languages/<language>/spy.yml`. Dialogue's and Roomster's notices are `spy.notice` in their own language files, and private messages keep a format of their own for staff in `modules/dialogue/formats/`.

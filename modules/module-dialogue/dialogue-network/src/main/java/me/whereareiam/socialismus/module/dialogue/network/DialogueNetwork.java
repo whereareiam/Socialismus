@@ -7,7 +7,7 @@ import me.whereareiam.socialismus.module.dialogue.common.DialogueNotices;
 import me.whereareiam.socialismus.module.dialogue.common.delivery.LocalDelivery;
 import me.whereareiam.socialismus.module.dialogue.common.delivery.MessageRenderer;
 import me.whereareiam.socialismus.module.dialogue.common.delivery.RemoteDeliveries;
-import me.whereareiam.socialismus.module.dialogue.common.moderation.Spying;
+import me.whereareiam.socialismus.module.dialogue.common.moderation.MessageSpying;
 import me.whereareiam.socialismus.module.dialogue.common.store.DialogueStores;
 import me.whereareiam.socialismus.module.dialogue.network.store.ReplicatedConversationStore;
 import me.whereareiam.socialismus.module.dialogue.network.store.ReplicatedIgnoreStore;
@@ -32,7 +32,7 @@ public final class DialogueNetwork {
 
 	private DialogueNetwork(@NotNull Injector injector, @NotNull NetworkService network) {
 		this.injector = injector;
-		this.spyCopies = new SpyCopies(network, injector.getInstance(Spying.class));
+		this.spyCopies = new SpyCopies(network, injector.getInstance(MessageSpying.class));
 
 		injector.getInstance(DialogueStores.class).use(
 				new ReplicatedPreferencesStore(network.replication()),

@@ -9,7 +9,6 @@ import me.whereareiam.socialismus.module.dialogue.api.ConversationStore;
 import me.whereareiam.socialismus.module.dialogue.api.DialogueService;
 import me.whereareiam.socialismus.module.dialogue.api.IgnoreStore;
 import me.whereareiam.socialismus.module.dialogue.api.MessageControlService;
-import me.whereareiam.socialismus.module.dialogue.api.MessageModerationService;
 import me.whereareiam.socialismus.module.dialogue.api.PreferencesStore;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueCommands;
 import me.whereareiam.socialismus.module.dialogue.api.model.config.DialogueSettings;
@@ -22,7 +21,6 @@ import me.whereareiam.socialismus.module.dialogue.common.config.provider.Dialogu
 import me.whereareiam.socialismus.module.dialogue.common.config.provider.MessagingFormatsProvider;
 import me.whereareiam.socialismus.module.dialogue.common.config.provider.ModerationFormatsProvider;
 import me.whereareiam.socialismus.module.dialogue.common.control.DefaultMessageControlService;
-import me.whereareiam.socialismus.module.dialogue.common.moderation.DefaultMessageModerationService;
 import me.whereareiam.socialismus.module.dialogue.common.store.SelectedConversationStore;
 import me.whereareiam.socialismus.module.dialogue.common.store.SelectedIgnoreStore;
 import me.whereareiam.socialismus.module.dialogue.common.store.SelectedPreferencesStore;
@@ -58,7 +56,6 @@ public class CommonConfiguration extends AbstractModule {
 		bind(PreferencesStore.class).to(SelectedPreferencesStore.class);
 		bind(IgnoreStore.class).to(SelectedIgnoreStore.class);
 		bind(MessageControlService.class).to(DefaultMessageControlService.class);
-		bind(MessageModerationService.class).to(DefaultMessageModerationService.class);
 	}
 
 	@Provides

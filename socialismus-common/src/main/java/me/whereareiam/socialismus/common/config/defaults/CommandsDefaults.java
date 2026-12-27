@@ -112,6 +112,21 @@ public class CommandsDefaults implements DefaultsProvider<Commands> {
 				.arguments(Map.of("chat", "Chat"))
 				.build();
 
+		CommandDefinition spy = CommandDefinition.builder()
+				.enabled(true)
+				.aliases(List.of("socialspy", "spy"))
+				.permission("socialismus.spy")
+				.description("Read what others write that does not reach you, or stop")
+				.usage("{alias} [subject] [detail]")
+				.cooldown(CommandDefinition.Cooldown.builder()
+						.enabled(false)
+						.duration(0)
+						.group("global")
+						.build())
+				.arguments(Map.of("subject", "Subject", "detail", "Detail"))
+				.build();
+
+		commands.getCommands().put("spy", spy);
 		commands.getCommands().put("clear", clear);
 		commands.getCommands().put("toggle", toggle);
 		return commands;

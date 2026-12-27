@@ -5,6 +5,7 @@ import me.whereareiam.socialismus.common.chat.broadcast.ChatBroadcastPolicy;
 import me.whereareiam.socialismus.common.chat.broadcast.ChatBroadcaster;
 import me.whereareiam.socialismus.common.chat.processor.ChatMessageProcessor;
 import me.whereareiam.socialismus.common.chat.processor.FormattedChatMessageProcessor;
+import me.whereareiam.socialismus.common.chat.spy.ChatSpying;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.event.chat.ChatBroadcastEvent;
 import me.whereareiam.socialismus.event.chat.ChatReceivedEvent;
@@ -27,13 +28,15 @@ class ChatCoordinatorTest {
 	private final ChatHistoryContainerService chatHistory = mock(ChatHistoryContainerService.class);
 	private final ChatBroadcaster chatBroadcaster = mock(ChatBroadcaster.class);
 	private final EventManager eventManager = mock(EventManager.class);
+	private final ChatSpying spying = mock(ChatSpying.class);
 	private final ChatCoordinator coordinator = new ChatCoordinator(
 			formattedChatMessageProcessor,
 			chatHistory,
 			chatMessageProcessor,
 			chatBroadcaster,
 			mock(ChatBroadcastPolicy.class),
-			eventManager
+			eventManager,
+			spying
 	);
 
 	@BeforeEach
@@ -100,6 +103,7 @@ class ChatCoordinatorTest {
 		coordinator.relay(relayed);
 
 		assertEquals(format, processed.getFormat());
+		verify(spying).missed(processed);
 	}
 
 	private void processesTo(FormattedChatMessage formatted) {

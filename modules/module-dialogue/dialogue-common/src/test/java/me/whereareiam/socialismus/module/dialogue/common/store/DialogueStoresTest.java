@@ -37,9 +37,9 @@ class DialogueStoresTest {
 
 	@Test
 	void memoryForgetsAPlayerWithoutPreferences() {
-		preferences.update(ALICE, current -> current.withSpying(true));
-		preferences.update(ALICE, current -> current.withSpying(false));
+		preferences.update(ALICE, current -> current.withMessagesOff(true));
+		preferences.update(ALICE, current -> current.withMessagesOff(false));
 
-		assertFalse(preferences.get(ALICE).isSpying());
+		assertFalse(preferences.get(ALICE).isMessagesOff());
 	}
 }

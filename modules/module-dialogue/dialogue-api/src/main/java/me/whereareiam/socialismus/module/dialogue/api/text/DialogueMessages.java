@@ -16,7 +16,7 @@ public interface DialogueMessages {
 
 	Control control();
 
-	Moderation moderation();
+	Spy spy();
 
 	Denied denied();
 
@@ -110,19 +110,21 @@ public interface DialogueMessages {
 		Message empty();
 	}
 
-	interface Moderation {
-		Spy spy();
-	}
-
+	/**
+	 * Staff reading private messages.
+	 */
 	interface Spy {
-		@Default("{@messages.prefix}<white>You now see the private messages of others.")
-		Message on();
+		/**
+		 * What {@code /socialspy} calls them.
+		 */
+		@Default("private messages")
+		Message name();
 
-		@Default("{@messages.prefix}<white>You no longer see the private messages of others.")
-		Message off();
-
-		@Default("{@messages.prefix}<white>Private messages cannot be seen by others here.")
-		Message unavailable();
+		/**
+		 * What those who write and receive them are told.
+		 */
+		@Default("{@messages.prefix}<white>Staff can read private messages.")
+		Message notice();
 	}
 
 	/**

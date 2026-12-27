@@ -10,6 +10,7 @@ import me.whereareiam.socialismus.module.dialogue.common.TestDialogueConditions;
 import me.whereareiam.socialismus.module.dialogue.common.store.InMemoryIgnoreStore;
 import me.whereareiam.socialismus.module.dialogue.common.store.InMemoryPreferencesStore;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
+import me.whereareiam.socialismus.service.spy.Spying;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +37,7 @@ class DefaultMessageControlServiceTest {
 		when(playerRegistry.getPlayerData(anyString())).thenReturn(Optional.empty());
 		when(playerRegistry.getPlayerData("bob")).thenReturn(Optional.of(bob));
 		when(playerRegistry.getPlayerData("alice")).thenReturn(Optional.of(alice));
-		service = new DefaultMessageControlService(() -> settings, toggles, ignores, new SenderPrivileges(TestDialogueConditions.bound(settings)), playerRegistry, notices);
+		service = new DefaultMessageControlService(() -> settings, toggles, ignores, new SenderPrivileges(TestDialogueConditions.bound(settings), mock(Spying.class)), playerRegistry, notices);
 	}
 
 	@Test

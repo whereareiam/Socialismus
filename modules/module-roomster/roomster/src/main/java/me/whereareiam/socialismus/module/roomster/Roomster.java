@@ -33,6 +33,7 @@ import me.whereareiam.socialismus.module.roomster.common.chat.RoomFocus;
 import me.whereareiam.socialismus.module.roomster.common.chat.RoomMessages;
 import me.whereareiam.socialismus.module.roomster.common.chat.RoomPlaceholder;
 import me.whereareiam.socialismus.module.roomster.common.chat.RoomsChat;
+import me.whereareiam.socialismus.module.roomster.common.chat.SpiedRooms;
 import me.whereareiam.socialismus.module.roomster.common.condition.MemberCondition;
 import me.whereareiam.socialismus.module.roomster.common.condition.RoomsterConditions;
 import me.whereareiam.socialismus.module.roomster.common.config.RoomsChatConfig;
@@ -49,6 +50,7 @@ import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.Scheduler;
 import me.whereareiam.socialismus.service.chat.render.ChatPlaceholderResolver;
 import me.whereareiam.socialismus.service.resource.ResourceProvider;
+import me.whereareiam.socialismus.service.spy.Spying;
 import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.store.Stores;
 import me.whereareiam.socialismus.writing.Writings;
@@ -95,6 +97,7 @@ public class Roomster implements SocialisticModule, ResourceProvider {
 		context.conditions().register(injector.getInstance(MemberCondition.class));
 		// A list that cannot be bound stops the module, naming the list.
 		injector.getInstance(RoomsterConditions.class).bind();
+		injector.getInstance(Spying.class).add(injector.getInstance(SpiedRooms.class));
 		injector.getInstance(Writings.class).addPlace(RoomName.PLACE);
 		injector.getInstance(CommandRegistrar.class).registerCommands();
 		if (isEnabled(NETWORK))
@@ -116,6 +119,7 @@ public class Roomster implements SocialisticModule, ResourceProvider {
 	public void disable() {
 		parentInjector.getInstance(Scheduler.class).cancelByModule(ID);
 		injector.getInstance(RoomFocus.class).close();
+		injector.getInstance(Spying.class).remove(SpiedRooms.ID);
 		injector.getInstance(Writings.class).removePlace(RoomName.PLACE);
 		listeners().forEach(eventManager()::unregister);
 		placeholders().unregister(injector.getInstance(RoomPlaceholder.class));
@@ -157,6 +161,7 @@ public class Roomster implements SocialisticModule, ResourceProvider {
 				injector.getInstance(RoomsterConditions.class),
 				injector.getInstance(RoomsChat.class),
 				injector.getInstance(RoomMessages.class),
+				injector.getInstance(SpiedRooms.class),
 				injector.getInstance(Capacity.class)
 		);
 	}

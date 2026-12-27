@@ -94,6 +94,7 @@ modules/module-essentials/
 - a module sees of Socialismus only the packages `ModuleHostFactory` exports: Socialismus's own, the libraries it provides and the server's API; a new library modules use joins that list
 - text players write passes the handlers of `Writings` (`me.whereareiam.socialismus.writing`) once, on the writer's server, before it is sent: a module that checks or changes text adds a `WritingHandler` for its step (`ADMIT`, `MODERATE`, `SWAP`, `TAG`, `COLOUR`), never a chat worker, and a module in which players write something of its own hands it in under a `WritingPlace` named `<module id>:<name>`, such as `dialogue:private`, which is `confidential()` when only its writer and readers may see it, while `ChatMessage.setConfidential(true)` says so for one chat message, so whoever reports on a text asks `Writing.isConfidential()`; neither side knows the other
 - a module that switches a player's chat to something of its own, as Dialogue does for a conversation and Roomster for a room, hands `ChatFocus` (`service.chat.focus`) a `FocusTarget` instead of listening for the chat, so a player's chat goes to one place at a time, and calls `close("<module id>")` when it stops
+- staff read what does not reach them through `Spying` (`service.spy`) alone: a module adds a `SpySubject` with a `spy` block of `SpySettings` in its file, removes it when it stops, and tells players with `notify`; a chat message that belongs to a subject of its own, such as a room, carries `SpyTopic.ATTRIBUTE`, and `ChatSpying` shows it
 - `socialismus-testing/fixture/` holds modules built only for the module journeys, such as one that exports a package and one that depends on it, and `plugin-moderator`, a Bukkit plugin that moderates the chat of the chat journeys
 
 ### Platforms
@@ -176,7 +177,7 @@ A merged pull request lands in the release draft as `* <title> ([#<number>](<url
 
 Areas for admins and players:
 
-`Chat`, `Commands`, `Configuration`, `Integrations`, `Messages`, `Modules`, `Placeholders`, `Platform`, `Synchronization`, `Updates`, `Chirper`, `Bubbler`, `Dialogue`, `Essentials`, `Mentionator`, `Chatter`, `Swapper`, `Colorizer`, `Warden`, `Roomster`, `SocialismusRedis`, `SocialismusChannelizer`, `SocialismusDatabase`, `SocialismusNetwork`, `SocialismusLink`, `Statistics`
+`Chat`, `Commands`, `Configuration`, `Integrations`, `Messages`, `Modules`, `Placeholders`, `Platform`, `Spying`, `Synchronization`, `Updates`, `Chirper`, `Bubbler`, `Dialogue`, `Essentials`, `Mentionator`, `Chatter`, `Swapper`, `Colorizer`, `Warden`, `Roomster`, `SocialismusRedis`, `SocialismusChannelizer`, `SocialismusDatabase`, `SocialismusNetwork`, `SocialismusLink`, `Statistics`
 
 - reuse an existing area whenever one fits; a new admin command is `Commands`, a new setting in a module's file belongs to that module's area
 - add a new area only for something admins recognise by that name, such as a new feature, module, or config file, and add it to this list in the same pull request

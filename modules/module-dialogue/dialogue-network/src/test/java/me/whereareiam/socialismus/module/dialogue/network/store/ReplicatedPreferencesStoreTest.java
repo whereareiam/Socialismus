@@ -27,27 +27,14 @@ class ReplicatedPreferencesStoreTest {
 	}
 
 	@Test
-	void changesOfDifferentPreferencesOnTwoNodesBothHold() {
-		ReplicatedPreferencesStore lobby = new ReplicatedPreferencesStore(nodes.node("lobby").replication());
-		ReplicatedPreferencesStore survival = new ReplicatedPreferencesStore(nodes.node("survival").replication());
-
-		lobby.update(ALICE, current -> current.withMessagesOff(true));
-		survival.update(ALICE, current -> current.withSpying(true));
-
-		DialoguePreferences seen = lobby.get(ALICE);
-		assertTrue(seen.isMessagesOff());
-		assertTrue(seen.isSpying());
-	}
-
-	@Test
 	void undoingEveryPreferenceLeavesThePlayerWithNone() {
 		ReplicatedPreferencesStore lobby = new ReplicatedPreferencesStore(nodes.node("lobby").replication());
 		ReplicatedPreferencesStore survival = new ReplicatedPreferencesStore(nodes.node("survival").replication());
-		lobby.update(ALICE, current -> current.withSpying(true));
+		lobby.update(ALICE, current -> current.withMessagesOff(true));
 
-		DialoguePreferences undone = survival.update(ALICE, current -> current.withSpying(false));
+		DialoguePreferences undone = survival.update(ALICE, current -> current.withMessagesOff(false));
 
 		assertEquals(DialoguePreferences.NONE, undone);
-		assertFalse(lobby.get(ALICE).isSpying());
+		assertFalse(lobby.get(ALICE).isMessagesOff());
 	}
 }

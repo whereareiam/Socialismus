@@ -23,6 +23,8 @@ public interface RoomsterMessages {
 
 	ListingMessages listing();
 
+	Spy spy();
+
 	/**
 	 * The room of a message, as {@code {room}} in the rooms chat's format. A click makes it the reader's current one.
 	 */
@@ -217,5 +219,22 @@ public interface RoomsterMessages {
 
 		@Default("{@messages.prefix}<white>You see what is written in the room <gray>{room}</gray> again.")
 		Message unmuted(String room);
+	}
+
+	/**
+	 * Staff reading rooms they are not in.
+	 */
+	interface Spy {
+		/**
+		 * What {@code /socialspy} calls them.
+		 */
+		@Default("rooms")
+		Message name();
+
+		/**
+		 * What who makes or joins a room is told.
+		 */
+		@Default("{@messages.prefix}<white>Staff can read what is written in the room <gray>{room}</gray>.")
+		Message notice(String room);
 	}
 }

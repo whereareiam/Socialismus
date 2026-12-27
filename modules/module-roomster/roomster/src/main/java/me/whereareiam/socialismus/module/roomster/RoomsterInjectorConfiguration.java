@@ -16,6 +16,7 @@ import me.whereareiam.socialismus.service.chat.ChatOwnershipService;
 import me.whereareiam.socialismus.service.chat.focus.ChatFocus;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.container.ChatContainerService;
+import me.whereareiam.socialismus.service.spy.Spying;
 import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.store.Stores;
 import me.whereareiam.socialismus.writing.Writings;
@@ -43,6 +44,7 @@ public class RoomsterInjectorConfiguration extends AbstractModule {
 				ChatCoordinationService.class,
 				ChatOwnershipService.class,
 				ChatFocus.class,
+				Spying.class,
 				Writings.class
 		).forEach(this::share);
 		bind(new TypeLiteral<Registry<Reloadable>>() {}).toInstance(parent.getInstance(Key.get(new TypeLiteral<Registry<Reloadable>>() {})));
