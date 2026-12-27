@@ -75,6 +75,8 @@ include(":fixture-module-slow")
 project(":fixture-module-slow").projectDir = file("socialismus-testing/fixture/module-slow")
 include(":fixture-module-withholder")
 project(":fixture-module-withholder").projectDir = file("socialismus-testing/fixture/module-withholder")
+include(":fixture-module-messenger")
+project(":fixture-module-messenger").projectDir = file("socialismus-testing/fixture/module-messenger")
 include(":fixture-plugin-moderator")
 project(":fixture-plugin-moderator").projectDir = file("socialismus-testing/fixture/plugin-moderator")
 

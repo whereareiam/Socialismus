@@ -198,7 +198,7 @@ as a container process of the network (`containers = Container.REDIS`), so those
 - [x] A server behind a proxy learns its name, so a `server` condition judges its players
 - [x] `/msg` reaches a player on another backend, and the sender sees it once that backend confirms
 - [x] A chat a player turned off on one backend stays off after they switch to another
-- [ ] A private message to a player on no backend fails once `messaging.confirmation` has passed
+- [x] A private message to a player on no backend waits; they are told once on joining, not on switching, and read it on any backend
 
 ## modules
 
@@ -226,7 +226,12 @@ SocialismusRedis and SocialismusChannelizer, which carry chat between servers, a
 
 - [x] `/msg` delivers a private message and confirms it to the sender
 - [x] `/reply` answers the last conversation partner
-- [x] Messaging an offline player fails with a reason
+- [x] Messaging an unknown player fails with a reason
+- [x] A message to a player who is away waits; they are told on joining, read it with `/unread <player>` and are not told again
+- [x] Replying reads what waited from that player
+- [x] With `messaging.offline.enabled: false`, the sender is told the player is not online and nothing waits
+- [x] A player who renamed reads what was sent under their old name, and whoever took that name never does
+- [x] Another module's message system handles the messages, also to someone who is no player, until it withdraws
 - [x] `/reply` without a conversation fails with a reason
 - [x] A private message takes the last format whose conditions its participants meet
 - [x] `messaging.requires` and `messaging.reaches` refuse a message to a player they exclude
@@ -240,7 +245,7 @@ SocialismusRedis and SocialismusChannelizer, which carry chat between servers, a
 - [x] With `control.ignore.includesChat`, ignoring a player hides their chat as well
 - [x] `/socialspy` shows staff the private messages of others, whose sender and recipient are told once that staff can read them; with `spy.enabled: false` nobody spies
 - [x] `/socialspy messages <player>` shows only the private messages of that player
-- [ ] Toggles and ignores outlive a restart with SocialismusDatabase
+- [x] Messages that wait, toggles and ignores outlive a restart with SocialismusDatabase
 - [ ] A player hidden from the sender, such as by a vanish plugin, looks offline to them **needs a vanish plugin on the test server**
 - [ ] Clicking a received message suggests a reply to its sender **needs Anvil**: players see messages as plain text, without their click events
 - [ ] `/reply` to a conversation older than `messaging.reply.timeout` lists the recent conversations

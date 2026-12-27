@@ -23,6 +23,8 @@ dependencies {
     // Socialismus's configuration models, to write a server's files through them.
     anvilImplementation(projects.socialismusApi)
     anvilImplementation(libs.annotations)
+    // Stands for Mojang's session server in the journeys whose players have accounts.
+    anvilImplementation(libs.anvil.yggdrasil.mock)
     anvilImplementation(libs.conditia.adapter.configura)
     anvilImplementation(libs.conditia.api)
     anvilImplementation(libs.configura)
@@ -190,6 +192,7 @@ anvil {
     artifact("module-journey-faulty", shadedJar(projects.fixtureModuleFaulty))
     artifact("module-journey-slow", shadedJar(projects.fixtureModuleSlow))
     artifact("module-journey-withholder", shadedJar(projects.fixtureModuleWithholder))
+    artifact("module-journey-messenger", shadedJar(projects.fixtureModuleMessenger))
     artifact("plugin-journey-moderator", packagedJar(projects.fixturePluginModerator, "runtimeElements"))
     artifact("packetevents", thirdPartyPlugin(libs.journey.packetevents))
     artifact("placeholderapi", thirdPartyPlugin(libs.journey.placeholderapi))

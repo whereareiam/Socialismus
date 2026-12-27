@@ -74,9 +74,12 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 			}
 			scenario.server(server.workspace(workspace.build()).build());
 		}
+		if (!network.proxied() && socialismus.accounts())
+			throw new IllegalArgumentException("Only a network with a proxy verifies accounts, not " + network);
 		if (!network.proxied()) return scenario.entrypoint(network.entryServer()).build();
 
 		MinecraftProxy.MinecraftProxyBuilder proxy = network.proxy();
+		if (socialismus.accounts()) proxy.onlineMode(true).sessionServer(Accounts.sessionServer());
 		for (String listener : socialismus.proxyListeners())
 			proxy.listener(listener);
 		if (network.socialismus().contains(Network.PROXY)) {
@@ -253,6 +256,7 @@ public final class SocialismusScenarios implements AnvilScenarioFactory<Socialis
 						Versions.MINECRAFT,
 						network.proxied() ? "velocity" + Versions.VELOCITY : "",
 						socialismus.statistics() ? "statistics" : "",
+						socialismus.accounts() ? "accounts" : "",
 						socialismus.downloads() ? "downloads" : "")
 				.filter(part -> !part.isBlank())
 				.collect(Collectors.joining("-"))

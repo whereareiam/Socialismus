@@ -143,6 +143,7 @@ commandant = { group = "me.whereareiam", name = "commandant", version.ref = "com
 commandant-api = { group = "me.whereareiam", name = "commandant-api", version.ref = "commandant" }
 strata = { group = "me.whereareiam", name = "strata", version.ref = "strata" }
 strata-api = { group = "me.whereareiam", name = "strata-api", version.ref = "strata" }
+anvil-yggdrasil-mock = { group = "me.whereareiam.anvil", name = "yggdrasil-mock", version.ref = "anvil" }
 anvil-protocol-mcprotocol = { group = "me.whereareiam.anvil", name = "protocol-mcprotocol", version.ref = "anvil" }
 docker-java-core = { group = "com.github.docker-java", name = "docker-java-core", version.ref = "dockerJava" }
 docker-java-transport-zerodep = { group = "com.github.docker-java", name = "docker-java-transport-zerodep", version.ref = "dockerJava" }

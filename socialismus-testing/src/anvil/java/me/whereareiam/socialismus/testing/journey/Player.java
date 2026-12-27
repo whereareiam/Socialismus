@@ -4,6 +4,8 @@ import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.player.model.PlayerLogin;
 import me.whereareiam.anvil.api.player.model.PlayerProfile;
+import me.whereareiam.anvil.api.player.model.SessionIdentity;
+import me.whereareiam.anvil.api.player.type.AuthenticationMode;
 import me.whereareiam.anvil.api.process.ProcessConsole;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.capability.entities.Entities;
@@ -25,15 +27,17 @@ import me.whereareiam.anvil.capability.session.Session;
 import me.whereareiam.anvil.capability.sounds.SoundWatch;
 import me.whereareiam.anvil.capability.sounds.Sounds;
 import me.whereareiam.anvil.capability.sounds.model.HeardSound;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.text.model.Text;
+import me.whereareiam.socialismus.testing.environment.Accounts;
 import me.whereareiam.socialismus.testing.environment.Network;
+import me.whereareiam.socialismus.testing.environment.Socialismus;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Predicate;
-import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.text.model.Text;
 
 /**
  * A player of a journey: joins the network, chats, runs commands and expects what reaches it. What it expects
@@ -99,10 +103,28 @@ public final class Player {
 	 */
 	@NotNull
 	public static Player joins(@NotNull ScenarioContext anvil, @NotNull String name) {
-		SimulatedPlayer player = anvil.players().create(PlayerOptions.builder()
-				.name(name)
-				.login(PlayerLogin.offline(name))
+		return joins(anvil, name, PlayerOptions.builder().name(name).login(PlayerLogin.offline(name)).build());
+	}
+
+	/**
+	 * Joins a network of {@link Socialismus#accounts()} with an account.
+	 *
+	 * @param anvil   the running network
+	 * @param account the account, from {@link Accounts}
+	 * @return the player, standing on the network's entry server
+	 */
+	@NotNull
+	public static Player joins(@NotNull ScenarioContext anvil, @NotNull SessionIdentity account) {
+		String name = account.username();
+
+		return joins(anvil, name, PlayerOptions.builder()
+				.name(name + "-" + account.uniqueId())
+				.login(PlayerLogin.session(AuthenticationMode.ONLINE, account))
 				.build());
+	}
+
+	private static Player joins(ScenarioContext anvil, String name, PlayerOptions options) {
+		SimulatedPlayer player = anvil.players().create(options);
 		String entry = Network.of(anvil).entryServer();
 		Player journey = new Player(anvil, name, player, entry);
 		PlayerWatch arrivals = anvil.processes().server(entry).capability(Players.class).watch();

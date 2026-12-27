@@ -32,7 +32,13 @@ public enum ModuleFixture {
 	JOURNEY_SLOW("module-journey-slow", "journey-slow"),
 
 	/** A module that cancels the broadcast of every message with {@code withhold} in it. */
-	JOURNEY_WITHHOLDER("module-journey-withholder", "journey-withholder");
+	JOURNEY_WITHHOLDER("module-journey-withholder", "journey-withholder"),
+
+	/**
+	 * A module that replaces Dialogue's message system with one a website shares, whose {@code Webster} answers from
+	 * outside the game and writes to whoever chats {@code post}, until a player chats {@code withdraw}.
+	 */
+	JOURNEY_MESSENGER("module-journey-messenger", "journey-messenger");
 
 	private final String artifact;
 	private final String id;
