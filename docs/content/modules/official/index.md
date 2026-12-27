@@ -12,3 +12,8 @@ Official modules are Socialismus modules maintained by Socialismus developers an
 - [Swapper](./swapper/index.mdx): emojis, phrases and links in place of what players type, with lists to look through
 - [Warden](./warden/index.mdx): rules on what players write: bad language, links, spam and capitals
 - [Roomster](./roomster/index.mdx): chat rooms players make themselves, private or public, with invites and roles
+
+Two paid modules add an AI of your choice to them:
+
+- [ChatterPlus](./chatter-plus/index.mdx): Chatter answers from what you wrote about your server
+- [WardenPlus](./warden-plus/index.mdx): Warden understands what a message means
