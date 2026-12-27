@@ -52,6 +52,13 @@ public class ChatterRules implements EventListener {
 
 	@SocialisticEvent
 	public void onReloaded(PluginReloadedEvent event) {
+		rebind();
+	}
+
+	/**
+	 * Binds the rules again; when they cannot be, those bound before stay and the console says why.
+	 */
+	public void rebind() {
 		try {
 			bind();
 		} catch (ConditionException | InvalidRuleException exception) {

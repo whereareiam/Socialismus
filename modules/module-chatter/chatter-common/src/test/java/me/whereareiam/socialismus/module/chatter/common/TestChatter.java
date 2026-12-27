@@ -1,5 +1,6 @@
 package me.whereareiam.socialismus.module.chatter.common;
 
+import com.google.inject.Provider;
 import me.whereareiam.conditia.Conditions;
 import me.whereareiam.conditia.adapter.configura.ConditiaFeature;
 import me.whereareiam.conditia.adapter.configura.ConfiguraSettings;
@@ -118,6 +119,13 @@ public final class TestChatter {
 		bound.bind();
 
 		return bound;
+	}
+
+	/**
+	 * Chatter's rules, read from elsewhere, such as from files.
+	 */
+	public static ChatterRules rulesFrom(Provider<List<AnswerRule>> source) {
+		return new ChatterRules(conditions(), texts().conditionTexts(), mock(AnswerSources.class), source);
 	}
 
 	public static ChatMessage message(SocialismusPlayer sender, String text) {

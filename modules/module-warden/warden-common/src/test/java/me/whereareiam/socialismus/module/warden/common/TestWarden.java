@@ -1,5 +1,6 @@
 package me.whereareiam.socialismus.module.warden.common;
 
+import com.google.inject.Provider;
 import me.whereareiam.conditia.Conditions;
 import me.whereareiam.conditia.adapter.configura.ConditiaFeature;
 import me.whereareiam.conditia.adapter.configura.ConfiguraSettings;
@@ -80,6 +81,7 @@ public final class TestWarden {
 	public final StaffNotices notices;
 	public final WardenRules rules;
 
+	private final RuleBinder binder;
 	private final List<SocialismusPlayer> online = new ArrayList<>();
 	private final Clock clock = mock(Clock.class);
 	private Instant now = Instant.parse("2026-12-26T12:00:00Z");
@@ -95,7 +97,7 @@ public final class TestWarden {
 
 		checks = new DefaultChecks(clock);
 		offences = new DefaultOffenceService(new DefaultStores(new SerializationServiceAdapter()), () -> settings, clock);
-		RuleBinder binder = new RuleBinder(conditions(), texts.conditionTexts(), checks, CONFIGURA);
+		binder = new RuleBinder(conditions(), texts.conditionTexts(), checks, CONFIGURA);
 		rules = new WardenRules(binder, checks, offences, () -> written, () -> dictionaries, () -> settings);
 		notices = new StaffNotices(rules, players, texts, new GeneratedWardenMessages(), () -> settings, clock);
 		Reactions reactions = new Reactions(new DefaultPlayerCommands(platform), notices, history, new GeneratedWardenMessages(), () -> settings);
@@ -120,6 +122,13 @@ public final class TestWarden {
 		rules.bind();
 
 		return this;
+	}
+
+	/**
+	 * Rules read from elsewhere, such as from files, beside those of this server.
+	 */
+	public WardenRules rulesFrom(Provider<List<WardenRule>> source) {
+		return new WardenRules(binder, checks, offences, source, () -> dictionaries, () -> settings);
 	}
 
 	public void later(Duration time) {

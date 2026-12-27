@@ -12,6 +12,7 @@ import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.model.resource.ProvidedResource;
 import me.whereareiam.socialismus.module.ModuleContext;
 import me.whereareiam.socialismus.module.SocialisticModule;
+import me.whereareiam.socialismus.module.chatter.api.AnswerFiles;
 import me.whereareiam.socialismus.module.chatter.api.ChatterResources;
 import me.whereareiam.socialismus.module.chatter.api.model.config.ChatterCommands;
 import me.whereareiam.socialismus.module.chatter.api.model.config.ChatterSettings;
@@ -90,7 +91,10 @@ public class Chatter implements SocialisticModule, ResourceProvider {
 
 	@Override
 	public @NotNull List<ProvidedResource<?>> provideResources() {
-		return List.of(ProvidedResource.of(ChatterResources.SOURCES, injector.getInstance(AnswerSources.class)));
+		return List.of(
+				ProvidedResource.of(ChatterResources.SOURCES, injector.getInstance(AnswerSources.class)),
+				ProvidedResource.of(ChatterResources.ANSWERS, injector.getInstance(AnswerFiles.class))
+		);
 	}
 
 	private List<EventListener> listeners() {

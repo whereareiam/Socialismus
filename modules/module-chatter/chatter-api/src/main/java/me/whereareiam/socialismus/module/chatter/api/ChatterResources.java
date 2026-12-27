@@ -17,6 +17,12 @@ public final class ChatterResources {
 	public static final ResourceKey<AnswerSources> SOURCES =
 			ResourceKey.create("chatter", "sources", AnswerSources.class);
 
+	/**
+	 * The files of {@code answers/}, for the answers a module brings with its source.
+	 */
+	public static final ResourceKey<AnswerFiles> ANSWERS =
+			ResourceKey.create("chatter", "answers", AnswerFiles.class);
+
 	private ChatterResources() {
 	}
 }

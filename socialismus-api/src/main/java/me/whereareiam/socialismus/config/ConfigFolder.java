@@ -7,6 +7,7 @@ import me.whereareiam.socialismus.logging.Logger;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -55,6 +56,28 @@ public final class ConfigFolder {
 			Logger.severe(failure, "Could not read the folder %s", folder);
 			return List.of();
 		}
+	}
+
+	/**
+	 * Adds a file to a folder, unless it holds one of that name.
+	 *
+	 * @param configura writes the file
+	 * @param folder    the folder
+	 * @param name      the file's name without its ending
+	 * @param file      the file
+	 * @return whether it was written
+	 * @throws UncheckedIOException when the folder cannot be read or made
+	 */
+	public static boolean add(@NotNull Configura configura, @NotNull Path folder, @NotNull String name, @NotNull Object file) {
+		try {
+			Files.createDirectories(folder);
+			if (names(folder).contains(name)) return false;
+		} catch (IOException failure) {
+			throw new UncheckedIOException("Could not read the folder " + folder, failure);
+		}
+
+		configura.write(folder.resolve(name), file);
+		return true;
 	}
 
 	private static List<String> names(Path folder) throws IOException {

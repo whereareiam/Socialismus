@@ -210,6 +210,12 @@ A rule uses it as any other:
       mymodule:toxicity: { above: 0.8 }
 ```
 
+A module can also bring that rule itself, on its first start, for admins to edit. `add` writes `rules/toxicity.yml`, unless there is one, and puts it in force:
+
+```java
+resources.get(WardenResources.RULES).orElseThrow().add("toxicity", List.of(rule));
+```
+
 A detector runs on the thread the text arrives on, so one that waits for a service answers with `Detection.later`. The text is sent meanwhile; if it broke the rule, a chat message is removed from the chat, and the player and the staff are told. A detector that names the parts it found with `Detection.of(...)`, and whose check says `isCensoring()`, can be used with `outcome: censor`.
 
 Without its module, the rule is off and the console says so. Unregister the check when your module stops. A module in which players write something of its own hands it to Socialismus's `Writings`, and Warden's rules hold there too; see [Writing a module](../../../developer/writing-a-module/index.mdx).

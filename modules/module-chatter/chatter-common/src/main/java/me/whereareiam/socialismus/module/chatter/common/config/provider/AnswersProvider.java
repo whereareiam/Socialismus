@@ -10,6 +10,7 @@ import me.whereareiam.socialismus.module.chatter.api.model.AnswerRule;
 import me.whereareiam.socialismus.module.chatter.common.config.defaults.AnswersDefaults;
 import me.whereareiam.socialismus.module.chatter.common.config.dynamic.AnswersConfig;
 import me.whereareiam.socialismus.registry.base.Registry;
+import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -23,6 +24,20 @@ public class AnswersProvider extends ConfigProvider<List<AnswerRule>> {
 	@Inject
 	public AnswersProvider(@Named("workingPath") Path workingPath, Registry<Reloadable> registry) {
 		super(workingPath, "answers", listType(), registry);
+	}
+
+	/**
+	 * Adds a file of answers, unless there is one of that name, and reads the folder again.
+	 *
+	 * @param name    the file's name without its ending
+	 * @param answers its answers
+	 * @return whether it was written
+	 */
+	public boolean add(@NotNull String name, @NotNull List<AnswerRule> answers) {
+		if (!ConfigFolder.add(configura(), getPath(), name, new AnswersConfig(answers))) return false;
+
+		reload();
+		return true;
 	}
 
 	@Override

@@ -144,4 +144,10 @@ An answer names it in `source` and shows its text as `{answer}`, always as plain
       - content: { matches: "\\?$" }
 ```
 
+A module can also bring that answer itself, on its first start, for admins to edit. `add` writes `answers/faq.yml`, unless there is one, and puts it in force:
+
+```java
+resources.get(ChatterResources.ANSWERS).orElseThrow().add("faq", List.of(rule));
+```
+
 Without its module, the answer is off and the console says so. When the source has no answer or fails, the chat stays silent and `/ask` says that nothing fits. Unregister the source when your module stops.
