@@ -61,6 +61,16 @@ of those servers do, and `@MinecraftVersions` skips a journey
 at the versions it does not apply to, such as text display bubbles before 1.19.4. Anvil's players
 speak no 1.20.4, 1.21.4, 1.21.5 or 1.21.10, so the PAPER jar's oldest version, 1.21.10, is tested at 1.21.11, and Anvil starts no Folia yet.
 
+## Downloads
+
+A journey downloads nothing from Maven Central, except the one about a new server's downloads
+(`LibrariesTest`, on one Paper server), which declares `@Socialismus(downloads = true)`. The build collects every library Socialismus and its modules
+load at runtime, and each server starts with them; a server that still downloads one fails its journey and
+names the library. `./gradlew :socialismus-testing:anvilDownload --scenario=pinned-servers` fetches the servers
+of the whole matrix and the libraries of Anvil's players into Anvil's cache without starting any. On GitHub
+the `Prepare` job does both once, and every journey job reads the result. Only the images of the containers, such as
+Redis, are downloaded by each job, with `anvilDownload --scenario=containers`, since Docker keeps them.
+
 ## What Anvil can observe
 
 Players send chat and commands and receive chat as plain text, including action bars sent as chat,
@@ -152,6 +162,7 @@ One server unless stated otherwise.
 - [x] The game's quit message is hidden when `vanilla.quitMessage` is off
 - [x] NeoForge servers behind a Velocity proxy share chat, private messages and tags; the journeys of `sync` and `mentionator` run on them
 - [x] A server and a proxy send how they are set up and their own errors, and nothing players wrote or a third-party module did
+- [x] A new server downloads the libraries of Socialismus and its modules; on Paper only, so a run asks Maven Central for them once
 - [ ] The BUKKIT jar on Paper 1.21.10 or newer recommends the PAPER jar
 - [ ] The PAPER jar refuses to start on Paper below 1.21.10 with a reason
 

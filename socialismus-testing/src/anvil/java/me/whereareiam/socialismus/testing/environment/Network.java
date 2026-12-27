@@ -153,6 +153,17 @@ public enum Network {
 	}
 
 	/**
+	 * Returns the folders a process that runs Socialismus keeps downloaded libraries in, relative to its workspace:
+	 * Socialismus's own, and on NeoForge the one of Attache's locator.
+	 */
+	@NotNull
+	public List<String> libraryFolders(@NotNull String process) {
+		String own = data(process) + "/.libraries";
+
+		return Platform.CURRENT == Platform.NEOFORGE && !process.equals(PROXY) ? List.of(own, "attache/libraries") : List.of(own);
+	}
+
+	/**
 	 * Returns the folder a process of this network loads plugins from, relative to its workspace.
 	 */
 	@NotNull
@@ -165,7 +176,7 @@ public enum Network {
 		if (!runsOn(Platform.CURRENT))
 			throw new IllegalStateException("The servers of the network " + this + " do not run on " + Platform.CURRENT);
 
-		MinecraftServer.MinecraftServerBuilder server = Platform.CURRENT.server(name);
+		MinecraftServer.MinecraftServerBuilder server = Platform.CURRENT.server(name, Versions.MINECRAFT);
 		// Behind the proxy the backend runs no Socialismus, so it serves one network after another.
 		if (this == VELOCITY)
 			server.lifetime(ProcessLifetime.ENGINE);
@@ -178,7 +189,7 @@ public enum Network {
 		MinecraftProxy.MinecraftProxyBuilder proxy = MinecraftProxy.builder()
 				.name(PROXY)
 				.platform(Platforms.VELOCITY)
-				.distribution(Versions.velocity())
+				.distribution(Versions.velocity(Versions.VELOCITY))
 				.setting("advanced.login-ratelimit", "0")
 				// Journeys chat and run commands at once, which Velocity's command rate limit would drop.
 				.setting("advanced.command-rate-limit", "0")
