@@ -107,6 +107,7 @@ One server unless stated otherwise.
 - [ ] A `placeholder` condition, such as a balance `above` a number, selects the chat when PlaceholderAPI is installed
 - [x] The chat with the highest priority wins when several match
 - [x] A message takes the last format whose conditions its sender meets
+- [x] `/socialspy chats` shows staff the local chat that does not reach them, once each and marked, but not a chat with `spyable: false`
 - [x] A message whose sender meets none of its chat's formats gets the no-format message
 - [ ] A chat shows each recipient the format whose conditions they meet: Socialismus picks one
   format for the sender and does not read a format's recipient conditions yet
@@ -226,7 +227,8 @@ SocialismusRedis and SocialismusChannelizer, which carry chat between servers, a
 - [x] `/msgtoggle` turns private messages off, except from senders who meet `control.toggle.bypass`
 - [x] `/ignore <player>` keeps that player's private messages away, and `/ignore` lists the ignored players
 - [x] With `control.ignore.includesChat`, ignoring a player hides their chat as well
-- [x] `/socialspy` shows staff the private messages of others; privacy mode keeps spies out
+- [x] `/socialspy` shows staff the private messages of others, whose sender and recipient are told once that staff can read them; with `spy.enabled: false` nobody spies
+- [x] `/socialspy messages <player>` shows only the private messages of that player
 - [ ] Toggles and ignores outlive a restart with SocialismusDatabase
 - [ ] A player hidden from the sender, such as by a vanish plugin, looks offline to them **needs a vanish plugin on the test server**
 - [ ] Clicking a received message suggests a reply to its sender **needs Anvil**: players see messages as plain text, without their click events
@@ -333,6 +335,8 @@ Roomster's chat rooms, with its default files unless a journey writes its own.
 - [x] A public room is listed and joined without an invite; only players with the permission make one
 - [x] Rooms and their chat survive `/socialismus reload`
 - [x] With SocialismusNetwork, a player on another backend is invited, joins and reads the room there
+- [x] `/socialspy rooms` shows staff rooms they are not in, and who makes a room is told that they can
+- [x] With SocialismusNetwork, staff on another backend read the one room they watch
 - [x] With SocialismusDatabase, a room and its members are back after a restart
 
 ## database

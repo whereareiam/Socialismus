@@ -11,9 +11,11 @@ import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.commandant.exception.ExceptionHandlerRegistrar;
 import me.whereareiam.socialismus.command.definition.CommandDefinitionAdapter;
 import me.whereareiam.socialismus.command.executor.*;
+import me.whereareiam.socialismus.command.executor.SpyCommand;
 import me.whereareiam.socialismus.command.suggestion.ChatSuggestionProvider;
 import me.whereareiam.socialismus.command.suggestion.CrossPlayerProvider;
 import me.whereareiam.socialismus.command.suggestion.PlayerSuggestionProvider;
+import me.whereareiam.socialismus.command.suggestion.SpySuggestionProvider;
 import me.whereareiam.socialismus.lifecycle.RuntimeLifecycle;
 import me.whereareiam.socialismus.lifecycle.StartupPhase;
 import me.whereareiam.socialismus.model.CommandDefinition;
@@ -124,7 +126,8 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 				injector.getInstance(DebugCommand.class),
 				injector.getInstance(ReloadCommand.class),
 				injector.getInstance(ClearCommand.class),
-				injector.getInstance(ToggleCommand.class)
+				injector.getInstance(ToggleCommand.class),
+				injector.getInstance(SpyCommand.class)
 		);
 		ExceptionHandlerRegistrar.register(commandManager, SocialismusSender::send);
 	}
@@ -219,7 +222,8 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 		parser.parse(
 				injector.getInstance(PlayerSuggestionProvider.class),
 				injector.getInstance(CrossPlayerProvider.class),
-				injector.getInstance(ChatSuggestionProvider.class)
+				injector.getInstance(ChatSuggestionProvider.class),
+				injector.getInstance(SpySuggestionProvider.class)
 		);
 	}
 

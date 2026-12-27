@@ -4,6 +4,8 @@ import me.whereareiam.conditia.model.Requirements;
 import me.whereareiam.configura.merge.defaults.DefaultsProvider;
 import me.whereareiam.socialismus.model.condition.ConditionLists;
 import me.whereareiam.socialismus.module.roomster.api.model.config.RoomsterSettings;
+import me.whereareiam.socialismus.module.roomster.common.chat.SpiedRooms;
+import me.whereareiam.socialismus.service.spy.SpySettings;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -29,6 +31,7 @@ public class RoomsterSettingsDefaults implements DefaultsProvider<RoomsterSettin
 
 		settings.getUnused().setDelete(false);
 		settings.getUnused().setAfter(Duration.ofDays(30));
+		settings.setSpy(SpySettings.defaults(SpiedRooms.ID, true, SpySettings.Repeat.ALWAYS));
 		settings.setManage(ConditionLists.permission("socialismus.roomster.manage"));
 
 		return settings;

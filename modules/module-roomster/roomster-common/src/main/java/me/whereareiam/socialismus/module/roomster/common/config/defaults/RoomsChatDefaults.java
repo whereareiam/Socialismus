@@ -22,7 +22,7 @@ public class RoomsChatDefaults implements DefaultsProvider<RoomsChatConfig> {
 				"rooms",
 				0,
 				true,
-				new ChatParameters(true, List.of("basic", "full")),
+				ChatParameters.builder().styles(List.of("basic", "full")).build(),
 				List.of(),
 				List.of(new ChatFormat(Content.of("{clear}<gray>[<green>{room}</green>] {playerName}: <white>{message}"), Requirements.none())),
 				Requirements.none(),

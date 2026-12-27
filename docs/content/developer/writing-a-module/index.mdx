@@ -181,6 +181,26 @@ note.recordings().record();
 
 A place whose text only its writer and its readers may see, such as a private message, is `WritingPlace.of(...).confidential()`: whoever reports on it, such as Warden to the staff, leaves the text out. In a place where only some texts are, `Written.isConfidential()` says so for each, and a chat worker below priority 90 marks a chat message with `setConfidential(true)`, as Roomster does in private rooms. Whoever reports on a text asks `writing.isConfidential()`, which knows both.
 
+## Letting staff read along
+
+What staff can watch with `/socialspy` is a `SpySubject`: its id, its name, its `SpySettings` and the details it is watched by. Keep the settings as a `spy` block in your module's file, with `SpySettings.defaults("notes", true, SpySettings.Repeat.JOIN)`, and add the subject when the module starts:
+
+```java
+Spying spying = parentInjector.getInstance(Spying.class);
+spying.add(noteSubject);
+```
+
+Then ask it whom to show a text to, and tell the writer that staff can read it as often as the settings say:
+
+```java
+if (!spying.hides("notes", writer))
+	for (SocialismusPlayer staff : spying.watching("notes", List.of(writer.getUsername())))
+		staff.send(texts.spied(note));
+spying.notify("notes", writer, texts.spyNotice());
+```
+
+A chat message is shown to staff by Socialismus itself. A module whose messages go through a chat but belong to a subject of its own sets `SpyTopic.of("rooms", roomName)` as the message's `SpyTopic.ATTRIBUTE` before it is broadcast, as Roomster does. Call `spying.remove("notes")` when the module stops.
+
 ## Switching a player's chat
 
 A module can switch what a player writes in chat to something of its own, as Dialogue does for a conversation and Roomster for a room. It hands Socialismus's `ChatFocus` a target:

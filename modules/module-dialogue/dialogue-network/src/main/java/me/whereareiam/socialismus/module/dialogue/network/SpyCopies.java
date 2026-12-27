@@ -7,7 +7,7 @@ import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.event.DialogueDeliveredEvent;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
 import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
-import me.whereareiam.socialismus.module.dialogue.common.moderation.Spying;
+import me.whereareiam.socialismus.module.dialogue.common.moderation.MessageSpying;
 import me.whereareiam.socialismus.module.network.api.NetworkService;
 import me.whereareiam.socialismus.module.network.api.model.NodeId;
 import me.whereareiam.socialismus.module.network.api.model.Origin;
@@ -27,9 +27,9 @@ public final class SpyCopies implements EventListener {
 
 	private final NetworkService network;
 	private final ReplicatedChannel<SpyRecord> copies;
-	private final Spying spying;
+	private final MessageSpying spying;
 
-	public SpyCopies(@NotNull NetworkService network, @NotNull Spying spying) {
+	public SpyCopies(@NotNull NetworkService network, @NotNull MessageSpying spying) {
 		this.network = network;
 		this.copies = network.replication().channel(CHANNEL, SpyRecord.class);
 		this.spying = spying;

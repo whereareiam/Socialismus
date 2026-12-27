@@ -47,6 +47,7 @@ import me.whereareiam.socialismus.common.integration.IntegrationLifecycle;
 import me.whereareiam.socialismus.common.logging.LoggingLifecycle;
 import me.whereareiam.socialismus.common.player.DefaultPlayerRegistry;
 import me.whereareiam.socialismus.common.provider.*;
+import me.whereareiam.socialismus.common.spy.DefaultSpying;
 import me.whereareiam.socialismus.common.store.DefaultStores;
 import me.whereareiam.socialismus.common.style.DefaultStyles;
 import me.whereareiam.socialismus.common.style.StyleLifecycle;
@@ -54,8 +55,10 @@ import me.whereareiam.socialismus.common.text.ChatMessages;
 import me.whereareiam.socialismus.common.text.DefaultTextService;
 import me.whereareiam.socialismus.common.text.GeneratedChatMessages;
 import me.whereareiam.socialismus.common.text.GeneratedSocialismusMessages;
+import me.whereareiam.socialismus.common.text.GeneratedSpyMessages;
 import me.whereareiam.socialismus.common.text.PartConditions;
 import me.whereareiam.socialismus.common.text.SocialismusMessages;
+import me.whereareiam.socialismus.common.text.SpyMessages;
 import me.whereareiam.socialismus.common.updater.UpdateScheduler;
 import me.whereareiam.socialismus.common.updater.provider.GitHubProvider;
 import me.whereareiam.socialismus.common.updater.provider.ModrinthProvider;
@@ -93,6 +96,7 @@ import me.whereareiam.socialismus.service.chat.render.ChatRenderService;
 import me.whereareiam.socialismus.service.completion.ChatCompletions;
 import me.whereareiam.socialismus.service.container.ChatContainerService;
 import me.whereareiam.socialismus.service.container.ChatHistoryContainerService;
+import me.whereareiam.socialismus.service.spy.Spying;
 import me.whereareiam.socialismus.service.style.Styles;
 import me.whereareiam.socialismus.service.text.TextService;
 import me.whereareiam.socialismus.store.Stores;
@@ -167,6 +171,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(TextService.class).to(DefaultTextService.class);
 		bind(SocialismusMessages.class).toInstance(new GeneratedSocialismusMessages());
 		bind(ChatMessages.class).toInstance(new GeneratedChatMessages());
+		bind(SpyMessages.class).toInstance(new GeneratedSpyMessages());
 		bind(SerializationService.class).to(SerializationServiceAdapter.class);
 		bind(Stores.class).to(DefaultStores.class);
 		bind(ChatCompletions.class).to(DefaultChatCompletions.class);
@@ -179,6 +184,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(ChatOwnershipService.class).to(DefaultChatOwnershipService.class);
 		bind(ChatRenderService.class).to(DefaultChatRenderService.class);
 		bind(ChatFocus.class).to(DefaultChatFocus.class);
+		bind(Spying.class).to(DefaultSpying.class);
 
 		// Updater
 		bind(UpdateProvider.class).annotatedWith(Names.named(ProviderType.MODRINTH.toString()))

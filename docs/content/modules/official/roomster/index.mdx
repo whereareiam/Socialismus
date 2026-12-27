@@ -96,6 +96,7 @@ Other modules may add rights and roles of their own. A role in `roles.yml` repla
 | `invites.reaches` | everyone | conditions for being invited, about the invited player and, as `sender`, who invites. Where Dialogue is installed at the first start, players who ignore someone get no invites from them |
 | `sound` | on | what members hear when someone else writes |
 | `unused.delete`, `unused.after` | off, `30d` | deletes rooms nobody wrote in for that long |
+| `spy` | on | whether staff may [read rooms](../../../configuration/spying/index.mdx) they are not in; players are told when they make or join one |
 | `manage` | `socialismus.roomster.manage` | conditions for doing everything in every room without being in it |
 
 ### Limits
@@ -132,7 +133,7 @@ chat:
 
 `roomster:member` holds for members of the message's room; without it everyone reads every room. Give the chat a symbol trigger to let players write to their current room without `/g`. Players who turned the chat off with `/socialismus toggle rooms` read no room.
 
-Modules that watch what players write, such as Warden, check rooms like any chat, as the chat `rooms`. What was written in a private room is left out of their notices to the staff, as it is for private messages; in a public room it is shown.
+Modules that watch what players write, such as Warden, check rooms like any chat, as the chat `rooms`. What was written in a private room is left out of their notices to the staff, as it is for private messages; in a public room it is shown. Staff who watch rooms with `/socialspy` read both.
 
 ## Permissions
 
@@ -140,6 +141,7 @@ Modules that watch what players write, such as Warden, check rooms like any chat
 |------------|-----|
 | `socialismus.roomster.create.public` | making public rooms |
 | `socialismus.roomster.manage` | managing every room, private ones too |
+| `socialismus.spy.rooms` | reading rooms with `/socialspy`, beside `socialismus.spy` |
 
 The commands need no permission.
 

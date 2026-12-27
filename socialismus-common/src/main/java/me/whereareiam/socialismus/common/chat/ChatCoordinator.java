@@ -7,6 +7,7 @@ import me.whereareiam.socialismus.common.chat.broadcast.ChatBroadcastPolicy;
 import me.whereareiam.socialismus.common.chat.broadcast.ChatBroadcaster;
 import me.whereareiam.socialismus.common.chat.processor.ChatMessageProcessor;
 import me.whereareiam.socialismus.common.chat.processor.FormattedChatMessageProcessor;
+import me.whereareiam.socialismus.common.chat.spy.ChatSpying;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.event.chat.ChatBroadcastEvent;
 import me.whereareiam.socialismus.event.chat.ChatReceivedEvent;
@@ -27,6 +28,7 @@ public class ChatCoordinator implements ChatCoordinationService {
 	private final ChatBroadcaster chatBroadcaster;
 	private final ChatBroadcastPolicy policy;
 	private final EventManager eventManager;
+	private final ChatSpying spying;
 
 	@Override
 	public FormattedChatMessage coordinate(ChatMessage raw) {
@@ -49,13 +51,20 @@ public class ChatCoordinator implements ChatCoordinationService {
 		FormattedChatMessage processed = (FormattedChatMessage) chatMessageProcessor.process(formatted);
 		processed.setFormat(formatted.getFormat());
 
-		if (processed.isCancelled()) return;
+		if (processed.isCancelled()) {
+			spying.missed(processed);
+			return;
+		}
+
 		broadcastAndStore(processed);
 	}
 
 	private FormattedChatMessage processAndBroadcast(ChatMessage raw) {
 		raw = chatMessageProcessor.process(raw);
-		if (raw.isCancelled()) return FormattedChatMessage.builder().cancelled(true).build();
+		if (raw.isCancelled()) {
+			spying.missed(raw);
+			return FormattedChatMessage.builder().cancelled(true).build();
+		}
 
 		FormattedChatMessage formatted = formattedChatMessageProcessor.process(raw);
 		broadcastAndStore(formatted);

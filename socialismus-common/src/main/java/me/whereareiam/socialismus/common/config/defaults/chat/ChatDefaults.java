@@ -18,7 +18,7 @@ import java.util.List;
 
 @Singleton
 public class ChatDefaults implements DefaultsProvider<ChatsConfig> {
-	private static final ChatParameters PARAMETERS = new ChatParameters(true, List.of("basic", "full"));
+	private static final ChatParameters PARAMETERS = ChatParameters.builder().styles(List.of("basic", "full")).build();
 
 	@Override
 	public ChatsConfig supply(ChatsConfig chatsConfig) {

@@ -11,6 +11,8 @@ import me.whereareiam.socialismus.module.dialogue.api.model.IgnoredPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.model.conversation.Conversation;
 import me.whereareiam.socialismus.module.dialogue.api.text.DialogueMessages;
 import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
+import me.whereareiam.socialismus.module.dialogue.common.moderation.SpiedMessages;
+import me.whereareiam.socialismus.service.spy.Spying;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,12 +20,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Tells a player why their private message was not sent, in the words of {@code messages}.
+ * Tells players about their private messages, such as why one was not sent, in the words of {@code messages}.
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class DialogueNotices {
 	private final DialogueMessages messages;
+	private final Spying spying;
 
 	public void samePlayer(@NotNull SocialismusPlayer sender) {
 		send(sender, messages.messaging().samePlayer());
@@ -104,13 +107,12 @@ public class DialogueNotices {
 		send(player, listing.header(lines(ignored.stream().map(other -> listing.entry(other.getName())).toList())));
 	}
 
-	public void spyToggled(@NotNull SocialismusPlayer player, boolean spying) {
-		DialogueMessages.Spy spy = messages.moderation().spy();
-		send(player, spying ? spy.on() : spy.off());
-	}
-
-	public void spyUnavailable(@NotNull SocialismusPlayer player) {
-		send(player, messages.moderation().spy().unavailable());
+	/**
+	 * Tells a player who sent or received a private message that staff can read them, as often as {@code spy.notice}
+	 * says.
+	 */
+	public void readByStaff(@NotNull SocialismusPlayer player) {
+		spying.notify(SpiedMessages.ID, player, messages.spy().notice());
 	}
 
 	public void noConversations(@NotNull SocialismusPlayer sender) {

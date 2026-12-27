@@ -4,7 +4,7 @@ import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.event.DialogueDeliveredEvent;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
 import me.whereareiam.socialismus.module.dialogue.api.type.DeliveryStatus;
-import me.whereareiam.socialismus.module.dialogue.common.moderation.Spying;
+import me.whereareiam.socialismus.module.dialogue.common.moderation.MessageSpying;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.junit.jupiter.api.Test;
@@ -27,8 +27,8 @@ class SpyCopiesTest {
 
 	@Test
 	void theSpiesOnOtherNodesSeeAMessageDeliveredOnOne() {
-		Spying lobbySpying = mock(Spying.class);
-		Spying survivalSpying = mock(Spying.class);
+		MessageSpying lobbySpying = mock(MessageSpying.class);
+		MessageSpying survivalSpying = mock(MessageSpying.class);
 		SpyCopies lobby = new SpyCopies(nodes.node("lobby"), lobbySpying);
 		new SpyCopies(nodes.node("survival"), survivalSpying);
 		SocialismusPlayer bob = player("Bob");
@@ -48,8 +48,8 @@ class SpyCopiesTest {
 
 	@Test
 	void aMessageHiddenFromSpiesStaysOnItsNode() {
-		Spying lobbySpying = mock(Spying.class);
-		Spying survivalSpying = mock(Spying.class);
+		MessageSpying lobbySpying = mock(MessageSpying.class);
+		MessageSpying survivalSpying = mock(MessageSpying.class);
 		SpyCopies lobby = new SpyCopies(nodes.node("lobby"), lobbySpying);
 		new SpyCopies(nodes.node("survival"), survivalSpying);
 

@@ -148,6 +148,7 @@ public final class DialogueNetworkDelivery implements RemoteDelivery {
 			message.setDeliveryStatus(DeliveryStatus.DELIVERED_REMOTELY);
 			message.setRecipientName(record.getRecipientName());
 			renderer.showSent(message, null);
+			notices.readByStaff(message.getSender());
 			return;
 		}
 

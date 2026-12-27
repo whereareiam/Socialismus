@@ -16,6 +16,23 @@ import org.junit.jupiter.api.Test;
 class PrivateRoomTest {
 	@Test
 	@Socialismus(modules = Module.ROOMSTER)
+	void staffReadARoomTheyAreNotIn_AndItsMembersAreTold(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice");
+		Player bob = Player.joins(anvil, "Bob");
+		Player staff = Player.joins(anvil, "Staff").op();
+
+		staff.command("socialspy rooms");
+		staff.sees("You now spy on rooms.");
+		alice.command("room create raid");
+		alice.sees("Staff can read what is written in the room raid.");
+
+		alice.command("g psst");
+		staff.sees("[Spy] [X] [raid] Alice: psst");
+		bob.neverSees("psst");
+	}
+
+	@Test
+	@Socialismus(modules = Module.ROOMSTER)
 	void onlyTheInvitedReadWhatIsWritten(ScenarioContext anvil) {
 		Player alice = Player.joins(anvil, "Alice");
 		Player bob = Player.joins(anvil, "Bob");

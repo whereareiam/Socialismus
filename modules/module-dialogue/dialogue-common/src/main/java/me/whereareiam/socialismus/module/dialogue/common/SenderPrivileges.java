@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.module.dialogue.api.model.Message;
 import me.whereareiam.socialismus.module.dialogue.common.condition.DialogueConditions;
+import me.whereareiam.socialismus.module.dialogue.common.moderation.SpiedMessages;
+import me.whereareiam.socialismus.service.spy.Spying;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -17,6 +19,7 @@ import org.jetbrains.annotations.NotNull;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class SenderPrivileges {
 	private final DialogueConditions conditions;
+	private final Spying spying;
 
 	/**
 	 * Records the sender's privileges on a message written on this server.
@@ -27,7 +30,7 @@ public class SenderPrivileges {
 		SocialismusPlayer sender = message.getSender();
 		message.setBypassesToggle(conditions.bypassesToggle(sender));
 		message.setExemptFromIgnore(conditions.exemptFromIgnore(sender));
-		message.setHiddenFromSpies(conditions.hiddenFromSpies(sender));
+		message.setHiddenFromSpies(spying.hides(SpiedMessages.ID, sender));
 	}
 
 	/**
@@ -38,15 +41,5 @@ public class SenderPrivileges {
 	 */
 	public boolean exemptFromIgnore(@NotNull SocialismusPlayer player) {
 		return conditions.exemptFromIgnore(player);
-	}
-
-	/**
-	 * Returns whether a player's private messages are hidden from spies: {@code moderation.spy.exempt}.
-	 *
-	 * @param player the player
-	 * @return whether spies never see their messages
-	 */
-	public boolean hiddenFromSpies(@NotNull SocialismusPlayer player) {
-		return conditions.hiddenFromSpies(player);
 	}
 }

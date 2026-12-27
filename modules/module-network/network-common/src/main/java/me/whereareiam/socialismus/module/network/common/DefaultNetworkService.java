@@ -15,6 +15,7 @@ import me.whereareiam.socialismus.module.network.common.node.NodeRecord;
 import me.whereareiam.socialismus.module.network.common.player.DefaultNetworkPlayers;
 import me.whereareiam.socialismus.module.network.common.player.PlayerRecord;
 import me.whereareiam.socialismus.module.network.common.replication.DefaultReplicationSystem;
+import me.whereareiam.socialismus.service.spy.SpyTopic;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,6 +52,7 @@ public final class DefaultNetworkService implements NetworkService {
 		this.lifetime = lifetime;
 		this.directory = new NodeDirectory(replication.cache(NodeDirectory.CACHE, NodeRecord.class), self, lifetime);
 		this.players = new DefaultNetworkPlayers(replication.cache(DefaultNetworkPlayers.CACHE, PlayerRecord.class), directory::self, lifetime);
+		attributes.carry(SpyTopic.ATTRIBUTE);
 	}
 
 	@Override

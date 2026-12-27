@@ -6,6 +6,7 @@ import lombok.ToString;
 import me.whereareiam.conditia.model.Requirements;
 import me.whereareiam.configura.annotation.merge.Merge;
 import me.whereareiam.configura.type.merge.WhenPresent;
+import me.whereareiam.socialismus.service.spy.SpySettings;
 
 /**
  * The settings of chatting, {@code chat/settings} in the data directory: notifications, the fallback chat and chat
@@ -35,6 +36,10 @@ public class ChatSettings {
 	 */
 	private Toggle toggle;
 
+	/**
+	 * Staff reading the chat messages that do not reach them.
+	 */
+	private SpySettings spy;
 
 	/**
 	 * Configuration class for fallback chat settings.

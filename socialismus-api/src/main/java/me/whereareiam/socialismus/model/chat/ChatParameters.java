@@ -16,6 +16,7 @@ import java.util.List;
  * <pre>{@code
  * parameters:
  *   toggleable: true
+ *   spyable: true
  *   styles: ["basic", "full"]
  * }</pre>
  */
@@ -31,6 +32,13 @@ public class ChatParameters {
 	 */
 	@Builder.Default
 	private boolean toggleable = true;
+
+	/**
+	 * Whether staff who spy may read what is written in the chat when it does not reach them, also
+	 * when a module makes it a subject of its own, as Roomster does with rooms.
+	 */
+	@Builder.Default
+	private boolean spyable = true;
 
 	/**
 	 * The styles of {@code styles.yml} whose tags a sender may use in the chat, by id, from lowest to highest: the

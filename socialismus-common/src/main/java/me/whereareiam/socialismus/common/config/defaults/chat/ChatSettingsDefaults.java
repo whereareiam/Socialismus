@@ -4,6 +4,7 @@ import com.google.inject.Singleton;
 import me.whereareiam.configura.merge.defaults.DefaultsProvider;
 import me.whereareiam.socialismus.model.chat.ChatSettings;
 import me.whereareiam.socialismus.model.condition.ConditionLists;
+import me.whereareiam.socialismus.service.spy.SpySettings;
 
 @Singleton
 public class ChatSettingsDefaults implements DefaultsProvider<ChatSettings> {
@@ -32,6 +33,7 @@ public class ChatSettingsDefaults implements DefaultsProvider<ChatSettings> {
 		toggle.setEnabled(true);
 		toggle.setBypass(ConditionLists.permission("socialismus.chat.toggle.bypass"));
 		chatSettings.setToggle(toggle);
+		chatSettings.setSpy(SpySettings.defaults("chats", false, SpySettings.Repeat.JOIN));
 
 		return chatSettings;
 	}

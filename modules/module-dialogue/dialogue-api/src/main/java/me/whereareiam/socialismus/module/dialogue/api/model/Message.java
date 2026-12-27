@@ -78,8 +78,8 @@ public class Message implements Written {
 	private boolean exemptFromIgnore;
 
 	/**
-	 * Whether the sender's messages are never shown to spies, as {@code moderation.spy.exempt} decided on the
-	 * sender's server.
+	 * Whether the sender's messages are never shown to spies, as {@code spy.exempt} decided on the sender's
+	 * server.
 	 */
 	private boolean hiddenFromSpies;
 

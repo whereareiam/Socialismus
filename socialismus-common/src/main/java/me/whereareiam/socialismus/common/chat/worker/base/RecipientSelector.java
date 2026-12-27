@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.conditia.result.Verdict;
+import me.whereareiam.socialismus.common.chat.spy.Unreached;
 import me.whereareiam.socialismus.common.chat.toggle.ChatToggles;
 import me.whereareiam.socialismus.event.chat.ChatHeldBackEvent;
 import me.whereareiam.socialismus.event.chat.recipient.RecipientsSelectedEvent;
@@ -19,10 +20,11 @@ import me.whereareiam.socialismus.service.chat.ChatPlaces;
 import me.whereareiam.socialismus.service.chat.ChatToggleConditions;
 import me.whereareiam.socialismus.util.EventUtil;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -72,10 +74,11 @@ public class RecipientSelector {
 		ChatSettings settings = settingsProvider.get();
 		int beforeCount = chatMessage.getRecipients().size();
 
-		List<Verdict.Failed> refusals = new ArrayList<>();
+		Map<SocialismusPlayer, Verdict.Failed> refusals = new LinkedHashMap<>();
 		Set<SocialismusPlayer> recipients = chatConditions.of(chat)
 				.map(places -> reached(places, chatMessage, refusals, reachesPlayersWhoTurnedItOff(chat, sender, settings)))
 				.orElseGet(HashSet::new);
+		if (!refusals.isEmpty()) chatMessage.setAttribute(Unreached.ATTRIBUTE, new Unreached(Set.copyOf(refusals.keySet())));
 
 		RecipientsSelectedEvent event = new RecipientsSelectedEvent(chatMessage, recipients, chatMessage.isCancelled());
 		EventUtil.callEvent(event, () -> chatMessage.setRecipients(event.getNewRecipients()));
@@ -91,7 +94,7 @@ public class RecipientSelector {
 		boolean reachesOthers = finalRecipients.stream().anyMatch(recipient -> recipient != sender);
 		if (reachesOthers || !settings.getNotifications().isNobody()) return chatMessage;
 
-		holdBack(chatMessage, refusals);
+		holdBack(chatMessage, List.copyOf(refusals.values()));
 
 		return chatMessage;
 	}
@@ -109,13 +112,13 @@ public class RecipientSelector {
 		});
 	}
 
-	private Set<SocialismusPlayer> reached(ChatPlaces places, ChatMessage message, List<Verdict.Failed> refusals, boolean reachesToggledOff) {
+	private Set<SocialismusPlayer> reached(ChatPlaces places, ChatMessage message, Map<SocialismusPlayer, Verdict.Failed> refusals, boolean reachesToggledOff) {
 		Set<SocialismusPlayer> reached = new HashSet<>();
 		for (SocialismusPlayer recipient : message.getRecipients()) {
 			if (!reachesToggledOff && turnedOff(recipient, message)) continue;
 
 			Verdict verdict = places.reaches(recipient, message);
-			if (verdict instanceof Verdict.Failed failed) refusals.add(failed);
+			if (verdict instanceof Verdict.Failed failed) refusals.put(recipient, failed);
 			if (verdict.passed()) reached.add(recipient);
 		}
 

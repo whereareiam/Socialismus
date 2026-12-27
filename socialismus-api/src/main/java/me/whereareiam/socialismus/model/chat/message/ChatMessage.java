@@ -87,7 +87,8 @@ public class ChatMessage implements Written {
 
 	/**
 	 * Whether the message is meant only for its recipients, such as one written in a private room, so nobody else is
-	 * shown it, the staff included.
+	 * shown it, the staff included, except those who watch with
+	 * {@link me.whereareiam.socialismus.service.spy.Spying}.
 	 */
 	private boolean confidential;
 
