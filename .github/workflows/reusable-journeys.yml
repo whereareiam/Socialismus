@@ -13,6 +13,7 @@ on:
         type: string
 
 permissions:
+  actions: write
   contents: read
   checks: write
 
@@ -45,8 +46,9 @@ jobs:
           jq -r '.include[].name' <<< "$runs"
           echo "runs=$runs" >> "$GITHUB_OUTPUT"
 
-  # Downloads the libraries and builds the jars once for all journeys. When every job downloads a new library itself,
-  # Maven Central refuses some of them with "429 Too Many Requests".
+  # Downloads everything the journeys need and builds the jars, once for all of them: Gradle's libraries, the ones a
+  # server installs, every pinned server and the libraries of Anvil's players. GitHub's machines share their addresses,
+  # so when each job downloads them itself, Maven Central refuses some with "429 Too Many Requests".
   prepare:
     name: Prepare
     runs-on: ubuntu-latest
@@ -63,9 +65,24 @@ jobs:
           toolchain-versions: "21"
           cache: read-write
 
-      # anvilTest needs all that the suites need and starts no server.
-      - name: Build what the journeys run
-        run: ./gradlew --no-daemon :socialismus-testing:anvilTest
+      # Saved under a key of its own only when a server, or a version in the catalog, changed.
+      - id: anvil
+        uses: whereareiam/anvil-actions/setup@v1
+        with:
+          cache: read-write
+          key-files: |
+            gradle/libs.versions.toml
+            socialismus-testing/src/anvil/resources/servers.json
+
+      # What Anvil looked up about the servers, which it needs to find them in the cache without asking again.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.anvil/metadata
+          key: anvil-metadata-${{ steps.anvil.outputs.key }}
+
+      # anvilTest needs all that the suites need, and neither task starts a server.
+      - name: Build what the journeys run and download their servers
+        run: ./gradlew --no-daemon :socialismus-testing:anvilTest :socialismus-testing:anvilDownload --scenario=pinned-servers
 
   journeys:
     name: ${{ matrix.name }}
@@ -87,10 +104,23 @@ jobs:
           toolchain-versions: "21"
           cache: read-only
 
-      # The servers and prepared workspaces the build cache job on dev left, instead of downloading them again.
-      - uses: whereareiam/anvil-actions/setup@v1
+      # The servers and player libraries the prepare job downloaded, and the workspaces the build cache job on dev left.
+      - id: anvil
+        uses: whereareiam/anvil-actions/setup@v1
+        with:
+          cache: read-only
+          key-files: |
+            gradle/libs.versions.toml
+            socialismus-testing/src/anvil/resources/servers.json
 
-      # Anvil starts each server on the Java its version needs.
+      # What Anvil looked up about the servers, which it needs to find them in the cache without asking again.
+      - uses: actions/cache/restore@v6
+        with:
+          path: ~/.anvil/metadata
+          key: anvil-metadata-${{ steps.anvil.outputs.key }}
+
+      # Anvil starts each server on the Java its version needs. Offline, it fails a journey that needs a server or player
+      # library the prepare job did not download. Docker's images are no part of that cache, so the job gets them first.
       - name: Run the journeys
         env:
           SUITE: ${{ matrix.suite }}
@@ -98,7 +128,8 @@ jobs:
           MINECRAFT: ${{ matrix.minecraft }}
           VELOCITY: ${{ matrix.velocity }}
         run: >-
-          ./gradlew --no-daemon ":socialismus-testing:anvil${SUITE^}Test"
+          ./gradlew --no-daemon :socialismus-testing:anvilDownload --scenario=containers
+          ":socialismus-testing:anvil${SUITE^}Test" -Psocialismus.journeys.offline=true
           "-Psocialismus.journeys.platform=${PLATFORM}"
           "-Psocialismus.journeys.minecraft=${MINECRAFT}"
           "-Psocialismus.journeys.velocity=${VELOCITY}"
@@ -114,3 +145,21 @@ jobs:
             **/build/reports/tests/**
             socialismus-testing/build/anvil/**/logs/latest.log
             socialismus-testing/build/anvil/**/anvil-console.log
+
+  # The Gradle cache of the run holds over a gigabyte that no other run reads, so it goes once every journey passed.
+  # After a failure it stays for the jobs someone runs again. A fork's token may not delete it.
+  forget:
+    name: Delete the run's Gradle cache
+    needs: journeys
+    if: ${{ !github.event.pull_request.head.repo.fork }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          KEY: "${{ env.GRADLE_BUILD_ACTION_CACHE_KEY_JOB }}[${{ env.GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE }}]"
+        run: |
+          gh cache list --ref "$GITHUB_REF" --limit 1000 --json id,key --jq '.[] | select(.key | contains(env.KEY)) | .id' |
+            while read -r id; do gh cache delete "$id"; done
