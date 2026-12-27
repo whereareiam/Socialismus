@@ -14,7 +14,7 @@ lombok = "1.18.48"
 # general
 guice = "7.0.0"
 annotations = "26.1.0"
-attache = "2.0.1-dev.10+89d7997"
+attache = "2.1.0-dev.11+3474c6e"
 chassis = "0.0.1-dev.37+c03ad26"
 conditia = "0.0.1-dev.30+71301da"
 jvmdowngrader = "2.0.1"
@@ -32,7 +32,7 @@ postgresql = "42.7.15"
 mariadb = "4.0.0"
 sqlite = "3.55.0.0"
 testcontainers = "2.0.5"
-anvil = "3.0.0-dev.226+54ecc8b"
+anvil = "3.0.0-dev.230+4c6cd61"
 dockerJava = "3.7.1"
 
 # testing
