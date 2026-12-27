@@ -1,0 +1,89 @@
+---
+title: WardenPlus
+description: Warden rules that understand what a message means, through an AI of your choice.
+---
+
+WardenPlus is a paid module that gives [Warden](../warden/index.mdx) a new check: an AI reads a message and says which of your categories it belongs to, such as a threat or a scam, in any language and however it is spelled. Warden's rules decide what happens then.
+
+Install the WardenPlus jar in `plugins/Socialismus/modules/` (`plugins/socialismus/modules/` on Velocity) next to Socialismus and Warden. Then:
+
+1. Make an API key at an AI provider. The settings are prepared for [Claude](https://platform.claude.com).
+2. Write it into `key` in `modules/wardenplus/settings.yml`.
+3. Run `/socialismus reload`.
+
+Until there is a key, WardenPlus judges nothing and says so in the console.
+
+```text
+modules/wardenplus/
+  settings.yml          the AI, its key and how much it may read
+  categories.yml        what the AI looks for
+modules/warden/rules/
+  ai.yml                what happens then, one rule per category
+```
+
+WardenPlus writes `rules/ai.yml` on its first start. It is yours from then on: change it, or delete the rules you do not need.
+
+## Categories
+
+```yaml
+# categories.yml
+about: "A Minecraft server. Killing, robbing and blowing things up are part of the game."
+categories:
+  scam: "Asks for a password or a login code, or sells something outside the game."
+  spoilers: "Tells how the quest of the season ends."
+```
+
+`about` tells the AI what is normal on your server. Each category has a name of lowercase letters, digits and `_`, and a description in your own words. A message belongs to one category or to none.
+
+A Warden rule names the categories it is about:
+
+```yaml
+# warden/rules/ai.yml
+rules:
+  - id: "ai-spoilers"
+    check:
+      wardenplus:ai: { in: [spoilers] }
+    places:
+      - chat: [global]
+    reaction:
+      outcome: refuse
+      notify:
+        staff: "{@warden.staff-notice}"
+```
+
+However many rules ask, a message is sent to the AI once, and not at all when no rule looks at its place or its writer. Use `places` and `requires` to save money, such as by not checking long-time players.
+
+The chat does not wait for the AI. The message is sent, and when the answer breaks a rule a moment later, it is removed from the chat and the player and the staff are told. Because the AI judges the whole message, `outcome: censor` does not work with this check.
+
+## Settings
+
+```yaml
+# settings.yml
+providers:
+  claude:
+    protocol: anthropic
+    key: ""
+models:
+  - "claude/claude-haiku-5-5"
+thinking: "OFF"
+limit:
+  tokens: 10000000
+  per: "1d"
+confidential: false
+```
+
+| Field | What it does |
+|-------|--------------|
+| `providers` | your accounts, by a name of your choice. `protocol` is `anthropic` or `openai`, which most other providers speak; `url` is the address of the API when it is not the protocol's own |
+| `models` | `provider/model`; the first that answers is used, and the others stand in when it fails |
+| `thinking` | how long the AI thinks before it answers: `OFF`, `LOW`, `MEDIUM` or `HIGH`. More is slower and costs more, and not every model takes every value |
+| `limit` | how many tokens the AI may use in a time. Then nothing is judged until the time is over, and the console says so. A restart starts the time anew |
+| `confidential` | whether private messages and private rooms are judged too, which sends them to the provider |
+
+With the default model and categories, 1,000 messages cost about $0.08.
+
+When the AI cannot be reached or refuses because too many messages arrive at once, messages stay in the chat and the console names the problem. Check the request limit of your account at the provider if you see it often.
+
+## What leaves your server
+
+The provider gets the text of a message and your `categories.yml`, never the name of the player. Private messages stay on your server unless you set `confidential: true`. Tell your players that an AI reads the chat if the law of your country asks for it.

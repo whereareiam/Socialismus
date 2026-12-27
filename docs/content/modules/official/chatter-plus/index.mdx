@@ -1,0 +1,73 @@
+---
+title: ChatterPlus
+description: Chatter answers in the player's language from what you wrote about your server, through an AI of your choice.
+---
+
+ChatterPlus is a paid module that gives [Chatter](../chatter/index.mdx) a new source of answers: an AI that reads files about your server and answers players from them, in the language they ask in.
+
+Install the ChatterPlus jar in `plugins/Socialismus/modules/` (`plugins/socialismus/modules/` on Velocity) next to Socialismus and Chatter. Then:
+
+1. Write down what is true on your server in the files of `modules/chatterplus/knowledge/`. The examples in it describe a server that does not exist.
+2. Make an API key at an AI provider. The settings are prepared for [Claude](https://platform.claude.com).
+3. Write it into `key` in `modules/chatterplus/settings.yml`.
+4. Run `/socialismus reload`.
+
+Until there is a key, ChatterPlus answers nothing and says so in the console.
+
+```text
+modules/chatterplus/
+  settings.yml          the AI, its key, how much it may read and how it answers
+  knowledge/            what the AI knows
+    faq.md
+    rules.md
+    server.md
+modules/chatter/answers/
+  ai.yml                which questions it is asked
+```
+
+## Knowledge
+
+Every file in `knowledge/` counts, also in folders of it. Write plain sentences, and name commands and places exactly as players type them:
+
+```markdown
+# Claims
+Hold a golden shovel and right-click two opposite corners. New players can claim 500 blocks.
+`/trust <player>` lets a friend build.
+```
+
+The AI answers from these files alone. When they do not say it, it says that it does not know and names the staff. Write nothing into them that players must not read. A change counts after `/socialismus reload`.
+
+## Which questions it is asked
+
+ChatterPlus writes `answers/ai.yml` on its first start:
+
+```yaml
+# chatter/answers/ai.yml
+answers:
+  - id: "ai"
+    priority: -10
+    source: "chatterplus:ai"
+    display:
+      chat: "{@chatter.name}<dark_gray>:</dark_gray> <white>{answer}"
+    requires:
+      - content:
+          matches: "\\?$"
+      - cooldown: "30s"
+```
+
+It is an answer like Chatter's others: your written answers come first because of its `priority`, it reads only messages that end with a question mark, and a player gets one in 30 seconds. `/ask` works too. All fields are explained on the page of [Chatter](../chatter/index.mdx#answers).
+
+## Settings
+
+| Field | What it does |
+|-------|--------------|
+| `providers`, `models`, `thinking`, `limit` | the same as in [WardenPlus](../warden-plus/index.mdx#settings). Each module has its own, so they can use different keys and models |
+| `instructions` | how the AI answers: its tone, its length and what it never does |
+
+With the default model, 1,000 questions cost about $0.10 to $0.30, more with long files.
+
+The AI can be wrong. It cannot run commands or give items, whatever a player tells it, but let your own answers handle what must be exact.
+
+## What leaves your server
+
+The provider gets the question, your files and your `instructions`, never the name of the player. Each question stands alone: the AI does not remember what was said before.
