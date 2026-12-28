@@ -8,7 +8,7 @@ import me.whereareiam.semantica.declaration.Messages;
 /**
  * What Dialogue tells players, in {@code modules/dialogue/languages/<language>.yml}. Why its conditions
  * refused a player is under {@code dialogue.denied.}, for the sender or the recipient, before Socialismus's
- * {@code conditions.denied.}.
+ * {@code socialismus.conditions.denied.}.
  */
 @Messages("dialogue")
 public interface DialogueMessages {
@@ -23,25 +23,25 @@ public interface DialogueMessages {
 	Denied denied();
 
 	interface Messaging {
-		@Default("{@messages.prefix}<white>Recipient not found")
+		@Default("{@socialismus.messages.prefix}<white>Recipient not found")
 		Message noRecipient(String recipientName);
 
-		@Default("{@messages.prefix}<gray>{recipientName}</gray> <white>is not online.")
+		@Default("{@socialismus.messages.prefix}<gray>{recipientName}</gray> <white>is not online.")
 		Message offline(String recipientName);
 
-		@Default("{@messages.prefix}<gray>{recipientName}</gray> <white>is not online and can read your message when they return.")
+		@Default("{@socialismus.messages.prefix}<gray>{recipientName}</gray> <white>is not online and can read your message when they return.")
 		Message waiting(String recipientName);
 
-		@Default("{@messages.prefix}<white>Too many messages already wait for <gray>{recipientName}</gray>.")
+		@Default("{@socialismus.messages.prefix}<white>Too many messages already wait for <gray>{recipientName}</gray>.")
 		Message full(String recipientName);
 
-		@Default("{@messages.prefix}<white>Private messages do not work right now. Try again later.")
+		@Default("{@socialismus.messages.prefix}<white>Private messages do not work right now. Try again later.")
 		Message failed();
 
-		@Default("{@messages.prefix}<white>You cannot send a message to yourself")
+		@Default("{@socialismus.messages.prefix}<white>You cannot send a message to yourself")
 		Message samePlayer();
 
-		@Default("{@messages.prefix}<white>You cannot send a message to {recipientName}")
+		@Default("{@socialismus.messages.prefix}<white>You cannot send a message to {recipientName}")
 		Message notAllowed(String recipientName);
 
 		Reply reply();
@@ -50,10 +50,10 @@ public interface DialogueMessages {
 	}
 
 	interface Reply {
-		@Default("{@messages.prefix}<white>You have no conversation to reply to.")
+		@Default("{@socialismus.messages.prefix}<white>You have no conversation to reply to.")
 		Message noConversations();
 
-		@Default({"{@messages.prefix}<white>Your conversations are too old to reply to. Recent conversations:", "{conversations}"})
+		@Default({"{@socialismus.messages.prefix}<white>Your conversations are too old to reply to. Recent conversations:", "{conversations}"})
 		Message noPartner(Value conversations);
 
 		@Default("<gray>{index}. <white>{partner}")
@@ -61,13 +61,13 @@ public interface DialogueMessages {
 	}
 
 	interface ConversationMode {
-		@Default("{@messages.prefix}<white>You now write to <gray>{recipientName}</gray> in chat; <gray>/message {recipientName}</gray> again to stop.")
+		@Default("{@socialismus.messages.prefix}<white>You now write to <gray>{recipientName}</gray> in chat; <gray>/message {recipientName}</gray> again to stop.")
 		Message entered(String recipientName);
 
-		@Default("{@messages.prefix}<white>You no longer write to <gray>{recipientName}</gray> in chat.")
+		@Default("{@socialismus.messages.prefix}<white>You no longer write to <gray>{recipientName}</gray> in chat.")
 		Message left(String recipientName);
 
-		@Default("{@messages.prefix}<white>Write a message: <gray>/message <player> <message>")
+		@Default("{@socialismus.messages.prefix}<white>Write a message: <gray>/message <player> <message>")
 		Message unavailable();
 	}
 
@@ -106,10 +106,10 @@ public interface DialogueMessages {
 		@Default("{message} <dark_gray>{age}")
 		Message message(Value message, Value age);
 
-		@Default("{@messages.prefix}<white>You have no unread messages.")
+		@Default("{@socialismus.messages.prefix}<white>You have no unread messages.")
 		Message none();
 
-		@Default("{@messages.prefix}<white>You have no unread messages from <gray>{senderName}</gray>.")
+		@Default("{@socialismus.messages.prefix}<white>You have no unread messages from <gray>{senderName}</gray>.")
 		Message noneFrom(String senderName);
 
 		Age age();
@@ -139,46 +139,46 @@ public interface DialogueMessages {
 	}
 
 	interface Toggle {
-		@Default("{@messages.prefix}<white>You no longer receive private messages.")
+		@Default("{@socialismus.messages.prefix}<white>You no longer receive private messages.")
 		Message off();
 
-		@Default("{@messages.prefix}<white>You receive private messages again.")
+		@Default("{@socialismus.messages.prefix}<white>You receive private messages again.")
 		Message on();
 
-		@Default("{@messages.prefix}<gray>{recipientName}</gray> <white>does not receive private messages.")
+		@Default("{@socialismus.messages.prefix}<gray>{recipientName}</gray> <white>does not receive private messages.")
 		Message blocked(String recipientName);
 
-		@Default("{@messages.prefix}<white>Private messages cannot be turned off here.")
+		@Default("{@socialismus.messages.prefix}<white>Private messages cannot be turned off here.")
 		Message unavailable();
 	}
 
 	interface Ignore {
-		@Default("{@messages.prefix}<white>You now ignore <gray>{ignoredName}</gray>.")
+		@Default("{@socialismus.messages.prefix}<white>You now ignore <gray>{ignoredName}</gray>.")
 		Message added(String ignoredName);
 
-		@Default("{@messages.prefix}<white>You no longer ignore <gray>{ignoredName}</gray>.")
+		@Default("{@socialismus.messages.prefix}<white>You no longer ignore <gray>{ignoredName}</gray>.")
 		Message removed(String ignoredName);
 
-		@Default("{@messages.prefix}<gray>{recipientName}</gray> <white>does not receive your private messages.")
+		@Default("{@socialismus.messages.prefix}<gray>{recipientName}</gray> <white>does not receive your private messages.")
 		Message blocked(String recipientName);
 
-		@Default("{@messages.prefix}<gray>{ignoredName}</gray> <white>cannot be ignored.")
+		@Default("{@socialismus.messages.prefix}<gray>{ignoredName}</gray> <white>cannot be ignored.")
 		Message exempt(String ignoredName);
 
-		@Default("{@messages.prefix}<white>Players cannot be ignored here.")
+		@Default("{@socialismus.messages.prefix}<white>Players cannot be ignored here.")
 		Message unavailable();
 
 		Listing list();
 	}
 
 	interface Listing {
-		@Default({"{@messages.prefix}<white>You ignore:", "{entries}"})
+		@Default({"{@socialismus.messages.prefix}<white>You ignore:", "{entries}"})
 		Message header(Value entries);
 
 		@Default("<gray>- <white>{ignoredName}")
 		Message entry(String ignoredName);
 
-		@Default("{@messages.prefix}<white>You ignore nobody.")
+		@Default("{@socialismus.messages.prefix}<white>You ignore nobody.")
 		Message empty();
 	}
 
@@ -195,7 +195,7 @@ public interface DialogueMessages {
 		/**
 		 * What those who write and receive them are told.
 		 */
-		@Default("{@messages.prefix}<white>Staff can read private messages.")
+		@Default("{@socialismus.messages.prefix}<white>Staff can read private messages.")
 		Message notice();
 	}
 
@@ -217,23 +217,23 @@ public interface DialogueMessages {
 	}
 
 	interface SenderPermission {
-		@Default("{@messages.prefix}<white>You may not send private messages.")
+		@Default("{@socialismus.messages.prefix}<white>You may not send private messages.")
 		Message missing();
 	}
 
 	interface SenderWorld {
-		@Default("{@messages.prefix}<white>Private messages only work in <gray>{worlds}</gray>.")
+		@Default("{@socialismus.messages.prefix}<white>Private messages only work in <gray>{worlds}</gray>.")
 		Message outside(String worlds);
 
-		@Default("{@messages.prefix}<white>Private messages do not work in <gray>{world}</gray>.")
+		@Default("{@socialismus.messages.prefix}<white>Private messages do not work in <gray>{world}</gray>.")
 		Message inside(String world);
 	}
 
 	interface SenderServer {
-		@Default("{@messages.prefix}<white>Private messages only work on <gray>{servers}</gray>.")
+		@Default("{@socialismus.messages.prefix}<white>Private messages only work on <gray>{servers}</gray>.")
 		Message outside(String servers);
 
-		@Default("{@messages.prefix}<white>Private messages do not work on <gray>{server}</gray>.")
+		@Default("{@socialismus.messages.prefix}<white>Private messages do not work on <gray>{server}</gray>.")
 		Message inside(String server);
 	}
 
@@ -246,23 +246,23 @@ public interface DialogueMessages {
 	}
 
 	interface RecipientPermission {
-		@Default("{@messages.prefix}<gray>{recipientName}</gray> <white>may not receive private messages.")
+		@Default("{@socialismus.messages.prefix}<gray>{recipientName}</gray> <white>may not receive private messages.")
 		Message missing(String recipientName);
 	}
 
 	interface RecipientWorld {
-		@Default("{@messages.prefix}<gray>{recipientName}</gray> <white>is in <gray>{world}</gray>, which private messages do not reach.")
+		@Default("{@socialismus.messages.prefix}<gray>{recipientName}</gray> <white>is in <gray>{world}</gray>, which private messages do not reach.")
 		Message outside(String recipientName, String world);
 
-		@Default("{@messages.prefix}<gray>{recipientName}</gray> <white>is in <gray>{world}</gray>, which private messages do not reach.")
+		@Default("{@socialismus.messages.prefix}<gray>{recipientName}</gray> <white>is in <gray>{world}</gray>, which private messages do not reach.")
 		Message inside(String recipientName, String world);
 	}
 
 	interface RecipientServer {
-		@Default("{@messages.prefix}<gray>{recipientName}</gray> <white>is on <gray>{server}</gray>, which private messages do not reach.")
+		@Default("{@socialismus.messages.prefix}<gray>{recipientName}</gray> <white>is on <gray>{server}</gray>, which private messages do not reach.")
 		Message outside(String recipientName, String server);
 
-		@Default("{@messages.prefix}<gray>{recipientName}</gray> <white>is on <gray>{server}</gray>, which private messages do not reach.")
+		@Default("{@socialismus.messages.prefix}<gray>{recipientName}</gray> <white>is on <gray>{server}</gray>, which private messages do not reach.")
 		Message inside(String recipientName, String server);
 	}
 }

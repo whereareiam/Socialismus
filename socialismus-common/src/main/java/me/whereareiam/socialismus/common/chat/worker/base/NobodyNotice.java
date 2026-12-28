@@ -20,12 +20,12 @@ import java.util.stream.Collectors;
 /**
  * Tells a sender why their message reached nobody: the line of the chat's {@code reaches} that refused the most
  * players, the earlier line when two refused as many, worded as a chat words a recipient's refusal; or else
- * {@code chat.nobody}.
+ * {@code socialismus.chat.nobody}.
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = {@Inject})
 public class NobodyNotice {
-	private static final String PREFIX = "chat";
+	private static final String PREFIX = "socialismus.chat";
 
 	private final ConditionTexts texts;
 	private final ChatMessages messages;

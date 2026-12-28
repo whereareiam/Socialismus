@@ -24,36 +24,36 @@ class DefaultConditionTextsTest {
 
 	@Test
 	void wordsAReasonWithTheTextOfTheFeaturesPrefixFirst() {
-		Display reason = texts.denied(OUTSIDE, "chat", Map.of("chat", "local")).orElseThrow();
+		Display reason = texts.denied(OUTSIDE, "socialismus.chat", Map.of("chat", "local")).orElseThrow();
 
-		assertEquals("{@chat.denied.world.outside}", source(reason));
+		assertEquals("{@socialismus.chat.denied.world.outside}", source(reason));
 		assertEquals(Map.of("chat", Value.text("local"), "world", Value.text("world_nether")), reason.getValues());
 	}
 
 	@Test
 	void wordsAReasonThePrefixLeavesWithSocialismussOwnText() {
-		assertEquals("{@conditions.denied.world.outside}", source(texts.denied(OUTSIDE, "dialogue", Map.of()).orElseThrow()));
+		assertEquals("{@socialismus.conditions.denied.world.outside}", source(texts.denied(OUTSIDE, "dialogue", Map.of()).orElseThrow()));
 	}
 
 	@Test
 	void wordsAReasonAboutAPartWithThePartsTextFirst() {
 		Verdict.Failed recipient = failed(ConditionParts.RECIPIENT, Map.of());
 
-		assertEquals("{@chat.denied.recipient.world.outside}", source(texts.denied(recipient, "chat", Map.of()).orElseThrow()));
+		assertEquals("{@socialismus.chat.denied.recipient.world.outside}", source(texts.denied(recipient, "socialismus.chat", Map.of()).orElseThrow()));
 	}
 
 	@Test
 	void prefersTheLinesDeniedText() {
-		Verdict.Failed failed = failed(ConditionParts.SENDER, Map.of("denied", "<red>{@chat.shout-unheard}"));
+		Verdict.Failed failed = failed(ConditionParts.SENDER, Map.of("denied", "<red>{@socialismus.chat.shout-unheard}"));
 
-		assertEquals("<red>{@chat.shout-unheard}", source(texts.denied(failed, "chat", Map.of()).orElseThrow()));
+		assertEquals("<red>{@socialismus.chat.shout-unheard}", source(texts.denied(failed, "socialismus.chat", Map.of()).orElseThrow()));
 	}
 
 	@Test
 	void addsTheLinesHint_AfterWhyItDenied() {
 		Verdict.Failed failed = failed(ConditionParts.SENDER, Map.of("hint", "Use /spawn."));
 
-		assertEquals("{@chat.denied.world.outside}\nUse /spawn.", source(texts.denied(failed, "chat", Map.of()).orElseThrow()));
+		assertEquals("{@socialismus.chat.denied.world.outside}\nUse /spawn.", source(texts.denied(failed, "socialismus.chat", Map.of()).orElseThrow()));
 	}
 
 	@Test
@@ -63,8 +63,8 @@ class DefaultConditionTextsTest {
 		Verdict.Failed nothing = new Verdict.Failed("chats.local.requires[0].world", "world", List.of(ConditionParts.SENDER),
 				Optional.empty(), Map.of());
 
-		assertTrue(texts.denied(unworded, "chat", Map.of()).isEmpty());
-		assertTrue(texts.denied(nothing, "chat", Map.of()).isEmpty());
+		assertTrue(texts.denied(unworded, "socialismus.chat", Map.of()).isEmpty());
+		assertTrue(texts.denied(nothing, "socialismus.chat", Map.of()).isEmpty());
 	}
 
 	@Test

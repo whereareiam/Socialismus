@@ -69,7 +69,7 @@ public class DefaultChatCommandService implements ChatCommandService {
 
 		Optional<Verdict> verdict = conditions.of(commanded.get().chat()).map(places -> places.writes(message(player, commanded.get(), "")));
 		if (verdict.isPresent() && verdict.get() instanceof Verdict.Failed failed && isAboutThePlayer(failed)) {
-			conditionTexts.denied(failed, "chat", Map.of("chat", chatId))
+			conditionTexts.denied(failed, "socialismus.chat", Map.of("chat", chatId))
 					.ifPresentOrElse(player::send, () -> player.send(messages.noChatMatch()));
 			return;
 		}

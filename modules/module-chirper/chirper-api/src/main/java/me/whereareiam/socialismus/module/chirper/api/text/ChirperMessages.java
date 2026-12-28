@@ -11,9 +11,9 @@ import me.whereareiam.semantica.declaration.Messages;
  */
 @Messages("chirper")
 public interface ChirperMessages {
-	@Default("{@messages.prefix}<white>Announcement with id <red>{id}<white> not found.")
+	@Default("{@socialismus.messages.prefix}<white>Announcement with id <red>{id}<white> not found.")
 	Message noAnnouncementFound(String id);
 
-	@Default("{@messages.prefix}<white>Announcement <red>{id}<white> has been broadcasted.")
+	@Default("{@socialismus.messages.prefix}<white>Announcement <red>{id}<white> has been broadcasted.")
 	Message announcementBroadcasted(String id);
 }

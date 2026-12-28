@@ -179,7 +179,7 @@ context.conditions().register(new PlaytimeCondition(playtimes));
 
 A condition answers at once from what the module holds in memory, such as playtime loaded when the player joins: chats check their lists on the server's chat thread, which never waits. A condition that has to ask a database implements `ConditionType.Deferred.Single` and can only be named where a check may wait.
 
-A condition that fails with a reason declares it, so administrators can word it: a record nested in the type, listed in `reasons()`, keyed by the condition and the record's name, such as `greeter:playtime.below`. Its text is `conditions.denied.greeter.playtime.below`, your id a segment of its own; ship it among your [texts](#texts), and Socialismus logs at startup each reason of a registered condition that no text words.
+A condition that fails with a reason declares it, so administrators can word it: a record nested in the type, listed in `reasons()`, keyed by the condition and the record's name, such as `greeter:playtime.below`. Its text is `socialismus.conditions.denied.greeter.playtime.below`, your id a segment of its own; ship it among your [texts](#texts), and Socialismus logs at startup each reason of a registered condition that no text words.
 
 A module checks lists of its own files through Socialismus's `Conditions`: `conditions.place("greeter.requires", settings.getRequires(), ConditionParts.SENDER)` binds a list once, so a mistake stops `enable` with its path, and `place.check(Situation.of(ConditionParts.SENDER, player))` checks it. Close the places of a file you reload. The [Conditions](../../configuration/conditions/index.mdx) page lists what administrators write.
 
@@ -320,22 +320,22 @@ dependencies {
 ```java
 @Messages("greeter")
 public interface GreeterMessages {
-    @Default("{@messages.prefix}<gray>Welcome back, {player}.")
+    @Default("{@socialismus.messages.prefix}<gray>Welcome back, {player}.")
     Message welcomeBack(String player);                         // greeter.welcome-back
 }
 
-@Messages("conditions.denied.greeter")
+@Messages("socialismus.conditions.denied.greeter")
 public interface GreeterReasons {
-    PlaytimeTexts playtime();                                   // conditions.denied.greeter.playtime.*
+    PlaytimeTexts playtime();                                   // socialismus.conditions.denied.greeter.playtime.*
 }
 
 public interface PlaytimeTexts {
-    @Default("{@messages.prefix}<white>You need {hours} of playtime.")
-    Message below(String hours);                                // conditions.denied.greeter.playtime.below
+    @Default("{@socialismus.messages.prefix}<white>You need {hours} of playtime.")
+    Message below(String hours);                                // socialismus.conditions.denied.greeter.playtime.below
 }
 ```
 
-Add your texts while the module runs, and send each to a player or the console with `send`, which words it in that reader's language. Administrators change the texts under your module's id in `modules/greeter/languages/<language>.yml`, whose keys leave the id out: `welcome-back: "..."` is `greeter.welcome-back`. A text you declare outside your id, such as `conditions.denied.greeter.playtime.below`, is changed in Socialismus's own `languages/<language>/conditions.yml`:
+Add your texts while the module runs, and send each to a player or the console with `send`, which words it in that reader's language. Administrators change the texts under your module's id in `modules/greeter/languages/<language>.yml`, whose keys leave the id out: `welcome-back: "..."` is `greeter.welcome-back`. A text you declare outside your id, such as `socialismus.conditions.denied.greeter.playtime.below`, is changed in Socialismus's own `languages/<language>/socialismus/conditions.yml`:
 
 ```java
 TextService texts = parentInjector.getInstance(TextService.class);
@@ -345,7 +345,7 @@ GreeterMessages messages = new GeneratedGreeterMessages();
 player.send(messages.welcomeBack(player.getUsername()));
 ```
 
-To tell a refused player why, pass a failed verdict to `ConditionTexts.denied(failed, "greeter", values)`: it takes the line's `denied` text, or the `greeter.denied.*` and then `conditions.denied.*` text of the reason, adds the line's `hint`, and returns a Keystone `Display` to send with `player.send(display)`. `ConditionTexts.checked(place)` refuses a place whose texts have a syntax error or pull in a text no language has, naming the text's path.
+To tell a refused player why, pass a failed verdict to `ConditionTexts.denied(failed, "greeter", values)`: it takes the line's `denied` text, or the `greeter.denied.*` and then `socialismus.conditions.denied.*` text of the reason, adds the line's `hint`, and returns a Keystone `Display` to send with `player.send(display)`. `ConditionTexts.checked(place)` refuses a place whose texts have a syntax error or pull in a text no language has, naming the text's path.
 
 ## Keeping data
 

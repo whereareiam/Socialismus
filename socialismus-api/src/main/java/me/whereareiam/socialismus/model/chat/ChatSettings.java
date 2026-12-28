@@ -114,7 +114,7 @@ public class ChatSettings {
 
 		/**
 		 * Whether to tell the sender, and keep the message back, when it reaches no other player: why the chat's
-		 * {@code reaches} refused most of them, or {@code chat.nobody} of {@code phrases.yml} when nothing words it
+		 * {@code reaches} refused most of them, or {@code socialismus.chat.nobody} of the language files when nothing words it
 		 * or nobody else is online.
 		 */
 		private boolean nobody;

@@ -5,30 +5,30 @@ import me.whereareiam.semantica.declaration.Default;
 import me.whereareiam.semantica.declaration.Messages;
 
 /**
- * What chats tell players, in {@code languages/<language>/chat.yml}. A chat's {@code requires:} lines and the
- * showcase chats pull in more of them, such as {@code {@chat.shout-unheard}}; admins add their own keys to the file.
+ * What chats tell players, in {@code languages/<language>/socialismus/chat.yml}. A chat's {@code requires:} lines and the
+ * showcase chats pull in more of them, such as {@code {@socialismus.chat.shout-unheard}}; admins add their own keys to the file.
  */
-@Messages("chat")
+@Messages("socialismus.chat")
 public interface ChatMessages {
-	@Default("{@messages.prefix}<white>No chat matching criteria found.")
+	@Default("{@socialismus.messages.prefix}<white>No chat matching criteria found.")
 	Message noChatMatch();
 
-	@Default("{@messages.prefix}<white>No format matching criteria found.")
+	@Default("{@socialismus.messages.prefix}<white>No format matching criteria found.")
 	Message noFormatMatch();
 
-	@Default("{@messages.prefix}<white>No fallback chat found.")
+	@Default("{@socialismus.messages.prefix}<white>No fallback chat found.")
 	Message noFallbackChat();
 
-	@Default("{@messages.prefix}<white>You need to write a message.")
+	@Default("{@socialismus.messages.prefix}<white>You need to write a message.")
 	Message emptyMessage();
 
-	@Default("{@messages.prefix}<white>Nobody received your message.")
+	@Default("{@socialismus.messages.prefix}<white>Nobody received your message.")
 	Message nobody();
 
 	/**
 	 * What a player is told when their text was not sent because checking it failed.
 	 */
-	@Default("{@messages.prefix}<white>Your message could not be checked, so it was not sent.")
+	@Default("{@socialismus.messages.prefix}<white>Your message could not be checked, so it was not sent.")
 	Message unchecked();
 
 	/**
@@ -37,10 +37,10 @@ public interface ChatMessages {
 	@Default("<gray>[<red>X</red>]</gray> ")
 	Message clearButton();
 
-	@Default("{@messages.prefix}<white>Nobody within <gray>{blocks}</gray> blocks heard your shout.")
+	@Default("{@socialismus.messages.prefix}<white>Nobody within <gray>{blocks}</gray> blocks heard your shout.")
 	Message shoutUnheard(String blocks);
 
-	@Default("{@messages.prefix}<white>Join a town to write in <gray>{chat}</gray> chat.")
+	@Default("{@socialismus.messages.prefix}<white>Join a town to write in <gray>{chat}</gray> chat.")
 	Message townNeeded(String chat);
 
 	Toggle toggle();
@@ -53,19 +53,19 @@ public interface ChatMessages {
 	 * What a player who turns a chat off or on is told.
 	 */
 	interface Toggle {
-		@Default("{@messages.prefix}<white>You no longer see <gray>{chat}</gray> chat.")
+		@Default("{@socialismus.messages.prefix}<white>You no longer see <gray>{chat}</gray> chat.")
 		Message off(String chat);
 
-		@Default("{@messages.prefix}<white>You see <gray>{chat}</gray> chat again.")
+		@Default("{@socialismus.messages.prefix}<white>You see <gray>{chat}</gray> chat again.")
 		Message on(String chat);
 
-		@Default("{@messages.prefix}<gray>{chat}</gray> <white>chat cannot be turned off.")
+		@Default("{@socialismus.messages.prefix}<gray>{chat}</gray> <white>chat cannot be turned off.")
 		Message notToggleable(String chat);
 
-		@Default("{@messages.prefix}<white>There is no chat <gray>{chat}</gray>.")
+		@Default("{@socialismus.messages.prefix}<white>There is no chat <gray>{chat}</gray>.")
 		Message unknown(String chat);
 
-		@Default("{@messages.prefix}<white>Chats cannot be turned off here.")
+		@Default("{@socialismus.messages.prefix}<white>Chats cannot be turned off here.")
 		Message unavailable();
 	}
 
@@ -73,15 +73,15 @@ public interface ChatMessages {
 	 * What a player is told whose chat a chat's command, such as {@code /staff}, switches there or back.
 	 */
 	interface Switched {
-		@Default("{@messages.prefix}<white>You now write in <gray>{chat}</gray> chat; <gray>{command}</gray> again to stop.")
+		@Default("{@socialismus.messages.prefix}<white>You now write in <gray>{chat}</gray> chat; <gray>{command}</gray> again to stop.")
 		Message on(String chat, String command);
 
-		@Default("{@messages.prefix}<white>You no longer write in <gray>{chat}</gray> chat.")
+		@Default("{@socialismus.messages.prefix}<white>You no longer write in <gray>{chat}</gray> chat.")
 		Message off(String chat);
 	}
 
 	/**
-	 * Why a chat refused a player, by the reason of its condition; they come before {@code conditions.denied.*}.
+	 * Why a chat refused a player, by the reason of its condition; they come before {@code socialismus.conditions.denied.*}.
 	 */
 	interface Denied {
 		Permission permission();
@@ -95,28 +95,28 @@ public interface ChatMessages {
 		Recipient recipient();
 
 		interface Permission {
-			@Default("{@messages.prefix}<white>You may not write in <gray>{chat}</gray> chat.</white>")
+			@Default("{@socialismus.messages.prefix}<white>You may not write in <gray>{chat}</gray> chat.</white>")
 			Message missing(String chat);
 		}
 
 		interface World {
-			@Default("{@messages.prefix}<white><gray>{chat}</gray> chat only works in <gray>{worlds}</gray>.</white>")
+			@Default("{@socialismus.messages.prefix}<white><gray>{chat}</gray> chat only works in <gray>{worlds}</gray>.</white>")
 			Message outside(String chat, String worlds);
 
-			@Default("{@messages.prefix}<white><gray>{chat}</gray> chat does not work in <gray>{world}</gray>.</white>")
+			@Default("{@socialismus.messages.prefix}<white><gray>{chat}</gray> chat does not work in <gray>{world}</gray>.</white>")
 			Message inside(String chat, String world);
 		}
 
 		interface Server {
-			@Default("{@messages.prefix}<white><gray>{chat}</gray> chat only works on <gray>{servers}</gray>.</white>")
+			@Default("{@socialismus.messages.prefix}<white><gray>{chat}</gray> chat only works on <gray>{servers}</gray>.</white>")
 			Message outside(String chat, String servers);
 
-			@Default("{@messages.prefix}<white><gray>{chat}</gray> chat does not work on <gray>{server}</gray>.</white>")
+			@Default("{@socialismus.messages.prefix}<white><gray>{chat}</gray> chat does not work on <gray>{server}</gray>.</white>")
 			Message inside(String chat, String server);
 		}
 
 		interface Cooldown {
-			@Default("{@messages.prefix}<white>Wait <gray>{remaining}</gray> before writing in <gray>{chat}</gray> chat again.</white>")
+			@Default("{@socialismus.messages.prefix}<white>Wait <gray>{remaining}</gray> before writing in <gray>{chat}</gray> chat again.</white>")
 			Message waiting(String chat, String remaining);
 		}
 
@@ -142,54 +142,54 @@ public interface ChatMessages {
 		}
 
 		interface RecipientPermission {
-			@Default("{@messages.prefix}<white>Nobody who may read <gray>{chat}</gray> chat received your message.</white>")
+			@Default("{@socialismus.messages.prefix}<white>Nobody who may read <gray>{chat}</gray> chat received your message.</white>")
 			Message missing(String chat);
 
-			@Default("{@messages.prefix}<white>Nobody who may read <gray>{chat}</gray> chat received your message.</white>")
+			@Default("{@socialismus.messages.prefix}<white>Nobody who may read <gray>{chat}</gray> chat received your message.</white>")
 			Message held(String chat);
 		}
 
 		interface RecipientWorld {
-			@Default("{@messages.prefix}<white>Nobody in <gray>{worlds}</gray> received your message.</white>")
+			@Default("{@socialismus.messages.prefix}<white>Nobody in <gray>{worlds}</gray> received your message.</white>")
 			Message outside(String worlds);
 
-			@Default("{@messages.prefix}<white>Nobody outside <gray>{world}</gray> received your message.</white>")
+			@Default("{@socialismus.messages.prefix}<white>Nobody outside <gray>{world}</gray> received your message.</white>")
 			Message inside(String world);
 		}
 
 		interface RecipientServer {
-			@Default("{@messages.prefix}<white>Nobody on <gray>{servers}</gray> received your message.</white>")
+			@Default("{@socialismus.messages.prefix}<white>Nobody on <gray>{servers}</gray> received your message.</white>")
 			Message outside(String servers);
 
-			@Default("{@messages.prefix}<white>Nobody outside <gray>{server}</gray> received your message.</white>")
+			@Default("{@socialismus.messages.prefix}<white>Nobody outside <gray>{server}</gray> received your message.</white>")
 			Message inside(String server);
 		}
 
 		interface RecipientNearby {
-			@Default("{@messages.prefix}<white>No one within <gray>{blocks}</gray> blocks heard you.</white>")
+			@Default("{@socialismus.messages.prefix}<white>No one within <gray>{blocks}</gray> blocks heard you.</white>")
 			Message outside(String blocks);
 		}
 
 		interface RecipientSame {
-			@Default("{@messages.prefix}<white>No one in your <gray>{place}</gray> heard you.</white>")
+			@Default("{@socialismus.messages.prefix}<white>No one in your <gray>{place}</gray> heard you.</white>")
 			Message outside(String place);
 		}
 
 		interface RecipientSees {
-			@Default("{@messages.prefix}<white>Nobody who can see you received your message.</white>")
+			@Default("{@socialismus.messages.prefix}<white>Nobody who can see you received your message.</white>")
 			Message hidden();
 		}
 
 		interface RecipientLanguage {
-			@Default("{@messages.prefix}<white>No one who speaks <gray>{languages}</gray> received your message.</white>")
+			@Default("{@socialismus.messages.prefix}<white>No one who speaks <gray>{languages}</gray> received your message.</white>")
 			Message outside(String languages);
 		}
 
 		interface RecipientPlaceholder {
-			@Default("{@messages.prefix}<white>Nobody received your message.</white>")
+			@Default("{@socialismus.messages.prefix}<white>Nobody received your message.</white>")
 			Message mismatch();
 
-			@Default("{@messages.prefix}<white>Nobody received your message.</white>")
+			@Default("{@socialismus.messages.prefix}<white>Nobody received your message.</white>")
 			Message match();
 		}
 	}

@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.keystone.platform.MessengerBuilder;
 import me.whereareiam.keystone.platform.neoforge.NeoForgeKeystone;
 import me.whereareiam.keystone.platform.neoforge.NeoForgeText;
+import me.whereareiam.semantica.Authority;
 import me.whereareiam.socialismus.common.text.MessengerFactory;
 import me.whereareiam.socialismus.common.text.SenderRecipient;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
@@ -24,5 +25,10 @@ public class NeoForgeMessengerFactory implements MessengerFactory {
 	@Override
 	public @NotNull MessengerBuilder<SocialismusSender, Component, ?> begin() {
 		return NeoForgeKeystone.<SocialismusSender, Component>messenger(NeoForgeText.ADVENTURE, logger, SenderRecipient::new);
+	}
+
+	@Override
+	public @NotNull Authority authority() {
+		return NeoForgeKeystone.authority();
 	}
 }

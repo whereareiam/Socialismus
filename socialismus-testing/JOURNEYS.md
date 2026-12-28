@@ -104,12 +104,12 @@ One server unless stated otherwise.
 - [x] A symbol trigger picks its chat and is stripped from the message, such as `!` for global chat **first**
 - [x] Local chat reaches only the players `nearby` in its `reaches` **first**
 - [x] `same: world` keeps a chat to the players of the sender's world, however far
-- [x] A message that reaches nobody is kept back and tells its sender why, in the `chat.denied.recipient` text of the reason
+- [x] A message that reaches nobody is kept back and tells its sender why, in the `socialismus.chat.denied.recipient` text of the reason
 - [x] A `cooldown` in a chat's `requires` keeps a sender from writing again until it ends; another sender writes on
 - [x] A message a `cooldown` refuses reaches no fallback chat, and a line with a `when` counts only for the senders who meet it
 - [x] A `permission` condition decides who may send in a chat and who receives it
 - [x] A `world` condition keeps a chat to the players of its worlds
-- [x] A sender a chat's conditions refuse is told why in the `chat.denied` texts, or in the `conditions.denied` texts of
+- [x] A sender a chat's conditions refuse is told why in the `socialismus.chat.denied` texts, or in the `socialismus.conditions.denied` texts of
   everything where chat words nothing, such as the permission or the worlds the chat needs
 - [x] A line's own `denied` text, pulling in a text as `{@key}`, and its `hint` are told instead
 - [x] A sender a negated condition refuses is told why the condition inside it held, such as the world they are in
