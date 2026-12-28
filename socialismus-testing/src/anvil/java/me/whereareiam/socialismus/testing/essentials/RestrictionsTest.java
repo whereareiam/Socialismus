@@ -31,11 +31,11 @@ class RestrictionsTest {
 		Player bob = Player.joins(anvil, "Bob");
 
 		bob.chat("hello everyone");
-		bob.sees("Play for another");
+		bob.sees("You have to play for another");
 		alice.neverSees("hello everyone");
 
 		bob.command("message Alice hello you");
-		bob.sees("Play for another");
+		bob.sees("You have to play for another");
 		alice.neverSees("hello you");
 	}
 
@@ -45,7 +45,7 @@ class RestrictionsTest {
 		Player alice = Player.joins(anvil, "Alice");
 		Player bob = Player.joins(anvil, "Bob");
 		bob.chat("too early");
-		bob.sees("Play for another");
+		bob.sees("You have to play for another");
 
 		Thread.sleep(ENOUGH_SECONDS * 1000L);
 
@@ -69,7 +69,7 @@ class RestrictionsTest {
 		bob.chat("played in the lobby");
 		bob.sees("[G] Bob: played in the lobby");
 		bob.chat("!played here");
-		bob.sees("Play for another");
+		bob.sees("You have to play for another");
 	}
 
 	@Test
@@ -78,7 +78,7 @@ class RestrictionsTest {
 		Player alice = Player.joins(anvil, "Alice");
 		Player bob = Player.joins(anvil, "Bob");
 		bob.chat("too early");
-		bob.sees("Play for another");
+		bob.sees("You have to play for another");
 
 		Thread.sleep(ENOUGH_SECONDS * 1000L);
 

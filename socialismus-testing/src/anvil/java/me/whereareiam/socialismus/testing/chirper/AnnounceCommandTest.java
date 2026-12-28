@@ -25,7 +25,7 @@ class AnnounceCommandTest {
 
 		alice.command("socialismus announce news");
 
-		alice.sees("Announcement news has been broadcasted.");
+		alice.sees("The announcement news was sent.");
 		bob.sees("breaking news");
 	}
 
@@ -36,7 +36,7 @@ class AnnounceCommandTest {
 
 		alice.command("socialismus announce rumours");
 
-		alice.sees("Announcement with id rumours not found.");
+		alice.sees("There is no announcement called rumours.");
 		alice.neverSees("breaking news");
 	}
 
