@@ -29,7 +29,7 @@ class SwapTest {
 		alice.hears("minecraft:entity.experience_orb.pickup");
 
 		alice.chat("brrr :snow:");
-		alice.sees("You may not use :snow:");
+		alice.sees("You may not use the emoji :snow:");
 		bob.sees("[G] Alice: brrr :snow:");
 
 		alice.op();

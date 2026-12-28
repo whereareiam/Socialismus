@@ -57,7 +57,7 @@ public final class Console {
 	@NotNull
 	public Output watch() {
 		ConsoleWatch output = console.watch();
-		return text -> output.printed(text, TIMEOUT);
+		return text -> printed(output, text);
 	}
 
 	/**
@@ -70,7 +70,7 @@ public final class Console {
 		ConsoleWatch output = console.watch();
 		console.sendCommand(command);
 
-		return text -> output.printed(text, TIMEOUT);
+		return text -> printed(output, text);
 	}
 
 	/**
@@ -80,10 +80,21 @@ public final class Console {
 	@NotNull
 	public String log() {
 		try {
-			return ANSI_CODE.matcher(anvil.processes().get(process).files().read("logs/latest.log")).replaceAll("");
+			return plain(anvil.processes().get(process).files().read("logs/latest.log"));
 		} catch (IOException failure) {
 			throw new UncheckedIOException("Could not read the log of " + process, failure);
 		}
+	}
+
+	/**
+	 * Waits for a line that reads as the text: a coloured word puts its codes in the middle of the line.
+	 */
+	private static String printed(ConsoleWatch output, String text) {
+		return plain(output.printed(line -> plain(line).contains(text), TIMEOUT));
+	}
+
+	private static String plain(String output) {
+		return ANSI_CODE.matcher(output).replaceAll("");
 	}
 
 	/**
@@ -92,9 +103,9 @@ public final class Console {
 	@FunctionalInterface
 	public interface Output {
 		/**
-		 * Expects a line that contains the given text.
+		 * Expects a line that contains the given text, whatever its colours.
 		 *
-		 * @return the line
+		 * @return the line, without colour codes
 		 */
 		@NotNull
 		String printed(@NotNull String text);

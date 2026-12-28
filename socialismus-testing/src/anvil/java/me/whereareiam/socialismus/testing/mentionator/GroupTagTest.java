@@ -23,7 +23,7 @@ class GroupTagTest {
 		Player carol = Player.joins(anvil, "Carol").op();
 
 		alice.chat("@everyone come here");
-		alice.sees("Only staff may tag everyone.");
+		alice.sees("You may not tag everyone, only staff may.");
 		bob.sees("[G] Alice: @everyone come here");
 		bob.neverSees("EVERYONE from Alice");
 
