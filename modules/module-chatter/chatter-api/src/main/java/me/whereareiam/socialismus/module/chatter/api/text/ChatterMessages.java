@@ -19,7 +19,7 @@ public interface ChatterMessages {
 	/**
 	 * What {@code /ask} tells when no rule fits.
 	 */
-	@Default("{@messages.prefix}<white>I don't know that one.")
+	@Default("{@socialismus.messages.prefix}<white>I don't know that one.")
 	Message unknown();
 
 	Answers answers();

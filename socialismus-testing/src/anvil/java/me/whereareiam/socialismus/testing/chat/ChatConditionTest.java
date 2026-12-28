@@ -157,8 +157,8 @@ class ChatConditionTest {
 
 	/**
 	 * Without a fallback chat, a message no chat takes gets the no-chat notice, and one its chat refuses why: the
-	 * {@code chat.denied} texts word a missing permission and a world it is closed in, and leave the worlds it is
-	 * open in to the {@code conditions.denied} texts of everything.
+	 * {@code socialismus.chat.denied} texts word a missing permission and a world it is closed in, and leave the worlds it is
+	 * open in to the {@code socialismus.conditions.denied} texts of everything.
 	 */
 	private static void noFallback(ServerFiles files) {
 		files.put(CHAT_SETTINGS, Map.of("fallback", Map.of("enabled", false, "chat", "fallback")));
@@ -219,14 +219,14 @@ class ChatConditionTest {
 	}
 
 	/**
-	 * Staff chat tells a refused sender its own text, a text of {@code languages/en/chat.yml}, and a hint.
+	 * Staff chat tells a refused sender its own text, a text of {@code languages/en/socialismus/chat.yml}, and a hint.
 	 */
 	static final class WordedStaffChat implements Consumer<ServerFiles> {
 		@Override
 		public void accept(ServerFiles files) {
 			files.chats(chat("staff", 0, "#", "[S] {playerName}: {message}").toBuilder()
 					.requires(worded(permission("socialismus.chat.staff"), Map.of(
-							"denied", "{@chat.staff-only}",
+							"denied", "{@socialismus.chat.staff-only}",
 							"hint", "Ask an admin for {permissions}"
 					)))
 					.build());
@@ -236,7 +236,7 @@ class ChatConditionTest {
 
 	/**
 	 * Local chat reaches 100 blocks and keeps back a message that reaches nobody, telling its sender in the
-	 * {@code chat.denied.recipient} text of the reason.
+	 * {@code socialismus.chat.denied.recipient} text of the reason.
 	 */
 	static final class UnheardLocalChat implements Consumer<ServerFiles> {
 		@Override

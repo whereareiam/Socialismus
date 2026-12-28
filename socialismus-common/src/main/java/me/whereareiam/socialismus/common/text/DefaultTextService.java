@@ -41,7 +41,8 @@ import java.util.stream.Stream;
 /**
  * Holds Socialismus's Semantica, the texts of core, of Commandant and of each module, and the messenger the platform
  * builds over it. The messenger is built again on each reload, so the language settings take effect, and keeps the
- * display files of core and the modules; the one handed out stays the same and follows it.
+ * display files of core and the modules; the one handed out stays the same and follows it. A network's translations, when
+ * a plugin holds some, are asked before the language files.
  */
 @Singleton
 public class DefaultTextService implements TextService, EventListener {
@@ -94,6 +95,7 @@ public class DefaultTextService implements TextService, EventListener {
 		this.semantica = Semantica.builder()
 				.syntax(new IcuSyntax())
 				.defaultLocale(DEFAULTS)
+				.authority(messengers.authority())
 				.layer(Layer.of(core, Layer.DEFAULTS))
 				.layer(Layer.of(commandant, Layer.DEFAULTS))
 				.layer(Layer.of(FileSource.of(languages, configura), Layer.OVERRIDES))

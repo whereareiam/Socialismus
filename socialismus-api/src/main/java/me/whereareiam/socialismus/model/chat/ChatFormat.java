@@ -22,7 +22,7 @@ public class ChatFormat {
 	/**
 	 * The line a message is shown as, rendered for each reader in their language and about the writer, such as
 	 * {@code "<gray>%luckperms_prefix%{player}</gray>: {message}"}; it may pull in translated texts as
-	 * {@code {@chat.global-tag}}.
+	 * {@code {@socialismus.chat.global-tag}}.
 	 */
 	private Content format;
 

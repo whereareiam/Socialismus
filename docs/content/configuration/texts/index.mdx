@@ -10,10 +10,12 @@ To change one, write it under its key into a language file; the texts a file lea
 plugins/Socialismus/
 ├── languages/
 │   ├── en/
-│   │   ├── messages.yml      messages.prefix, which the other texts pull in
-│   │   ├── chat.yml          chat.*: what chats tell players
-│   │   ├── conditions.yml    conditions.*: why a condition refused a player
-│   │   ├── commands.yml      commands.*: Socialismus's own commands
+│   │   ├── socialismus/
+│   │   │   ├── messages.yml     socialismus.messages.prefix, which the other texts pull in
+│   │   │   ├── chat.yml         socialismus.chat.*: what chats tell players
+│   │   │   ├── conditions.yml   socialismus.conditions.*: why a condition refused a player
+│   │   │   ├── commands.yml     socialismus.commands.*: Socialismus's own commands
+│   │   │   └── spy.yml          socialismus.spy.*: what staff who read along are told
 │   │   └── command/
 │   │       ├── help.yml      command.help.*: the help and its page line
 │   │       └── error.yml     command.error.*: refused, mistyped or cooling-down commands
@@ -23,13 +25,13 @@ plugins/Socialismus/
     └── de.yml                the same texts in German
 ```
 
-The file's name is the first part of each key in it, after the folder's name when it is in one, and nested sections are the further parts.
+The folders and the file's name are the first parts of each key in it, and nested sections are the further parts.
 
 ```yaml
-# languages/en/chat.yml
-no-chat-match: "{@messages.prefix}<white>No chat takes this message."    # chat.no-chat-match
+# languages/en/socialismus/chat.yml
+no-chat-match: "{@socialismus.messages.prefix}<white>No chat takes this message."    # socialismus.chat.no-chat-match
 toggle:
-  off: "{@messages.prefix}<white>You no longer hear <gray>{chat}</gray>."  # chat.toggle.off
+  off: "{@socialismus.messages.prefix}<white>You no longer hear <gray>{chat}</gray>."  # socialismus.chat.toggle.off
 ```
 
 A module has one file for each language, and the first part of its keys is the module's folder, so the file does not repeat it:
@@ -37,7 +39,7 @@ A module has one file for each language, and the first part of its keys is the m
 ```yaml
 # modules/dialogue/languages/en.yml
 messaging:
-  offline: "{@messages.prefix}<white>They are not online."    # dialogue.messaging.offline
+  offline: "{@socialismus.messages.prefix}<white>They are not online."    # dialogue.messaging.offline
 ```
 
 ## Writing a text
@@ -54,15 +56,15 @@ A text may hold clicks and hovers, whose arguments take values too. Put the argu
 `{@key}` pulls in another text, in the reader's language, and sees the same arguments:
 
 ```yaml
-# languages/en/chat.yml
-staff-only: "{@messages.prefix}<white>Only the staff write in <gray>{chat}</gray>."
+# languages/en/socialismus/chat.yml
+staff-only: "{@socialismus.messages.prefix}<white>Only the staff write in <gray>{chat}</gray>."
 ```
 
 ```yaml
 # chat/list/staff.yml
 requires:
   - permission: socialismus.chat.staff
-    denied: "{@chat.staff-only}"
+    denied: "{@socialismus.chat.staff-only}"
 ```
 
 A text with a syntax error, or one that pulls in a key no language has, stops the start with the path of the text that names it.
@@ -72,21 +74,26 @@ A text with a syntax error, or one that pulls in a key no language has, stops th
 Each player reads the language their game is set to, then the fallback of [`language`](../settings/index.mdx#language) in `settings.yml`; the console reads the fallback.
 A language is a folder of its own, such as `languages/de/`, with the same files, and for a module a file of its own, such as `modules/dialogue/languages/de.yml`; a text it lacks is taken from the fallback.
 
+### A network's translations
+
+A plugin such as Intercept can hold the translations of a whole network. Socialismus asks it first for every text, under the same key, in the player's language; what it does not have comes from the language files, then the defaults.
+So a text the network has cannot be changed in the language files: change it where the network keeps its translations.
+
 ## Why a condition refused a player
 
-When a `requires:` list refuses a player, they read the `denied` text of the failed line if it has one; otherwise the text of the condition's reason, looked up under the feature first and then under `conditions.`:
+When a `requires:` list refuses a player, they read the `denied` text of the failed line if it has one; otherwise the text of the condition's reason, looked up under the feature first and then under `socialismus.conditions.`:
 
 ```yaml
-# languages/en/chat.yml
+# languages/en/socialismus/chat.yml
 denied:
   world:
-    inside: "{@messages.prefix}<gray>{chat}</gray> <white>is closed in <gray>{world}</gray>."   # chat.denied.world.inside
+    inside: "{@socialismus.messages.prefix}<gray>{chat}</gray> <white>is closed in <gray>{world}</gray>."   # socialismus.chat.denied.world.inside
 
-# languages/en/conditions.yml
+# languages/en/socialismus/conditions.yml
 denied:
   world:
-    outside: "{@messages.prefix}<white>This only works in <gray>{worlds}</gray>."              # conditions.denied.world.outside
+    outside: "{@socialismus.messages.prefix}<white>This only works in <gray>{worlds}</gray>."              # socialismus.conditions.denied.world.outside
 ```
 
-A blank text leaves its place to the next, so `chat.denied.world.outside: ""` lets chats use `conditions.denied.world.outside`.
+A blank text leaves its place to the next, so `socialismus.chat.denied.world.outside: ""` lets chats use `socialismus.conditions.denied.world.outside`.
 A line's `hint` is told after why it refused them.

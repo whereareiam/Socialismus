@@ -6,10 +6,10 @@ import me.whereareiam.semantica.declaration.Default;
 import me.whereareiam.semantica.declaration.Messages;
 
 /**
- * What Socialismus's own commands tell their senders, in {@code languages/<language>/commands.yml}. Commandant's
+ * What Socialismus's own commands tell their senders, in {@code languages/<language>/socialismus/commands.yml}. Commandant's
  * texts, the help, its pages and what a refused or mistyped command is told, are {@code command.*}.
  */
-@Messages("commands")
+@Messages("socialismus.commands")
 public interface CommandMessages {
 	Reload reload();
 
@@ -21,10 +21,10 @@ public interface CommandMessages {
 	 * {@code /socialismus reload}.
 	 */
 	interface Reload {
-		@Default("{@messages.prefix}<white>Configuration reloaded <green>successfully</green>!</white>")
+		@Default("{@socialismus.messages.prefix}<white>Configuration reloaded <green>successfully</green>!</white>")
 		Message done();
 
-		@Default("{@messages.prefix}<white>An error occurred while reloading the configuration:</white> <gray>{exception}</gray>")
+		@Default("{@socialismus.messages.prefix}<white>An error occurred while reloading the configuration:</white> <gray>{exception}</gray>")
 		Message failed(String exception);
 	}
 
@@ -32,25 +32,25 @@ public interface CommandMessages {
 	 * {@code /socialismus clear}.
 	 */
 	interface Clear {
-		@Default("{@messages.prefix}<white>You can't clear chat history from this user</white>")
+		@Default("{@socialismus.messages.prefix}<white>You can't clear chat history from this user</white>")
 		Message bypassUser();
 
-		@Default("{@messages.prefix}<white>No chat history found for user <gray>{player}</gray></white>")
+		@Default("{@socialismus.messages.prefix}<white>No chat history found for user <gray>{player}</gray></white>")
 		Message noUserHistory(String player);
 
-		@Default("{@messages.prefix}<white>No chat history found for ID <gray>{id}</gray></white>")
+		@Default("{@socialismus.messages.prefix}<white>No chat history found for ID <gray>{id}</gray></white>")
 		Message noIdHistory(long id);
 
-		@Default("{@messages.prefix}<white>No chat history found</white>")
+		@Default("{@socialismus.messages.prefix}<white>No chat history found</white>")
 		Message noHistory();
 
-		@Default("{@messages.prefix}<white>Not enough chat history entries to clear</white>")
+		@Default("{@socialismus.messages.prefix}<white>Not enough chat history entries to clear</white>")
 		Message notEnoughHistory();
 
-		@Default("{@messages.prefix}<white>Successfully deleted message from chat history</white>")
+		@Default("{@socialismus.messages.prefix}<white>Successfully deleted message from chat history</white>")
 		Message cleared();
 
-		@Default("{@messages.prefix}<white>Successfully cleared <gray>{amount}</gray>x chat history entries</white>")
+		@Default("{@socialismus.messages.prefix}<white>Successfully cleared <gray>{amount}</gray>x chat history entries</white>")
 		Message clearedAmount(long amount);
 	}
 

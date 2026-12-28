@@ -13,7 +13,7 @@ import me.whereareiam.semantica.declaration.Messages;
 public interface EssentialsMessages {
 	Features features();
 
-	@Default("{@messages.prefix}<white>There is no chat <gray>{chat}</gray>.</white>")
+	@Default("{@socialismus.messages.prefix}<white>There is no chat <gray>{chat}</gray>.</white>")
 	Message unknownChat(String chat);
 
 	/**
@@ -29,7 +29,7 @@ public interface EssentialsMessages {
 		@Default("  <dark_gray>- <red>{feature} <gray>(off)")
 		Message off(String feature);
 
-		@Default("{@messages.prefix}<white>The feature <gray>{feature}</gray> of Essentials is turned off.</white>")
+		@Default("{@socialismus.messages.prefix}<white>The feature <gray>{feature}</gray> of Essentials is turned off.</white>")
 		Message unavailable(String feature);
 	}
 }

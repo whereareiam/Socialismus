@@ -48,7 +48,7 @@ public interface TextService {
 	 * Tells whether a key has a text that says something, in the fallback language or the one of every language. An
 	 * admin who blanks a text leaves its place to the next key, such as a chat's denied text to Socialismus's own.
 	 *
-	 * @param key the key, such as {@code chat.denied.world.outside}
+	 * @param key the key, such as {@code socialismus.chat.denied.world.outside}
 	 * @return {@code true} when a text exists and is not blank
 	 */
 	boolean has(@NotNull String key);

@@ -9,13 +9,13 @@ import me.whereareiam.semantica.declaration.Messages;
  */
 @Messages("essentials.slow-mode")
 public interface SlowModeMessages {
-	@Default("{@messages.prefix}<white>Players now wait <gray>{duration}</gray> between two messages in <gray>{chat}</gray> chat.</white>")
+	@Default("{@socialismus.messages.prefix}<white>Players now wait <gray>{duration}</gray> between two messages in <gray>{chat}</gray> chat.</white>")
 	Message started(String chat, String duration);
 
-	@Default("{@messages.prefix}<white><gray>{chat}</gray> chat is no longer slow.</white>")
+	@Default("{@socialismus.messages.prefix}<white><gray>{chat}</gray> chat is no longer slow.</white>")
 	Message ended(String chat);
 
-	@Default("{@messages.prefix}<white>A slow mode lasts a positive time, such as <gray>30s</gray>.</white>")
+	@Default("{@socialismus.messages.prefix}<white>A slow mode lasts a positive time, such as <gray>30s</gray>.</white>")
 	Message notPositive();
 
 	Denied denied();
@@ -28,7 +28,7 @@ public interface SlowModeMessages {
 	}
 
 	interface Cooldown {
-		@Default("{@messages.prefix}<white><gray>{chat}</gray> chat is slow at the moment, wait <gray>{remaining}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}<white><gray>{chat}</gray> chat is slow at the moment, wait <gray>{remaining}</gray>.</white>")
 		Message waiting(String chat, String remaining);
 	}
 }

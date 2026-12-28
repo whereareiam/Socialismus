@@ -10,12 +10,12 @@ import me.whereareiam.semantica.declaration.Messages;
  */
 @Messages("bubbler")
 public interface BubblerMessages {
-	@Default("{@messages.prefix}<white>There are no players online to send a bubble message to.</white>")
+	@Default("{@socialismus.messages.prefix}<white>There are no players online to send a bubble message to.</white>")
 	Message noPlayers();
 
-	@Default("{@messages.prefix}<white>There are no players nearby to send a bubble message to.</white>")
+	@Default("{@socialismus.messages.prefix}<white>There are no players nearby to send a bubble message to.</white>")
 	Message noNearbyPlayers();
 
-	@Default("{@messages.prefix}<white>There are no bubbles available to send a message with.</white>")
+	@Default("{@socialismus.messages.prefix}<white>There are no bubbles available to send a message with.</white>")
 	Message noBubbleSelected();
 }

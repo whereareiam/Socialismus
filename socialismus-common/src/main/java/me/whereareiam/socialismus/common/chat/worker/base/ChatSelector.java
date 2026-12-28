@@ -326,7 +326,7 @@ public class ChatSelector {
 		Optional<Display> reason = chat == null ? Optional.empty() : refusal
 				.filter(Verdict.Failed.class::isInstance)
 				.map(Verdict.Failed.class::cast)
-				.flatMap(failed -> conditionTexts.denied(failed, "chat", Map.of("chat", chat.getId())));
+				.flatMap(failed -> conditionTexts.denied(failed, "socialismus.chat", Map.of("chat", chat.getId())));
 		if (reason.isPresent()) {
 			message.getSender().send(reason.get());
 			return;

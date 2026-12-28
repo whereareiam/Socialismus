@@ -7,7 +7,7 @@ import me.whereareiam.semantica.declaration.Messages;
 
 /**
  * What Colorizer tells players, in {@code modules/colorizer/languages/<language>.yml}. Why a palette's conditions
- * refused a player is under {@code colorizer.denied.}, before Socialismus's {@code conditions.denied.}.
+ * refused a player is under {@code colorizer.denied.}, before Socialismus's {@code socialismus.conditions.denied.}.
  */
 @Messages("colorizer")
 public interface ColorizerMessages {
@@ -63,7 +63,7 @@ public interface ColorizerMessages {
 		@Default("<gray>You write in this color")
 		Message equipped();
 
-		@Default("{@messages.prefix}<white>There are no colors to choose from.</white>")
+		@Default("{@socialismus.messages.prefix}<white>There are no colors to choose from.</white>")
 		Message none();
 	}
 
@@ -88,22 +88,22 @@ public interface ColorizerMessages {
 	 * What the commands answer.
 	 */
 	interface Command {
-		@Default("{@messages.prefix}<white>You now write in {palette}.</white>")
+		@Default("{@socialismus.messages.prefix}<white>You now write in {palette}.</white>")
 		Message changed(Value palette);
 
-		@Default("{@messages.prefix}<white>You write without a color of your own again.</white>")
+		@Default("{@socialismus.messages.prefix}<white>You write without a color of your own again.</white>")
 		Message cleared();
 
-		@Default("{@messages.prefix}{reason}")
+		@Default("{@socialismus.messages.prefix}{reason}")
 		Message refused(Value reason);
 
-		@Default("{@messages.prefix}<white>There is no color called <gray>{palette}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}<white>There is no color called <gray>{palette}</gray>.</white>")
 		Message unknown(String palette);
 
-		@Default("{@messages.prefix}<white>The player <gray>{player}</gray> is not online.</white>")
+		@Default("{@socialismus.messages.prefix}<white>The player <gray>{player}</gray> is not online.</white>")
 		Message playerNotFound(String player);
 
-		@Default("{@messages.prefix}<white><gray>{player}</gray> now writes in {palette}.</white>")
+		@Default("{@socialismus.messages.prefix}<white><gray>{player}</gray> now writes in {palette}.</white>")
 		Message given(String player, Value palette);
 	}
 

@@ -8,10 +8,10 @@ import me.whereareiam.semantica.declaration.Default;
  * What {@code /room list} and {@code /room members} show.
  */
 public interface ListingMessages {
-	@Default({"{@messages.prefix}<white>Rooms:", "{entries}"})
+	@Default({"{@socialismus.messages.prefix}<white>Rooms:", "{entries}"})
 	Message rooms(Value entries);
 
-	@Default("{@messages.prefix}<white>There are no rooms. Make one with <gray>{command}</gray>.")
+	@Default("{@socialismus.messages.prefix}<white>There are no rooms. Make one with <gray>{command}</gray>.")
 	Message noRooms(String command);
 
 	@Default("<gray>- <green>{room}</green> <dark_gray>({members})</dark_gray> <gray>your current room")
@@ -29,7 +29,7 @@ public interface ListingMessages {
 	@Default("<gray>- <white>{room}</white> <gray>invited by {player}</gray> {join}")
 	Message invited(String room, String player, Value join);
 
-	@Default({"{@messages.prefix}<white>Members of <gray>{room}</gray>:", "{entries}"})
+	@Default({"{@socialismus.messages.prefix}<white>Members of <gray>{room}</gray>:", "{entries}"})
 	Message members(String room, Value entries);
 
 	@Default("<gray>- <green>{player}</green> <dark_gray>{role}")

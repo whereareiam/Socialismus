@@ -92,7 +92,7 @@ public class SpyToggle {
 		if (verdict.passed()) return true;
 
 		Optional<Display> reason = verdict instanceof Verdict.Failed failed
-				? texts.denied(failed, "spy", Map.of())
+				? texts.denied(failed, "socialismus.spy", Map.of())
 				: Optional.empty();
 		if (reason.isPresent()) player.send(reason.get());
 		else player.send(messages.refused(name));

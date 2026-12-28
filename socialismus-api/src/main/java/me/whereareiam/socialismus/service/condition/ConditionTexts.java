@@ -20,16 +20,16 @@ import java.util.Optional;
  *   <li>the {@code denied} text of the failed line, or of the nearest line around it that has one;</li>
  *   <li>the text of the reason's key under {@code denied.}, for the part the condition was about first, such as
  *       {@code denied.recipient.permission.missing}, then for anyone, such as {@code denied.permission.missing};
- *       looked up under the feature's prefix first, such as {@code chat.denied.permission.missing}, then under
- *       {@code conditions.}, Socialismus's own; a module's condition, {@code <module id>:<name>}, has its id as a
- *       segment, such as {@code conditions.denied.greeter.playtime.short};</li>
+ *       looked up under the feature's prefix first, such as {@code socialismus.chat.denied.permission.missing}, then under
+ *       {@code socialismus.conditions.}, Socialismus's own; a module's condition, {@code <module id>:<name>}, has its id as a
+ *       segment, such as {@code socialismus.conditions.denied.greeter.playtime.short};</li>
  * </ol>
  * followed by the {@code hint} text of the failed line or the nearest around it. Both may pull in translated texts
- * as {@code {@key}}, such as {@code {@conditions.denied.world.outside}}.
+ * as {@code {@key}}, such as {@code {@socialismus.conditions.denied.world.outside}}.
  *
  * <pre>{@code
  * if (verdict instanceof Verdict.Failed failed)
- *     conditionTexts.denied(failed, "chat", Map.of("chat", chat.getId()))
+ *     conditionTexts.denied(failed, "socialismus.chat", Map.of("chat", chat.getId()))
  *             .ifPresent(text -> messenger.send(sender, text));
  * }</pre>
  */
@@ -38,7 +38,7 @@ public interface ConditionTexts {
 	 * Words a failed condition for the player it refused.
 	 *
 	 * @param failed the verdict of the place
-	 * @param prefix the feature's key prefix, such as {@code chat} or {@code dialogue}, whose {@code denied.} texts
+	 * @param prefix the feature's key prefix, such as {@code socialismus.chat} or {@code dialogue}, whose {@code denied.} texts
 	 *               come before Socialismus's own
 	 * @param values the feature's own values, such as {@code {chat}}; the reason's values keep their meaning and are
 	 *               not replaced by them
@@ -66,7 +66,7 @@ public interface ConditionTexts {
 	 * <pre>{@code
 	 * requires:
 	 *   - permission: socialismus.chat.staff
-	 *     denied: "{@chat.staff-only}"
+	 *     denied: "{@socialismus.chat.staff-only}"
 	 *     hint: "<gray>Ask a moderator for access."
 	 * }</pre>
 	 */

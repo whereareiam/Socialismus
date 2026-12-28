@@ -5,7 +5,9 @@ import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.keystone.Messenger;
 import me.whereareiam.keystone.platform.MessengerBuilder;
+import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
 import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.model.config.Settings;
@@ -32,6 +34,7 @@ class DefaultTextServiceTest {
 	@TempDir
 	private Path data;
 
+	private Authority network = Authority.NONE;
 	private Semantica semantica;
 	private DefaultTextService texts;
 
@@ -65,18 +68,54 @@ class DefaultTextServiceTest {
 
 	@Test
 	void changesATextOutsideTheModulesIdInSocialismussOwnFiles() throws IOException {
-		write(data.resolve("languages/en/conditions.yml"), "denied: {greeter: {below: \"Play longer\"}}");
+		write(data.resolve("languages/en/socialismus/conditions.yml"), "denied: {greeter: {below: \"Play longer\"}}");
 
 		add();
 
-		assertEquals("Play longer", read("conditions.denied.greeter.below"));
+		assertEquals("Play longer", read("socialismus.conditions.denied.greeter.below"));
 		assertFalse(Files.readString(module().resolve("en.yml")).contains("Too new"), "The module's file holds a text it cannot change");
+	}
+
+	@Test
+	void takesANetworksTextFirst_AndItsOwnWhereTheNetworkHasNone() throws IOException {
+		network = (message, locale) -> message.getKey().equals("greeter.welcome") && locale.equals(Locale.GERMAN)
+				? Value.text("Willkommen")
+				: null;
+		write(module().resolve("de.yml"), "welcome: \"Hallo\"\ngoodbye: \"Bis dann\"");
+
+		add();
+
+		assertEquals("Willkommen", semantica.resolve(Message.of("greeter.welcome"), Locale.GERMAN).plain());
+		assertEquals("Bis dann", semantica.resolve(Message.of("greeter.goodbye"), Locale.GERMAN).plain());
+		assertEquals("Welcome", read("greeter.welcome"));
+	}
+
+	@Test
+	void namesItsOwnTextsAfterItself_InTheirKeysAndTheirFiles() {
+		add();
+
+		assertTrue(texts.has("socialismus.messages.prefix"));
+		assertTrue(Files.exists(data.resolve("languages/en/socialismus/messages.yml")), "The prefix was not written");
 	}
 
 	private void add() {
 		MessengerBuilder<SocialismusSender, Component, ?> builder = builder();
-		texts = new DefaultTextService(YAML, data, Settings::new, () -> builder, mock(PartConditions.class), mock(ModulePlaceholders.class), mock(EventManager.class));
+		texts = new DefaultTextService(YAML, data, Settings::new, factory(builder), mock(PartConditions.class), mock(ModulePlaceholders.class), mock(EventManager.class));
 		texts.add("greeter", GreeterMessages.class, data.resolve("modules/greeter"));
+	}
+
+	private MessengerFactory factory(MessengerBuilder<SocialismusSender, Component, ?> builder) {
+		return new MessengerFactory() {
+			@Override
+			public MessengerBuilder<SocialismusSender, Component, ?> begin() {
+				return builder;
+			}
+
+			@Override
+			public Authority authority() {
+				return network;
+			}
+		};
 	}
 
 	private Path module() {

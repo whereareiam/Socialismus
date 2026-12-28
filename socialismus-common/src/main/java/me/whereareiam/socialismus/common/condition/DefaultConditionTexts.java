@@ -30,7 +30,7 @@ public class DefaultConditionTexts implements ConditionTexts {
 	/**
 	 * The prefix of Socialismus's own texts of the reasons, which every feature falls back to.
 	 */
-	private static final String CONDITIONS = "conditions";
+	private static final String CONDITIONS = "socialismus.conditions";
 
 	private final TextService texts;
 
@@ -96,7 +96,7 @@ public class DefaultConditionTexts implements ConditionTexts {
 	}
 
 	/**
-	 * Warns about every reason of the condition types that no language words under {@code conditions.denied.}, so a
+	 * Warns about every reason of the condition types that no language words under {@code socialismus.conditions.denied.}, so a
 	 * module's missing text is found at start, not when its players are told a generic notice.
 	 *
 	 * @param conditions the condition types
@@ -112,7 +112,7 @@ public class DefaultConditionTexts implements ConditionTexts {
 	}
 
 	// A module's condition is named <module id>:<name>; a key has no colons, so the module's id is a segment of its
-	// own, such as conditions.denied.greeter.playtime.short.
+	// own, such as socialismus.conditions.denied.greeter.playtime.short.
 	static String segments(String reasonKey) {
 		return reasonKey.replace(':', '.');
 	}

@@ -7,7 +7,7 @@ import me.whereareiam.semantica.declaration.Messages;
 
 /**
  * What Mentionator tells players, in {@code modules/mentionator/languages/<language>.yml}. Why a tag's
- * conditions refused a player is under {@code mentionator.denied.}, before Socialismus's {@code conditions.denied.};
+ * conditions refused a player is under {@code mentionator.denied.}, before Socialismus's {@code socialismus.conditions.denied.};
  * the tags of {@code tags/groups.yml} pull in more, such as {@code {@mentionator.everyone-denied}}.
  */
 @Messages("mentionator")
@@ -18,17 +18,17 @@ public interface MentionatorMessages {
 
 	Denied denied();
 
-	@Default("{@messages.prefix}<white>Only staff may tag everyone.</white>")
+	@Default("{@socialismus.messages.prefix}<white>Only staff may tag everyone.</white>")
 	Message everyoneDenied();
 
-	@Default("{@messages.prefix}<white>Everyone was tagged a moment ago; wait <gray>{remaining}</gray>.</white>")
+	@Default("{@socialismus.messages.prefix}<white>Everyone was tagged a moment ago; wait <gray>{remaining}</gray>.</white>")
 	Message everyoneCooldown(String remaining);
 
 	/**
 	 * {@code /socialismus mentions}.
 	 */
 	interface Mentions {
-		@Default("{@messages.prefix}<white>You hear <gray>{mode}</gray>. Tags you may use: {tags}")
+		@Default("{@socialismus.messages.prefix}<white>You hear <gray>{mode}</gray>. Tags you may use: {tags}")
 		Message overview(Value mode, Value tags);
 
 		@Default("<hover:show_text:'<gray>Written {written}'><aqua>{tag}</aqua></hover>")
@@ -40,7 +40,7 @@ public interface MentionatorMessages {
 		@Default("<gray>none")
 		Message noTags();
 
-		@Default("{@messages.prefix}<white>You hear <gray>{mode}</gray> now.")
+		@Default("{@socialismus.messages.prefix}<white>You hear <gray>{mode}</gray> now.")
 		Message changed(Value mode);
 
 		Modes modes();
@@ -61,7 +61,7 @@ public interface MentionatorMessages {
 	}
 
 	interface Limits {
-		@Default("{@messages.prefix}<white>Only the first <gray>{limit}</gray> tags of a message count.")
+		@Default("{@socialismus.messages.prefix}<white>Only the first <gray>{limit}</gray> tags of a message count.")
 		Message perMessage(long limit);
 	}
 
@@ -79,28 +79,28 @@ public interface MentionatorMessages {
 	}
 
 	interface Permission {
-		@Default("{@messages.prefix}<white>You may not use <gray>@{tag}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}<white>You may not use <gray>@{tag}</gray>.</white>")
 		Message missing(String tag);
 	}
 
 	interface World {
-		@Default("{@messages.prefix}<white><gray>@{tag}</gray> only works in <gray>{worlds}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}<white><gray>@{tag}</gray> only works in <gray>{worlds}</gray>.</white>")
 		Message outside(String tag, String worlds);
 
-		@Default("{@messages.prefix}<white><gray>@{tag}</gray> does not work in <gray>{world}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}<white><gray>@{tag}</gray> does not work in <gray>{world}</gray>.</white>")
 		Message inside(String tag, String world);
 	}
 
 	interface Server {
-		@Default("{@messages.prefix}<white><gray>@{tag}</gray> only works on <gray>{servers}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}<white><gray>@{tag}</gray> only works on <gray>{servers}</gray>.</white>")
 		Message outside(String tag, String servers);
 
-		@Default("{@messages.prefix}<white><gray>@{tag}</gray> does not work on <gray>{server}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}<white><gray>@{tag}</gray> does not work on <gray>{server}</gray>.</white>")
 		Message inside(String tag, String server);
 	}
 
 	interface Cooldown {
-		@Default("{@messages.prefix}<white>Wait <gray>{remaining}</gray> before using <gray>@{tag}</gray> again.</white>")
+		@Default("{@socialismus.messages.prefix}<white>Wait <gray>{remaining}</gray> before using <gray>@{tag}</gray> again.</white>")
 		Message waiting(String tag, String remaining);
 	}
 }

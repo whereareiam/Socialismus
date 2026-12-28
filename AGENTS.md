@@ -89,7 +89,7 @@ modules/module-essentials/
   - versions are ranges such as `^2.0.0` or `>=1.16 <1.22`, and any version when left out
   - `updater`: Socialismus's own field, read into `ModuleFields`
 - Socialismus's host version is its version with `-RC7` written `-rc.7`, so pre-releases order by number; a development build, such as `2.0.0-dev.508+3293b6e`, is already a pre-release of the release it leads to, and its modules carry the same version
-- a module's texts are `@Messages("<id>")`, one file per language in its folder, `modules/<id>/languages/en.yml`, whose keys leave the id out; only the core splits a language into files by subject, `languages/en/chat.yml`
+- a module's texts are `@Messages("<id>")`, one file per language in its folder, `modules/<id>/languages/en.yml`, whose keys leave the id out; only the core splits a language into files by subject, `languages/en/socialismus/chat.yml`
 - modules stop in reverse dependency order, so a module still reaches what it depends on while it stops
 - a folder of files that each hold a list, such as `tags/` or `answers/`, is read with `ConfigFolder`
 - conditions, such as `requires`, `reaches` and `bypass`, are the last keys of their block, in the config classes, whose field order is the order of the written files, and in the examples and tables of the documentation; `checkConditionsLast` fails a config class with a field after them
