@@ -17,12 +17,15 @@ import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.protocol.game.ClientboundCustomChatCompletionsPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -143,6 +146,11 @@ public final class NeoForgeSocialismusPlayer extends SocialismusPlayer {
 	@Override
 	public void send(@NotNull Display display) {
 		messenger.send(this, display);
+	}
+
+	@Override
+	public void setChatCompletions(@NotNull Collection<String> completions) {
+		player().connection.send(new ClientboundCustomChatCompletionsPacket(ClientboundCustomChatCompletionsPacket.Action.SET, List.copyOf(completions)));
 	}
 
 	private static Position position(Vec3 place) {
