@@ -118,7 +118,7 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 	public void initialize() {
 		CommandManager<SocialismusSender> commandManager = commandManagerProvider.get();
 
-		cooldowns = CommandCooldowns.register(commandManager, texts.messenger());
+		cooldowns = CommandCooldowns.register(commandManager, texts.messenger(), SocialismusSender::send);
 		registerSuggestionProviders(commandManager);
 		registerInternal(
 				injector.getInstance(MainCommand.class),
