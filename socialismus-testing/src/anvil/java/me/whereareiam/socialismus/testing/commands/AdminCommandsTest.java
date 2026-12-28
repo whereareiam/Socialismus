@@ -90,7 +90,7 @@ class AdminCommandsTest {
 		Player bob = Player.joins(anvil, "Bob");
 
 		bob.command("socialismus help");
-		bob.sees("Socialismus Command help");
+		bob.sees("Socialismus [Commands]");
 		for (String command : ADMINISTRATOR_COMMANDS)
 			bob.neverSees("/socialismus " + command);
 
@@ -111,7 +111,7 @@ class AdminCommandsTest {
 
 		for (String command : ADMINISTRATOR_COMMANDS) {
 			bob.command("socialismus " + command);
-			bob.sees("permission to use this command");
+			bob.sees("the permission socialismus.admin to use this command");
 		}
 	}
 
