@@ -30,6 +30,7 @@ public class CatalogLayout {
 	private static final String PAGES = "pages";
 
 	private final CatalogRow row;
+	private final CatalogColumns columns;
 	private final TextService texts;
 
 	/**
@@ -53,7 +54,7 @@ public class CatalogLayout {
 	 * @param viewer  the player who looks
 	 * @return the message
 	 */
-	public @NotNull Component of(@NotNull CatalogMessage message, @NotNull List<Component> entries, @Nullable Message pages, @NotNull SocialismusPlayer viewer) {
+	public @NotNull Component of(@NotNull CatalogMessage message, @NotNull List<CatalogEntries.Entry> entries, @Nullable Message pages, @NotNull SocialismusPlayer viewer) {
 		List<Component> lines = new ArrayList<>();
 		for (String line : message.getFormat()) {
 			if (holds(line, ENTRIES)) lines.addAll(rows(line, message, entries, viewer));
@@ -64,16 +65,29 @@ public class CatalogLayout {
 		return Component.join(JoinConfiguration.newlines(), lines);
 	}
 
-	private List<Component> rows(String line, CatalogMessage message, List<Component> entries, SocialismusPlayer viewer) {
+	private List<Component> rows(String line, CatalogMessage message, List<CatalogEntries.Entry> entries, SocialismusPlayer viewer) {
 		int perRow = Math.max(1, message.getPerRow());
 		String separator = Objects.requireNonNullElse(message.getSeparator(), "");
+		List<Component> shown = entries.stream().map(CatalogEntries.Entry::text).toList();
+		List<Integer> widths = message.isColumns() ? entries.stream().map(entry -> width(line, entry, viewer)).toList() : List.of();
+		int widest = widths.stream().max(Integer::compare).orElse(0);
+
 		List<Component> rows = new ArrayList<>();
-		for (int first = 0; first < entries.size(); first += perRow) {
-			List<Component> beside = entries.subList(first, Math.min(entries.size(), first + perRow));
-			rows.add(filled(line, ENTRIES, row.of(beside, separator, viewer), viewer));
+		for (int first = 0; first < shown.size(); first += perRow) {
+			int end = Math.min(shown.size(), first + perRow);
+			Component together = message.isColumns()
+					? columns.of(shown.subList(first, end), widths.subList(first, end), widest, separator, viewer)
+					: row.of(shown.subList(first, end), separator, viewer);
+			rows.add(filled(line, ENTRIES, together, viewer));
 		}
 
 		return rows;
+	}
+
+	// Within its line, whose style reaches the entry: a bold line makes it wider.
+	private int width(String line, CatalogEntries.Entry entry, SocialismusPlayer viewer) {
+		return GlyphWidths.of(filled(line, ENTRIES, entry.text(), viewer), entry.glyphWidth())
+				- GlyphWidths.of(filled(line, ENTRIES, Component.empty(), viewer), entry.glyphWidth());
 	}
 
 	// The text of the pages, which help shows too, brings blank lines around itself; here the format has its own.

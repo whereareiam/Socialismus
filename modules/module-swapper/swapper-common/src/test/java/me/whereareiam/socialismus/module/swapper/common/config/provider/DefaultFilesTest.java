@@ -56,7 +56,7 @@ class DefaultFilesTest {
 		assertTrue(swappers().stream().map(Swapper::getId).toList().containsAll(catalog.getShows()));
 
 		String emojis = Files.readString(folder.resolve("catalogs/emojis.yml"));
-		assertTrue(emojis.contains("separator: \"   \"") && emojis.contains("- \"  {entries}\""), emojis);
+		assertTrue(emojis.contains("columns: true") && emojis.contains("- \"  {entries}\""), emojis);
 		assertFalse(emojis.contains("null") || emojis.contains("locked"), emojis);
 	}
 

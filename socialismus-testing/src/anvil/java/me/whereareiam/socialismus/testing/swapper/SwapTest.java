@@ -69,7 +69,7 @@ class SwapTest {
 		bob.sees("[G] Alice: on my way ☺");
 
 		alice.command("emojis");
-		alice.sees("☺\u00A0:smile:");
+		alice.sees("☺ :smile:");
 	}
 
 	static final class GlobalChat implements Consumer<ServerFiles> {

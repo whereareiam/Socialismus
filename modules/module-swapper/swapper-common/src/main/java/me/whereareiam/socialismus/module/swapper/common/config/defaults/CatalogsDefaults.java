@@ -42,8 +42,10 @@ public final class CatalogsDefaults {
 								" "
 						))
 						.entry("{content} <gray>{written}")
-						.perRow(5)
-						.perPage(50)
+						.separator("")
+						.perRow(4)
+						.columns(true)
+						.perPage(48)
 						.build())
 				.build();
 

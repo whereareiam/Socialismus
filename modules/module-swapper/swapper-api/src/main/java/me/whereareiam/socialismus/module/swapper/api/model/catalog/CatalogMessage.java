@@ -51,6 +51,12 @@ public class CatalogMessage {
 	private int perRow = 1;
 
 	/**
+	 * Whether the swaps of a page stand in columns, all as wide as its widest swap, instead of one right after another.
+	 */
+	@Builder.Default
+	private boolean columns = false;
+
+	/**
 	 * How many swaps a page lists, over all its rows.
 	 */
 	@Builder.Default

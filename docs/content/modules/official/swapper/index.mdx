@@ -44,6 +44,7 @@ swappers:
 | `enabled` | what a disabled swapper swaps stays as typed |
 | `hover` | what readers see when they point at swapped text; none when absent |
 | `sound` | what the writer hears once their text was sent; none when absent. On a proxy no sound is played |
+| `glyphWidth` | how wide each picture is, for [columns](#catalogs), when a [resource pack's font](#emojis-of-a-resource-pack) draws them; `10` when absent |
 | `suggest` | `false` keeps the written forms out of the suggestions while typing |
 | `swaps` | what is swapped for what |
 | `requires` | the [conditions](../../../configuration/conditions/index.mdx) the writer must meet; otherwise the text stays as typed and the writer is told why |
@@ -76,6 +77,35 @@ swappers:
         content: '<aqua><click:open_url:"{matched}">{matched}</click></aqua>'
 ```
 
+### Emojis of a resource pack
+
+The game draws a picture in the chat when a font of a resource pack holds it. Give the pack, or a mod your players have, a font with one picture per character:
+
+```json
+// assets/server/font/emojis.json
+{
+  "providers": [
+    { "type": "bitmap", "file": "server:font/emojis.png", "height": 9, "ascent": 8, "chars": ["😂👍🔥"] }
+  ]
+}
+```
+
+`emojis.png` lies in `assets/server/textures/font/` and holds the pictures side by side, each as wide as it is high. With a `height` of 9 and an `ascent` of 8 a picture fills a line of chat. Name the font in the `content`:
+
+```yaml
+# swappers/emojis.yml
+swappers:
+  - id: "emojis"
+    hover: "<gray>{matched}"
+    swaps:
+      - { written: [":joy:"], content: "<white><font:server:emojis>😂</font></white>" }
+      - { written: [":thumbsup:"], content: "<white><font:server:emojis>👍</font></white>" }
+```
+
+- Keep `<white>`: the game tints a picture with the colour of the text around it.
+- Use the real emoji as the character, as above. The console, the logs and players without the pack then still show something readable.
+- The game leaves out the empty columns at the right of a picture, so pictures of different shapes get different widths. A nearly transparent pixel in the last column of each keeps them all as wide as `glyphWidth` says: 10 for a height of 9, because one empty pixel follows.
+
 Warden and other moderation of Socialismus check a text before it is swapped, so they judge what the player typed.
 
 ## Catalogs
@@ -99,9 +129,10 @@ catalogs:
         - " {pages}"
         - " "
       entry: "{content} <gray>{written}"
-      separator: "   "
-      perRow: 5
-      perPage: 50
+      separator: ""
+      perRow: 4
+      columns: true
+      perPage: 48
 ```
 
 | Field | What it does |
@@ -119,6 +150,7 @@ The `message` has these settings; each one left out keeps its default:
 | `locked` | a swap the player may not use; without it, such swaps are hidden |
 | `separator` | what stands between two swaps of a row |
 | `perRow` | how many swaps stand in a row; `1` gives each a line of its own |
+| `columns` | `true` puts the swaps of a page in columns, all as wide as its widest swap; `separator` then stands after a gap of at least three spaces |
 | `perPage` | how many swaps a page holds, over all its rows; `/emojis 2` opens the second |
 
 The lines of `format` are yours to add, remove and reorder. Two of them are filled in:
@@ -147,13 +179,15 @@ catalogs:
       perPage: 10
 ```
 
-A row wider than a player's chat wraps between two entries, never inside one.
+A row wider than a player's chat wraps between two entries, never inside one. In `columns` it wraps at any space, so choose a `perRow` that fits: a chat of the usual width holds about 50 letters.
+
+Columns are measured in the game's own font. They stand slightly off for a player whose resource pack changes its letters.
 
 `/socialismus reload` applies every change except a new or changed `command`, which needs a restart.
 
 ## Suggestions
 
-On Paper, the chat offers the written forms a player may use while they type. Set `suggest: false` on swappers whose words nobody needs to look up, such as `phrases`.
+On Paper and NeoForge, the chat offers the written forms a player may use when they press Tab while they type. Set `suggest: false` on swappers whose words nobody needs to look up, such as `phrases`.
 
 ## Texts
 

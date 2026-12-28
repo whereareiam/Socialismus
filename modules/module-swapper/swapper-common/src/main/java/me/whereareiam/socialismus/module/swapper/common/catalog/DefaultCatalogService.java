@@ -19,7 +19,6 @@ import me.whereareiam.socialismus.module.swapper.api.SwapperService;
 import me.whereareiam.socialismus.module.swapper.api.model.catalog.Catalog;
 import me.whereareiam.socialismus.module.swapper.api.model.swapper.Swapper;
 import me.whereareiam.socialismus.module.swapper.api.text.SwapperMessages;
-import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -47,7 +46,7 @@ public class DefaultCatalogService implements CatalogService, EventListener {
 	@Override
 	public void show(@NotNull SocialismusPlayer player, @NotNull String id, int page) {
 		Catalog catalog = catalogs().stream().filter(each -> id.equals(each.getId())).findFirst().orElse(null);
-		List<Component> found = catalog == null || !CatalogLayout.hasEntries(catalog) ? List.of() : entries.of(catalog, player);
+		List<CatalogEntries.Entry> found = catalog == null || !CatalogLayout.hasEntries(catalog) ? List.of() : entries.of(catalog, player);
 		if (found.isEmpty()) {
 			player.send(messages.catalog().empty());
 			return;
@@ -57,7 +56,7 @@ public class DefaultCatalogService implements CatalogService, EventListener {
 		int pages = (found.size() + perPage - 1) / perPage;
 		int shown = Math.clamp(page, 1, pages);
 
-		List<Component> listed = found.stream()
+		List<CatalogEntries.Entry> listed = found.stream()
 				.skip((long) (shown - 1) * perPage)
 				.limit(perPage)
 				.toList();
