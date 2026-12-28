@@ -5,7 +5,8 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Hands features their {@link Store}s, and takes what modules offer to keep them: {@link StoreReplication} to share
  * values between servers and {@link StorePersistence} to keep them across restarts. Without either, a store lives in
- * this server's memory; when one is offered or withdrawn, every store whose key asks for it moves its values over.
+ * this server's memory. Of two changes to a key the newer wins, wherever they were made or kept, and a removal is
+ * remembered for a while, so a server that was offline does not bring a removed value back.
  *
  * <pre>{@code
  * Store<UUID, Mode> modes = stores.of(StoreKey.of("mentionator:modes", UUID.class, Mode.class).replicated().persistent());
@@ -28,7 +29,8 @@ public interface Stores {
 	<K, V> @NotNull Store<K, V> of(@NotNull StoreKey<K, V> key);
 
 	/**
-	 * Shares the values of replicated stores through a replication, in place of the one offered before.
+	 * Shares the values of replicated stores through a replication, in place of the one offered before. Each such
+	 * store exchanges what it holds with the other servers, keeping the newer change of every key.
 	 *
 	 * @param replication the replication
 	 */
@@ -43,7 +45,7 @@ public interface Stores {
 
 	/**
 	 * Keeps the values of persistent stores through a persistence, in place of the one offered before. Each such
-	 * store loads what it holds there, keeping the values it has for the same keys.
+	 * store loads what it holds there and saves what it lacks, keeping the newer change of every key.
 	 *
 	 * @param persistence the persistence
 	 */

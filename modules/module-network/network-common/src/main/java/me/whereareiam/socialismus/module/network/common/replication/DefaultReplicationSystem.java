@@ -71,6 +71,22 @@ public final class DefaultReplicationSystem implements ReplicationSystem, Replic
 
 	@Override
 	public @NotNull <T> ReplicatedCache<T> cache(@NotNull String name, @NotNull Class<T> type) {
+		return replicated(name, type);
+	}
+
+	/**
+	 * Returns the cache of a name for an owner that versions its entries itself.
+	 *
+	 * @param name the cache's name, which no other cache or channel may have
+	 * @param type the type of its values
+	 * @param <T>  value type
+	 * @return the cache
+	 */
+	public @NotNull <T> VersionedCache<T> versioned(@NotNull String name, @NotNull Class<T> type) {
+		return new VersionedCache<>(replicated(name, type), time);
+	}
+
+	private <T> DefaultReplicatedCache<T> replicated(String name, Class<T> type) {
 		if (channels.containsKey(name)) throw new IllegalArgumentException(name + " is a channel, not a cache");
 
 		DefaultReplicatedCache<?> cache = caches.get(name);
@@ -79,7 +95,7 @@ public final class DefaultReplicationSystem implements ReplicationSystem, Replic
 			throw new IllegalArgumentException("Cache " + name + " holds " + cache.type().getSimpleName() + ", not " + type.getSimpleName());
 
 		@SuppressWarnings("unchecked")
-		ReplicatedCache<T> typed = (ReplicatedCache<T>) cache;
+		DefaultReplicatedCache<T> typed = (DefaultReplicatedCache<T>) cache;
 
 		return typed;
 	}

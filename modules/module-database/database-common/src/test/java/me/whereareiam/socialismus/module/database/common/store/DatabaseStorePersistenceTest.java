@@ -4,14 +4,16 @@ import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.module.database.common.DefaultDatabaseService;
 import me.whereareiam.socialismus.module.database.common.config.SqliteSettings;
-import me.whereareiam.socialismus.store.StorePersistence;
+import me.whereareiam.socialismus.store.StoreChange;
+import me.whereareiam.socialismus.store.StoreVersion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.time.Instant;
-import java.util.Map;
+import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
@@ -26,39 +28,40 @@ class DatabaseStorePersistenceTest {
 	}
 
 	@Test
-	void keepsTheValuesOfAStoreAcrossARestart_ApartFromTheOtherStores() throws Exception {
+	void keepsTheChangesOfAStoreAcrossARestart_ApartFromTheOtherStores() throws Exception {
+		StoreChange alice = put("alice", "\"DIRECT\"", 1, null);
+		StoreChange bob = put("bob", "\"NONE\"", 2, Instant.parse("2999-01-01T00:00:00.123456Z"));
+		StoreChange carol = new StoreChange("carol", null, new StoreVersion(3, "lobby"), null, Instant.parse("2999-01-01T00:00:00Z"));
 		try (DefaultDatabaseService database = DefaultDatabaseService.open(new SqliteSettings(), workingPath);
 			 DatabaseStorePersistence persistence = database.storePersistence()) {
-			persistence.save("mentionator:modes", "alice", new StorePersistence.Saved("\"DIRECT\"", null)).join();
-			persistence.save("mentionator:modes", "bob", new StorePersistence.Saved("\"ALL\"", null)).join();
-			persistence.save("mentionator:modes", "bob", new StorePersistence.Saved("\"NONE\"", null)).join();
-			persistence.save("dialogue:ignores", "alice", new StorePersistence.Saved("[]", null)).join();
+			persistence.save("mentionator:modes", alice).join();
+			persistence.save("mentionator:modes", put("bob", "\"ALL\"", 1, null)).join();
+			persistence.save("mentionator:modes", bob).join();
+			persistence.save("mentionator:modes", carol).join();
+			persistence.save("dialogue:ignores", put("alice", "[]", 1, null)).join();
 		}
 
 		try (DefaultDatabaseService database = DefaultDatabaseService.open(new SqliteSettings(), workingPath);
 			 DatabaseStorePersistence persistence = database.storePersistence()) {
-			Map<String, StorePersistence.Saved> modes = persistence.load("mentionator:modes").join();
-
-			assertEquals(Map.of(
-					"alice", new StorePersistence.Saved("\"DIRECT\"", null),
-					"bob", new StorePersistence.Saved("\"NONE\"", null)
-			), modes);
+			assertEquals(Set.of(alice, bob, carol), Set.copyOf(persistence.load("mentionator:modes").join()));
 		}
 	}
 
 	@Test
-	void forgetsDeletedAndExpiredValues_AndKeepsTheExpiryOfTheOthers() throws Exception {
-		Instant later = Instant.parse("2999-01-01T00:00:00.123456Z");
+	void deletesTheRowsThatMayBeForgotten() throws Exception {
+		Instant past = Instant.now().minusSeconds(5);
+		StoreChange kept = put("kept", "3", 1, null);
 		try (DefaultDatabaseService database = DefaultDatabaseService.open(new SqliteSettings(), workingPath);
 			 DatabaseStorePersistence persistence = database.storePersistence()) {
-			persistence.save("socialismus:cooldowns", "gone", new StorePersistence.Saved("1", Instant.now().minusSeconds(5))).join();
-			persistence.save("socialismus:cooldowns", "deleted", new StorePersistence.Saved("2", null)).join();
-			persistence.save("socialismus:cooldowns", "kept", new StorePersistence.Saved("3", later)).join();
-			persistence.delete("socialismus:cooldowns", "deleted").join();
+			persistence.save("socialismus:cooldowns", put("expired", "1", 1, past)).join();
+			persistence.save("socialismus:cooldowns", new StoreChange("removed", null, new StoreVersion(1, "lobby"), null, past)).join();
+			persistence.save("socialismus:cooldowns", kept).join();
 
-			Map<String, StorePersistence.Saved> cooldowns = persistence.load("socialismus:cooldowns").join();
-
-			assertEquals(Map.of("kept", new StorePersistence.Saved("3", later)), cooldowns);
+			assertEquals(List.of(kept), persistence.load("socialismus:cooldowns").join());
 		}
+	}
+
+	private static StoreChange put(String key, String json, long time, Instant expiresAt) {
+		return new StoreChange(key, json, new StoreVersion(time, "lobby"), expiresAt, expiresAt);
 	}
 }

@@ -70,7 +70,7 @@ public final class TestNetwork {
 		InMemoryHub.HubTransport transport = hub.transport(name);
 		service.attach(transport, store);
 
-		return new Node(service, transport);
+		return new Node(service, replication, transport);
 	}
 
 	public Node node(String name) {
@@ -78,8 +78,8 @@ public final class TestNetwork {
 	}
 
 	/**
-	 * One node: its network service and its transport, which the test can take off the network.
+	 * One node: its network service, the replication under it and its transport, which the test can take off the network.
 	 */
-	public record Node(DefaultNetworkService service, InMemoryHub.HubTransport transport) {
+	public record Node(DefaultNetworkService service, DefaultReplicationSystem replication, InMemoryHub.HubTransport transport) {
 	}
 }

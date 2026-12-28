@@ -4,18 +4,24 @@ import me.whereareiam.dialectica.Dialectica;
 import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.dialectica.entity.annotation.Id;
 import me.whereareiam.dialectica.entity.annotation.Length;
+import me.whereareiam.dialectica.entity.annotation.Nullable;
 import me.whereareiam.dialectica.entity.annotation.Table;
 import me.whereareiam.dialectica.schema.Schema;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.module.database.api.schema.DatabaseSchema;
 import me.whereareiam.socialismus.module.database.common.config.DatabaseSettings;
+import me.whereareiam.socialismus.module.database.common.store.DatabaseStorePersistence;
+import me.whereareiam.socialismus.store.StoreChange;
+import me.whereareiam.socialismus.store.StoreVersion;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -95,6 +101,52 @@ abstract class DatabaseServiceContract {
 					() -> database.getSchemaInstaller().install(new NoteTagsSchema()));
 
 			assertTrue(failure.getMessage().contains(NotesSchema.STREAM));
+		}
+	}
+
+	@Test
+	void upgradesTheStoresOfAnOlderBuild_AndKeepsTheNewestChangeOfAKey() throws Exception {
+		String store = "test:modes";
+		try (DefaultDatabaseService database = DefaultDatabaseService.open(settings(), workingPath)) {
+			database.getSchemaInstaller().install(new OldStoreSchema());
+			database.access(OldStoreEntryEntity.class).upsert(new OldStoreEntryEntity(store, "alice", "\"OLD\"", null));
+		}
+
+		try (DefaultDatabaseService database = DefaultDatabaseService.open(settings(), workingPath);
+			 DatabaseStorePersistence persistence = database.storePersistence()) {
+			StoreChange old = persistence.load(store).join().getFirst();
+			assertEquals("\"OLD\"", old.value());
+			assertEquals(0, old.version().time());
+			assertFalse(old.version().origin().isBlank());
+
+			StoreChange removal = new StoreChange("alice", null, new StoreVersion(2, "b"), null, Instant.parse("2999-01-01T00:00:00Z"));
+			persistence.save(store, removal).join();
+			persistence.save(store, new StoreChange("alice", "\"LATE\"", new StoreVersion(1, "c"), null, null)).join();
+			persistence.save(store, new StoreChange("alice", "\"TIED\"", new StoreVersion(2, "a"), null, null)).join();
+
+			assertEquals(List.of(removal), persistence.load(store).join());
+		}
+	}
+
+	// The stores' table before its rows had versions.
+	@Table("socialismus_store_entries")
+	public record OldStoreEntryEntity(
+			@Id @Length(128) String storeName,
+			@Id @Length(255) String entryKey,
+			String entryValue,
+			@Nullable Instant expiresAt
+	) {
+	}
+
+	static final class OldStoreSchema implements DatabaseSchema {
+		@Override
+		public @NotNull String stream() {
+			return "socialismus/stores";
+		}
+
+		@Override
+		public @NotNull Schema schema() {
+			return Schema.of(Dialectica.entity(OldStoreEntryEntity.class).table());
 		}
 	}
 

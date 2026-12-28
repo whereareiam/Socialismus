@@ -16,7 +16,7 @@ modules/dialogue/
     en.yml              the texts you change
 ```
 
-Messages that wait, ignores and what players turned off are kept only until the server stops. Install SocialismusDatabase to keep them; Dialogue says so in the console while it is missing. The servers of a network share them through SocialismusNetwork, and should then use the same database: with a database of its own, a server that was offline while a message was read may show it as unread again.
+Messages that wait, ignores and what players turned off are kept only until the server stops. Install SocialismusDatabase to keep them; Dialogue says so in the console while it is missing. The servers of a network share them through SocialismusNetwork, and each saves them in its own database or in one they share. A message that was read while a server was offline stays read when that server comes back within 30 days.
 
 ## Commands
 

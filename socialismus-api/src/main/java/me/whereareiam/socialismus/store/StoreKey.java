@@ -34,6 +34,11 @@ import java.util.regex.Pattern;
 @EqualsAndHashCode
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class StoreKey<K, V> {
+	/**
+	 * How long the removal of a persistent store's value is remembered, on the servers and in their databases.
+	 */
+	public static final Duration REMOVAL_MEMORY = Duration.ofDays(30);
+
 	private static final Pattern NAME = Pattern.compile("[a-z0-9-]+:[a-z0-9-]+");
 
 	/**
@@ -93,7 +98,8 @@ public final class StoreKey<K, V> {
 
 	/**
 	 * Returns this key with values that outlive restarts, as long as SocialismusDatabase offers persistence; without
-	 * it they are lost when the server, or with replication the last server, stops.
+	 * it they are lost when the server, or with replication the last server, stops. A removal is remembered for
+	 * {@link #REMOVAL_MEMORY}, so a server that was offline for less than that does not bring the value back.
 	 *
 	 * @return the key
 	 */
