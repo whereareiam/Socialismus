@@ -46,6 +46,47 @@ class ChatSelectionTest {
 	}
 
 	@Test
+	@Socialismus(configure = StaffChatByCommand.class)
+	void commandsOfAChatWriteInItAndTellWhomItDoesNotTake(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice").op();
+		Player bob = Player.joins(anvil, "Bob");
+
+		alice.command("staff from the first command");
+		alice.sees("[S] Alice: from the first command");
+
+		alice.command("sc from the second command");
+		alice.sees("[S] Alice: from the second command");
+
+		bob.command("staff let me in");
+		bob.sees("You may not write in staff chat");
+		alice.neverSees("let me in");
+		bob.neverSees("from the first command");
+	}
+
+	@Test
+	@Socialismus(configure = StaffChatByCommand.class)
+	void commandWithoutAMessageSwitchesThePlayersChatThereAndBack(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice").op();
+		Player bob = Player.joins(anvil, "Bob");
+
+		alice.command("staff");
+		alice.sees("You now write in staff chat");
+		alice.chat("among ourselves");
+		alice.sees("[S] Alice: among ourselves");
+
+		alice.command("staff");
+		alice.sees("You no longer write in staff chat");
+		alice.chat("hello everyone");
+		bob.sees("[G] Alice: hello everyone");
+		bob.neverSees("among ourselves");
+
+		bob.command("staff");
+		bob.sees("You may not write in staff chat");
+		bob.chat("still here");
+		alice.sees("[G] Bob: still here");
+	}
+
+	@Test
 	@Socialismus(configure = DisabledGlobalChat.class)
 	void disabledChatIsSkipped(ScenarioContext anvil) {
 		Player alice = Player.joins(anvil, "Alice");
@@ -92,6 +133,22 @@ class ChatSelectionTest {
 					chat("global", 1, "!", "[G] {playerName}: {message}"),
 					chat("staff", 2, "!", "[S] {playerName}: {message}").toBuilder()
 							.requires(permission("socialismus.chat.staff"))
+							.build()
+			);
+		}
+	}
+
+	/**
+	 * Global chat takes every message; {@code /staff} and {@code /sc} write in staff chat, for its permission's holders.
+	 */
+	static final class StaffChatByCommand implements Consumer<ServerFiles> {
+		@Override
+		public void accept(ServerFiles files) {
+			files.chats(
+					chat("global", 0, "", "[G] {playerName}: {message}"),
+					commandChat("staff", "[S] {playerName}: {message}", "staff", "sc").toBuilder()
+							.requires(permission("socialismus.chat.staff"))
+							.reaches(permission("socialismus.chat.staff"))
 							.build()
 			);
 		}

@@ -45,6 +45,8 @@ public interface ChatMessages {
 
 	Toggle toggle();
 
+	Switched switched();
+
 	Denied denied();
 
 	/**
@@ -65,6 +67,17 @@ public interface ChatMessages {
 
 		@Default("{@messages.prefix}<white>Chats cannot be turned off here.")
 		Message unavailable();
+	}
+
+	/**
+	 * What a player is told whose chat a chat's command, such as {@code /staff}, switches there or back.
+	 */
+	interface Switched {
+		@Default("{@messages.prefix}<white>You now write in <gray>{chat}</gray> chat; <gray>{command}</gray> again to stop.")
+		Message on(String chat, String command);
+
+		@Default("{@messages.prefix}<white>You no longer write in <gray>{chat}</gray> chat.")
+		Message off(String chat);
 	}
 
 	/**

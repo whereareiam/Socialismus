@@ -6,6 +6,7 @@
     "commands",
     "updater",
     "texts",
+    "triggers",
     "conditions",
     "spying",
     "styles",

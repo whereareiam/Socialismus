@@ -7,14 +7,16 @@ import lombok.experimental.SuperBuilder;
 import me.whereareiam.socialismus.model.chat.ChatTrigger;
 
 /**
- * Specialized trigger representing a command alias (without leading slash).
+ * A command that writes in the chat, such as {@code staff} for {@code /staff <message>}; without a message it switches
+ * the player's chat there and back. A chat may have several. A changed command applies after a restart.
  */
 @Getter
 @NoArgsConstructor
 @ToString(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class CommandChatTrigger extends ChatTrigger {
+	/**
+	 * What players type after the slash.
+	 */
 	private String command;
 }
-
-

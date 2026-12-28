@@ -16,6 +16,7 @@ import me.whereareiam.socialismus.Reloadable;
 import me.whereareiam.socialismus.common.chat.ChatCoordinator;
 import me.whereareiam.socialismus.common.chat.ChatHistoryController;
 import me.whereareiam.socialismus.common.chat.ChatLifecycle;
+import me.whereareiam.socialismus.common.chat.DefaultChatCommandService;
 import me.whereareiam.socialismus.common.chat.DefaultChatFocus;
 import me.whereareiam.socialismus.common.chat.DefaultChatOwnershipService;
 import me.whereareiam.socialismus.common.chat.condition.ChatSettingsConditions;
@@ -83,6 +84,7 @@ import me.whereareiam.socialismus.registry.base.Registry;
 import me.whereareiam.socialismus.service.PlayerCommands;
 import me.whereareiam.socialismus.service.SerializationService;
 import me.whereareiam.socialismus.service.UpdateProvider;
+import me.whereareiam.socialismus.service.chat.ChatCommandService;
 import me.whereareiam.socialismus.service.chat.ChatConditions;
 import me.whereareiam.socialismus.service.chat.ChatCoordinationService;
 import me.whereareiam.socialismus.service.chat.ChatHistoryConditions;
@@ -168,6 +170,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(StylesConfig.class).toProvider(StylesProvider.class);
 
 		bind(ChatToggleService.class).to(DefaultChatToggleService.class);
+		bind(ChatCommandService.class).to(DefaultChatCommandService.class);
 
 		// Services
 		bind(TextService.class).to(DefaultTextService.class);

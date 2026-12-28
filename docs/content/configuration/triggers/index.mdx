@@ -1,0 +1,45 @@
+---
+title: Triggers
+description: How a message finds its chat, by its first symbol, by a pattern or by a command such as /staff.
+---
+
+A chat's `triggers` say how players write in it. A chat may have several:
+
+```yaml
+# chat/list/staff.yml
+- id: "staff"
+  priority: 10
+  enabled: true
+  triggers:
+    - type: "SYMBOL"
+      symbol: "@"
+      strip: true
+    - type: "COMMAND"
+      command: "staff"
+    - type: "COMMAND"
+      command: "sc"
+  requires:
+    - permission: "socialismus.chat.staff"
+  reaches:
+    - permission: "socialismus.chat.staff"
+```
+
+| Type | Setting | What goes to the chat |
+|------|---------|-----------------------|
+| `SYMBOL` | `symbol` | a message that begins with the symbol; `""` takes every message no other chat takes |
+| `REGEX` | `pattern` | a message the regular expression matches |
+| `COMMAND` | `command` | what a player writes after the command |
+
+`strip: true` removes the symbol, or what the pattern matched, from the message.
+
+## Commands
+
+With the chat above, `/staff hello` writes `hello` in staff chat, and so does `/sc hello`. The command alone, `/staff`, switches what the player writes in chat to staff chat, so they need no symbol; `/staff` again switches back. While it is switched, everything they write goes to that chat, whatever symbol it begins with. Leaving the server ends it.
+
+The chat's `requires` decides who may use its commands, and the player is told why when it refuses them. Everyone sees the command itself.
+
+- Write the command without a slash.
+- When two chats name the same command, the one with the higher `priority` gets it, and the console says so.
+- A command you add, rename or remove applies after a restart; `/socialismus reload` is not enough.
+
+The texts are `switched.on` and `switched.off` in `languages/<language>/chat.yml`.
