@@ -46,6 +46,13 @@ public class Swapper {
 	private @Nullable SwapSound sound;
 
 	/**
+	 * How far a character of the swaps' contents moves the text on where a font of a resource pack draws it, in the
+	 * game's pixels, so a catalog can put it in columns; when absent, 10, a picture as high as a line and the pixel after
+	 * it.
+	 */
+	private @Nullable Integer glyphWidth;
+
+	/**
 	 * Whether players who meet {@code requires} are offered the written forms while they type in chat.
 	 */
 	@Builder.Default

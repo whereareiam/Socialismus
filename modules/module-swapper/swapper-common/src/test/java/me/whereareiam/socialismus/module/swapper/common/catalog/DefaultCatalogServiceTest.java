@@ -1,5 +1,7 @@
 package me.whereareiam.socialismus.module.swapper.common.catalog;
 
+import me.whereareiam.socialismus.common.text.RecordingAudience;
+import me.whereareiam.socialismus.common.text.TestTexts;
 import me.whereareiam.socialismus.model.condition.ConditionLists;
 import me.whereareiam.socialismus.model.config.Commands;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
@@ -11,10 +13,15 @@ import me.whereareiam.socialismus.module.swapper.api.model.swapper.Swapper;
 import me.whereareiam.socialismus.module.swapper.api.text.GeneratedSwapperMessages;
 import me.whereareiam.socialismus.module.swapper.common.condition.SwapperConditions;
 import me.whereareiam.socialismus.module.swapper.common.swapping.SwapRenderer;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.Style;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 
 import static me.whereareiam.socialismus.module.swapper.common.TestSwapper.TEXTS;
@@ -114,6 +121,26 @@ class DefaultCatalogServiceTest {
 		assertTrue(lines(alice).getLast().contains("2/2"), lines(alice).toString());
 	}
 
+	/**
+	 * The second swap of every row starts at the same pixel, whatever stands before it.
+	 */
+	@Test
+	void theSwapsOfARowStandInColumns() {
+		Swapper pictures = swapper("emojis",
+				swap("<font:server:emojis>😂</font>", ":joy:"), swap("<font:server:emojis>👍</font>", ":thumbsup:"),
+				swap("<font:server:emojis>🔥</font>", ":fire:"), swap("<font:server:emojis>⭐</font>", ":star:"),
+				swap("<font:server:emojis>❄</font>", ":snowflake:"), swap("☺", ":smile:")
+		).toBuilder().glyphWidth(11).build();
+		Catalog catalog = changed(row(" ", "{content} {written}"), message -> message.format(List.of("<bold>{entries}</bold>")).columns(true));
+
+		catalogs(catalog, pictures).show(alice, "emojis", 1);
+
+		assertEquals(List.of(":joy:", ":fire:", ":snowflake:"), lines(alice).stream().map(line -> line.split(" ")[1]).toList());
+		List<Integer> starts = secondSwaps(((RecordingAudience) alice.getAudience()).lines().getFirst(), "👍⭐☺", 11);
+		assertEquals(3, starts.size());
+		assertEquals(1, Set.copyOf(starts).size(), starts.toString());
+	}
+
 	@Test
 	void anEntryShowsTheFirstOfSeveral_UnlessItAsksForAll() {
 		Swapper dice = swapper("emojis", Swap.builder().written(List.of(":dice:", ":die:")).content(List.of("⚀", "⚁")).build());
@@ -136,6 +163,30 @@ class DefaultCatalogServiceTest {
 		catalogs(catalog(null, "vip"), vip).show(alice, "emojis", 1);
 
 		assertTrue(lines(alice).getFirst().endsWith("There is nothing here you can write."), lines(alice).toString());
+	}
+
+	// How far into its line each of the given pictures starts.
+	private static List<Integer> secondSwaps(Component message, String pictures, int glyphWidth) {
+		List<Integer> starts = new ArrayList<>();
+		TextComponent.Builder before = Component.text();
+		for (Component character : characters(message, Style.empty())) {
+			String text = TestTexts.plain(character);
+			if (pictures.contains(text)) starts.add(GlyphWidths.of(before.build(), glyphWidth));
+			if (text.equals("\n")) before = Component.text();
+			else before.append(character);
+		}
+
+		return starts;
+	}
+
+	private static List<Component> characters(Component text, Style around) {
+		Style style = text.style().merge(around, Style.Merge.Strategy.IF_ABSENT_ON_TARGET);
+		List<Component> characters = new ArrayList<>();
+		if (text instanceof TextComponent own)
+			own.content().codePoints().forEach(each -> characters.add(Component.text(Character.toString(each), style)));
+		text.children().forEach(child -> characters.addAll(characters(child, style)));
+
+		return characters;
 	}
 
 	private static Catalog catalog(String locked, String... shows) {
@@ -175,7 +226,7 @@ class DefaultCatalogServiceTest {
 				() -> List.of(catalog),
 				service,
 				new CatalogEntries(service, new SwapRenderer(TEXTS), messages, TEXTS),
-				new CatalogLayout(new CatalogRow(TEXTS), TEXTS),
+				new CatalogLayout(new CatalogRow(TEXTS), new CatalogColumns(TEXTS), TEXTS),
 				messages,
 				() -> commands
 		);

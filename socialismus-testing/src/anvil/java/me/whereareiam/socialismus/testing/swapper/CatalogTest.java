@@ -23,13 +23,13 @@ class CatalogTest {
 		Player alice = Player.joins(anvil, "Alice");
 
 		alice.command("emojis");
-		alice.sees("☺\u00A0:smile:\u00A0\u00A0 ☹\u00A0:sad:");
+		alice.seesAll("☺ :smile: ", "☹ :sad: ");
 		alice.command("emoji");
 		alice.neverSees(":sun:");
 
 		alice.op();
 		alice.command("emojis");
-		alice.sees("⚀\u00A0:dice:\u00A0\u00A0 ❄\u00A0:snow:");
+		alice.seesAll("⚀ :dice: ", "❄ :snow: ");
 	}
 
 	@Test
@@ -58,6 +58,37 @@ class CatalogTest {
 
 		alice.command("nothing");
 		alice.sees("There is nothing here you can write.");
+	}
+
+	@Test
+	@Socialismus(modules = Module.SWAPPER, configure = PicturesInColumns.class)
+	void aCatalogPutsThePicturesOfAResourcePackInColumns(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice");
+
+		alice.command("pictures");
+
+		// ":no:" is 11 pixels narrower than ":smile:", so its gap has two spaces more than the smallest of three.
+		alice.seesAll("😀 :smile:   😂 :smile:", "👍 :no:     🔥 :no:");
+	}
+
+	static final class PicturesInColumns implements Consumer<ServerFiles> {
+		@Override
+		public void accept(ServerFiles files) {
+			files.put(SwapperFiles.SWAPPERS, Map.of("swappers", List.of(Map.of(
+					"id", "pictures",
+					"swaps", List.of(picture("😀", ":smile:"), picture("😂", ":smile:"), picture("👍", ":no:"), picture("🔥", ":no:"))
+			))));
+			files.put(SwapperFiles.CATALOGS, Map.of("catalogs", List.of(Map.of(
+					"id", "pictures",
+					"command", Map.of("aliases", List.of("pictures")),
+					"shows", List.of("pictures"),
+					"message", Map.of("entry", "{content} {written}", "separator", "", "perRow", 2, "columns", true)
+			))));
+		}
+
+		private static Map<String, Object> picture(String character, String written) {
+			return Map.of("written", List.of(written), "content", "<white><font:journey:emojis>" + character + "</font></white>");
+		}
 	}
 
 	static final class LockedInPages implements Consumer<ServerFiles> {

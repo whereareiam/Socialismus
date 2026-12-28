@@ -26,6 +26,8 @@ import java.util.List;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class CatalogEntries {
+	private static final int LINE_HIGH_PICTURE = 10;
+
 	private final SwapperService service;
 	private final SwapRenderer renderer;
 	private final SwapperMessages messages;
@@ -38,8 +40,8 @@ public class CatalogEntries {
 	 * @param viewer  the player
 	 * @return the entries, in the order of the catalog
 	 */
-	public @NotNull List<Component> of(@NotNull Catalog catalog, @NotNull SocialismusPlayer viewer) {
-		List<Component> entries = new ArrayList<>();
+	public @NotNull List<Entry> of(@NotNull Catalog catalog, @NotNull SocialismusPlayer viewer) {
+		List<Entry> entries = new ArrayList<>();
 		if (catalog.getShows() == null || catalog.getMessage() == null) return entries;
 
 		List<Swapper> usable = service.usableSwappers(viewer);
@@ -52,7 +54,7 @@ public class CatalogEntries {
 				if (format == null || format.isEmpty()) continue;
 
 				for (Swap swap : swapper.getSwaps())
-					if (isShown(swap)) entries.add(entry(format, swap, allowed, viewer));
+					if (isShown(swap)) entries.add(new Entry(entry(format, swap, allowed, viewer), glyphWidth(swapper)));
 			}
 		}
 
@@ -61,6 +63,10 @@ public class CatalogEntries {
 
 	private static boolean isShown(Swap swap) {
 		return !swap.shownForms().isEmpty() && swap.getContent() != null && !swap.getContent().isEmpty();
+	}
+
+	private static int glyphWidth(Swapper swapper) {
+		return swapper.getGlyphWidth() == null ? LINE_HIGH_PICTURE : swapper.getGlyphWidth();
 	}
 
 	private Component entry(String format, Swap swap, boolean allowed, SocialismusPlayer viewer) {
@@ -77,5 +83,14 @@ public class CatalogEntries {
 				.hoverEvent(texts.messenger().word(texts.recipient(viewer), messages.catalog().write(typed)))
 				.append(entry)
 				.build();
+	}
+
+	/**
+	 * An entry of a catalog.
+	 *
+	 * @param text       what the player sees
+	 * @param glyphWidth how wide each of its characters is that a font of a resource pack draws
+	 */
+	public record Entry(@NotNull Component text, int glyphWidth) {
 	}
 }
