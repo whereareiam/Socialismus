@@ -116,12 +116,16 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
           MINECRAFT: ${{ matrix.minecraft }}
           VELOCITY: ${{ matrix.velocity }}
+          PART: ${{ matrix.part }}
+          PARTS: ${{ matrix.parts }}
         run: >-
           ./gradlew --no-daemon :socialismus-testing:anvilDownload --scenario=containers
           ":socialismus-testing:anvil${SUITE^}Test" -Psocialismus.journeys.offline=true
           "-Psocialismus.journeys.platform=${PLATFORM}"
           "-Psocialismus.journeys.minecraft=${MINECRAFT}"
           "-Psocialismus.journeys.velocity=${VELOCITY}"
+          "-Psocialismus.journeys.part=${PART}"
+          "-Psocialismus.journeys.parts=${PARTS}"
 
       # A failed journey keeps its network, whose logs tell what the servers did. Anvil's console log of a server that
       # hangs also holds its threads.
@@ -129,7 +133,7 @@ jobs:
         if: always()
         with:
           name: Journey results (${{ matrix.name }})
-          artifact-name: test-results-journeys-${{ matrix.suite }}-${{ matrix.platform }}-${{ matrix.minecraft }}-${{ matrix.velocity }}
+          artifact-name: test-results-journeys-${{ matrix.suite }}-${{ matrix.platform }}-${{ matrix.minecraft }}-${{ matrix.velocity }}-${{ matrix.part }}
           reports: |
             **/build/reports/tests/**
             socialismus-testing/build/anvil/**/logs/latest.log

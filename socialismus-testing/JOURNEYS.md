@@ -61,6 +61,11 @@ of those servers do, and `@MinecraftVersions` skips a journey
 at the versions it does not apply to, such as text display bubbles before 1.19.4. Anvil's players
 speak no 1.20.4, 1.21.4, 1.21.5 or 1.21.10, so the PAPER jar's oldest version, 1.21.10, is tested at 1.21.11, and Anvil starts no Folia yet.
 
+The journeys of a job run one after another on GitHub, and servers of old versions are slow. At the versions
+before a platform's `splitBefore` in `servers.json`, two jobs share the compatibility journeys. Each journey
+belongs to one of them by how many servers it starts, so a new one joins by itself. To run one part locally, add
+`-Psocialismus.journeys.part=1 -Psocialismus.journeys.parts=2`.
+
 ## Downloads
 
 A journey downloads nothing from Maven Central, except the one about a new server's downloads

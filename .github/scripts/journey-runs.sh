@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Prints the journey runs of a selection as a matrix for GitHub Actions: one job per suite, platform and version.
+# Prints the journey runs of a selection as a matrix for GitHub Actions: one job per suite, platform and version, or
+# two where the servers are slow.
 #
 #   journey-runs.sh checks                         every suite each platform checks, at the newest version
 #   journey-runs.sh compatibility                  the compatibility journeys at every older version
@@ -7,6 +8,7 @@
 #
 # Each argument of select is a list such as chat,commands or paper,neoforge, or all; a version may be newest. With all
 # suites, a version older than the newest runs the compatibility journeys, the ones whose outcome depends on it.
+# Two jobs share the compatibility journeys at the versions older than a platform's splitBefore, whose servers are slow.
 # socialismus-testing/src/anvil/resources/servers.json names the platforms, their suites and their versions.
 set -euo pipefail
 
@@ -22,6 +24,7 @@ esac
 jq --compact-output --exit-status \
   --arg suites "$suites" --arg platforms "$platforms" --arg versions "$versions" '
   def list: split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(. != ""));
+  def numbers: split(".") | map(tonumber);
   def known($what; $names): map(if IN($names[]) then . else error("no \($what) \(.); known: \($names | join(", "))") end);
 
   . as $servers
@@ -44,12 +47,17 @@ jq --compact-output --exit-status \
          elif . == "checks" then ($runs.checks // $runs.suites)[]
          else . end) as $suite
       | select($suite == "compatibility" or ($runs.suites | index($suite)))
-      | {name: "\($suite) · \($platform) \($minecraft)", $suite, $platform, $minecraft, velocity: $servers.velocity.newest} ]
+      | (if $suite == "compatibility" and $runs.splitBefore and ($minecraft | numbers) < ($runs.splitBefore | numbers)
+         then 2 else 1 end) as $parts
+      | range(1; $parts + 1) as $part
+      | {name: ("\($suite) · \($platform) \($minecraft)" + if $parts > 1 then " · \($part)/\($parts)" else "" end),
+         $suite, $platform, $minecraft, velocity: $servers.velocity.newest, $part, $parts} ]
 
   # An older Velocity runs in front of the newest Minecraft version it speaks.
   + [ $servers.velocity.minecraft | to_entries[]
       | select(($on | index("paper")) and ($asked | any(IN("all", "compatibility"))) and (.value | IN($at[])))
-      | {name: "compatibility · velocity \(.key)", suite: "compatibility", platform: "paper", minecraft: .value, velocity: .key} ]
+      | {name: "compatibility · velocity \(.key)", suite: "compatibility", platform: "paper", minecraft: .value, velocity: .key,
+         part: 1, parts: 1} ]
 
   | if length == 0 then error("no journey runs on this selection")
     elif length > 256 then error("\(length) runs are more than the 256 jobs of a matrix; select fewer")

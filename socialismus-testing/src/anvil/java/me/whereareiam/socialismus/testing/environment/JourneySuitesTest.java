@@ -1,12 +1,7 @@
 package me.whereareiam.socialismus.testing.environment;
 
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.platform.commons.annotation.Testable;
-import org.junit.platform.commons.support.AnnotationSupport;
-import org.junit.platform.commons.support.ReflectionSupport;
 
-import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
@@ -15,7 +10,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,13 +20,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * none out. {@code anvilTest} runs what no suite claims, which is only this check.
  */
 class JourneySuitesTest {
-	private static final String PACKAGE = "me.whereareiam.socialismus.testing";
-
 	@Test
 	void placesEveryJourneyInExactlyOneSuite() {
 		Set<String> suites = suites();
 
-		List<String> misplaced = journeys()
+		List<String> misplaced = JourneyParts.journeys()
 				.filter(journey -> suitesOf(journey, suites).size() != 1)
 				.map(journey -> journey.getDeclaringClass().getName() + "#" + journey.getName() + " " + suitesOf(journey, suites))
 				.toList();
@@ -46,7 +38,7 @@ class JourneySuitesTest {
 		Map<Platform, Set<String>> written = new TreeMap<>();
 		for (Platform platform : Platform.values()) {
 			named.put(platform, new TreeSet<>(Servers.PINNED.of(platform).getSuites()));
-			written.put(platform, journeys()
+			written.put(platform, JourneyParts.journeys()
 					.filter(journey -> PlatformCondition.runsOn(journey, platform)
 							&& PlatformCondition.runsOn(journey.getDeclaringClass(), platform))
 					.flatMap(journey -> suitesOf(journey, suites()).stream())
@@ -64,27 +56,30 @@ class JourneySuitesTest {
 		}
 	}
 
+	@Test
+	void dealsTheCompatibilityJourneysEvenlyToTwoParts() {
+		for (Platform platform : Platform.values()) {
+			Map<Method, Integer> parts = JourneyParts.deal(platform, 2);
+			Map<Integer, Integer> servers = parts.keySet().stream()
+					.filter(journey -> JourneyParts.tags(journey).anyMatch("compatibility"::equals))
+					.collect(Collectors.toMap(parts::get, JourneyParts::servers, Integer::sum));
+
+			assertEquals(Set.of(1, 2), servers.keySet(), platform + " has a part without journeys");
+			assertTrue(Math.abs(servers.get(1) - servers.get(2)) <= 1, platform + " starts uneven servers: " + servers);
+		}
+	}
+
 	private static Set<String> suites() {
 		return Arrays.stream(Platform.values())
 				.flatMap(platform -> Servers.PINNED.of(platform).getSuites().stream())
 				.collect(Collectors.toCollection(TreeSet::new));
 	}
 
-	private static Stream<Method> journeys() {
-		return ReflectionSupport.findAllClassesInPackage(PACKAGE, type -> type != JourneySuitesTest.class, name -> true).stream()
-				.flatMap(type -> Arrays.stream(type.getDeclaredMethods()))
-				.filter(method -> AnnotationSupport.isAnnotated(method, Testable.class));
-	}
-
 	private static List<String> suitesOf(Method journey, Set<String> suites) {
-		return Stream.concat(tags(journey.getDeclaringClass()), tags(journey))
+		return JourneyParts.tags(journey)
 				.filter(suites::contains)
 				.distinct()
 				.sorted()
 				.toList();
-	}
-
-	private static Stream<String> tags(AnnotatedElement element) {
-		return AnnotationSupport.findRepeatableAnnotations(element, Tag.class).stream().map(Tag::value);
 	}
 }

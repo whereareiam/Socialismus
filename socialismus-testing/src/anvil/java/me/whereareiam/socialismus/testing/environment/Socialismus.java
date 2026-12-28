@@ -11,7 +11,8 @@ import java.util.function.Consumer;
 
 /**
  * Starts a fresh network with the packaged Socialismus around a test, on the {@link Platform} of the run; a test
- * whose network or {@link Platforms} leave that platform out is skipped.
+ * whose network or {@link Platforms} leave that platform out is skipped, and so is one that belongs to another part of
+ * the run.
  *
  * <pre>{@code
  * @Test
@@ -23,7 +24,7 @@ import java.util.function.Consumer;
 @Target({ElementType.TYPE, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
 @AnvilEnvironment(SocialismusScenarios.class)
-@ExtendWith(PlatformCondition.class)
+@ExtendWith({PlatformCondition.class, JourneyPartCondition.class})
 public @interface Socialismus {
 	/**
 	 * How the servers are connected and which of them run Socialismus.
