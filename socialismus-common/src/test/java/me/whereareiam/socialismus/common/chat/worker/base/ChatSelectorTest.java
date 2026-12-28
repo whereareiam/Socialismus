@@ -51,8 +51,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ChatSelectorTest {
-	private static final String NO_CHAT = "ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | No chat matching criteria found.";
-	private static final String EMPTY = "ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | You need to write a message.";
+	private static final String NO_CHAT = "ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | There is no chat for this message.";
+	private static final String EMPTY = "ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | Your message is empty.";
 
 	@Mock
 	private ChatContainerService containerService;

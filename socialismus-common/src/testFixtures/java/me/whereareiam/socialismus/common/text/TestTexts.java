@@ -25,6 +25,7 @@ import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.text.TextService;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.flattener.ComponentFlattener;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.jetbrains.annotations.NotNull;
 
@@ -62,6 +63,7 @@ public final class TestTexts implements TextService {
 				.semantica(semantica)
 				.format(new AdventureV5Format())
 				.policy(DefaultTextService.POLICY)
+				.palette(DefaultTextService.PALETTE)
 				.fallback(Locale.ENGLISH)
 				.build());
 	}
@@ -192,6 +194,11 @@ public final class TestTexts implements TextService {
 		@Override
 		public void log(@NotNull String line) {
 			log.add(line);
+		}
+
+		@Override
+		public @NotNull ComponentFlattener flattener() {
+			return ComponentFlattener.basic();
 		}
 
 		@Override

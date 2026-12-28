@@ -41,7 +41,7 @@ import static org.mockito.Mockito.*;
 
 class DefaultChatCommandServiceTest {
 	private static final String PREFIX = "ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | ";
-	private static final String SWITCHED = PREFIX + "You now write in staff chat; /staff again to stop.";
+	private static final String SWITCHED = PREFIX + "You now write in staff chat. Type /staff again to stop.";
 	private static final String SWITCHED_BACK = PREFIX + "You no longer write in staff chat.";
 
 	private final TestTexts texts = TestTexts.of();
@@ -91,7 +91,7 @@ class DefaultChatCommandServiceTest {
 		service.toggle(alice, "staff");
 
 		verifyNoInteractions(coordination);
-		String unknown = PREFIX + "There is no chat staff.";
+		String unknown = PREFIX + "There is no chat called staff.";
 		assertEquals(List.of(unknown, unknown), audience.shown());
 	}
 

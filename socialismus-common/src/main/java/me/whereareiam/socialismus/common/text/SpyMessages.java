@@ -13,7 +13,7 @@ public interface SpyMessages {
 	/**
 	 * A chat line staff would not have read, as it is shown to them.
 	 */
-	@Default("<dark_gray>[<gray>Spy</gray>]</dark_gray> {line}")
+	@Default("<bar>[</bar><soft>Spy</soft><bar>]</bar> {line}")
 	Message line(Value line);
 
 	/**
@@ -25,13 +25,13 @@ public interface SpyMessages {
 	/**
 	 * What a player who writes in a chat that does not reach everyone is told.
 	 */
-	@Default("{@socialismus.messages.prefix}<white>Staff can read what you write in <gray>{chat}</gray> chat.")
+	@Default("{@socialismus.messages.prefix}Staff <warn>can read</warn> what you write in <name>{chat}</name> chat.")
 	Message notice(String chat);
 
-	@Default("{@socialismus.messages.prefix}<white>You now spy on <gray>{subjects}</gray>.")
+	@Default("{@socialismus.messages.prefix}You <good>now spy</good> on <name>{subjects}</name>.")
 	Message started(Value subjects);
 
-	@Default("{@socialismus.messages.prefix}<white>You no longer spy on <gray>{subjects}</gray>.")
+	@Default("{@socialismus.messages.prefix}You <warn>no longer spy</warn> on <name>{subjects}</name>.")
 	Message stopped(Value subjects);
 
 	/**
@@ -40,18 +40,18 @@ public interface SpyMessages {
 	@Default("{subject}: {detail}")
 	Message only(Value subject, String detail);
 
-	@Default("{@socialismus.messages.prefix}<white>There is nothing you may spy on here.")
+	@Default("{@socialismus.messages.prefix}There is <bad>nothing</bad> you may spy on here.")
 	Message nothing();
 
-	@Default("{@socialismus.messages.prefix}<white>Nobody can spy on <gray>{subject}</gray> here.")
+	@Default("{@socialismus.messages.prefix}Spying on <name>{subject}</name> is <bad>not possible</bad> here.")
 	Message unavailable(Value subject);
 
-	@Default("{@socialismus.messages.prefix}<white>You may not spy on <gray>{subject}</gray>.")
+	@Default("{@socialismus.messages.prefix}You <bad>may not spy</bad> on <name>{subject}</name>.")
 	Message refused(Value subject);
 
-	@Default("{@socialismus.messages.prefix}<gray>{subject}</gray> <white>is nothing to spy on.")
+	@Default("{@socialismus.messages.prefix}There is <bad>nothing</bad> called <name>{subject}</name> to spy on.")
 	Message unknown(String subject);
 
-	@Default("{@socialismus.messages.prefix}<white>There is no <gray>{detail}</gray> to spy on in <gray>{subject}</gray>.")
+	@Default("{@socialismus.messages.prefix}There is <bad>nothing</bad> called <name>{detail}</name> to spy on in <name>{subject}</name>.")
 	Message unknownDetail(String detail, Value subject);
 }

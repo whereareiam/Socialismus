@@ -21,10 +21,10 @@ public interface CommandMessages {
 	 * {@code /socialismus reload}.
 	 */
 	interface Reload {
-		@Default("{@socialismus.messages.prefix}<white>Configuration reloaded <green>successfully</green>!</white>")
+		@Default("{@socialismus.messages.prefix}The configuration is <good>reloaded</good>.")
 		Message done();
 
-		@Default("{@socialismus.messages.prefix}<white>An error occurred while reloading the configuration:</white> <gray>{exception}</gray>")
+		@Default("{@socialismus.messages.prefix}The configuration was <bad>not reloaded</bad>: <soft>{exception}</soft>")
 		Message failed(String exception);
 	}
 
@@ -32,25 +32,25 @@ public interface CommandMessages {
 	 * {@code /socialismus clear}.
 	 */
 	interface Clear {
-		@Default("{@socialismus.messages.prefix}<white>You can't clear chat history from this user</white>")
+		@Default("{@socialismus.messages.prefix}You <bad>cannot clear</bad> what this player wrote.")
 		Message bypassUser();
 
-		@Default("{@socialismus.messages.prefix}<white>No chat history found for user <gray>{player}</gray></white>")
+		@Default("{@socialismus.messages.prefix}There are <bad>no messages</bad> of <player>{player}</player>.")
 		Message noUserHistory(String player);
 
-		@Default("{@socialismus.messages.prefix}<white>No chat history found for ID <gray>{id}</gray></white>")
+		@Default("{@socialismus.messages.prefix}There is <bad>no message</bad> with the ID <name>{id}</name>.")
 		Message noIdHistory(long id);
 
-		@Default("{@socialismus.messages.prefix}<white>No chat history found</white>")
+		@Default("{@socialismus.messages.prefix}There are <bad>no messages</bad> to clear.")
 		Message noHistory();
 
-		@Default("{@socialismus.messages.prefix}<white>Not enough chat history entries to clear</white>")
+		@Default("{@socialismus.messages.prefix}There are <bad>not enough messages</bad> to clear.")
 		Message notEnoughHistory();
 
-		@Default("{@socialismus.messages.prefix}<white>Successfully deleted message from chat history</white>")
+		@Default("{@socialismus.messages.prefix}The message is <good>cleared</good> from the chat.")
 		Message cleared();
 
-		@Default("{@socialismus.messages.prefix}<white>Successfully cleared <gray>{amount}</gray>x chat history entries</white>")
+		@Default("{@socialismus.messages.prefix}You cleared <number>{amount}</number> {amount, plural, one {message} other {messages}} from the chat.")
 		Message clearedAmount(long amount);
 	}
 
@@ -60,17 +60,17 @@ public interface CommandMessages {
 	interface Debug {
 		@Default({
 				" ",
-				"<gold><bold> Socialismus</bold> <white>Debug",
-				"<white>  Server version: <gray>{serverVersion}</gray>",
-				"<white>  Plugin version: <gray>{pluginVersion}</gray>",
+				" <heading>Socialismus</heading> Debug",
+				"  Server version: <name>{serverVersion}</name>",
+				"  Plugin version: <name>{pluginVersion}</name>",
 				" ",
-				"<white>  Server platform: <aqua>{serverPlatform}</aqua>",
-				"<white>  Plugin platform: <aqua>{pluginPlatform}</aqua>",
+				"  Server platform: <name>{serverPlatform}</name>",
+				"  Plugin platform: <name>{pluginPlatform}</name>",
 				" ",
-				"<white>  Java version: <yellow>{javaVersion}</yellow>",
-				"<white>  Operating system: <yellow>{os}</yellow>",
+				"  Java version: <name>{javaVersion}</name>",
+				"  Operating system: <name>{os}</name>",
 				" ",
-				"<white>  Modules: ",
+				"  Modules:",
 				"{modules}",
 				" "
 		})
@@ -84,7 +84,7 @@ public interface CommandMessages {
 				Value modules
 		);
 
-		@Default("<dark_gray>   - <hover:show_text:\"<white>Made by {authors}\"><green>{name}</green> <gray>[{version}]</gray></hover>")
+		@Default("   <bar>-</bar> <name>{name}</name> <soft>{version}, made by {authors}</soft>")
 		Message module(String name, String version, String authors);
 	}
 }

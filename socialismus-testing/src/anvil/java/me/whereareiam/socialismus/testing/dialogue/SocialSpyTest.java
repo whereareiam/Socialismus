@@ -71,7 +71,7 @@ class SocialSpyTest {
 		Player staff = Player.joins(anvil, "Staff").op();
 
 		staff.command("socialspy messages");
-		staff.sees("Nobody can spy on private messages here.");
+		staff.sees("Spying on private messages is not possible here.");
 
 		alice.command("message Bob between us");
 		bob.sees("between us");

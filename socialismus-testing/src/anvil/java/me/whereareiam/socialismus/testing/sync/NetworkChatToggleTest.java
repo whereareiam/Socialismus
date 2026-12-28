@@ -27,7 +27,7 @@ class NetworkChatToggleTest {
 		Player alice = Player.joins(anvil, "Alice");
 
 		alice.command("socialismus toggle global");
-		alice.sees("You no longer see global chat");
+		alice.sees("You no longer see the global chat");
 		alice.switchesTo(Network.SURVIVAL);
 
 		bob.chat("!anyone on survival");
@@ -35,7 +35,7 @@ class NetworkChatToggleTest {
 		alice.neverSees("anyone on survival");
 
 		alice.command("socialismus toggle global");
-		alice.sees("You see global chat again");
+		alice.sees("You see the global chat again");
 		bob.chat("!welcome back");
 		alice.sees("[G] Bob: welcome back");
 	}
@@ -52,7 +52,7 @@ class NetworkChatToggleTest {
 		Player bob = Player.joins(anvil, "Bob");
 		alice.switchesTo(Network.SURVIVAL);
 		alice.command("socialismus toggle global");
-		alice.sees("You no longer see global chat");
+		alice.sees("You no longer see the global chat");
 		alice.switchesTo(Network.LOBBY);
 		bob.chat("!while it is off");
 		bob.sees("[G] Bob: while it is off");
@@ -60,7 +60,7 @@ class NetworkChatToggleTest {
 
 		anvil.processes().kill(Network.SURVIVAL);
 		alice.command("socialismus toggle global");
-		alice.sees("You see global chat again");
+		alice.sees("You see the global chat again");
 		anvil.processes().restart(Network.SURVIVAL);
 
 		alice.switchesTo(Network.SURVIVAL);

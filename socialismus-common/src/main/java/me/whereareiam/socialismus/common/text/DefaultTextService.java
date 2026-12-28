@@ -12,6 +12,7 @@ import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.catalog.Catalog;
 import me.whereareiam.semantica.catalog.Layer;
 import me.whereareiam.semantica.common.Semantica;
+import me.whereareiam.semantica.format.adventure.Palette;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.issue.Issue;
 import me.whereareiam.semantica.source.file.ClasspathSource;
@@ -51,6 +52,12 @@ public class DefaultTextService implements TextService, EventListener {
 	 * administrator's. What a player wrote is a value of a text, whose tags are never read.
 	 */
 	public static final TagPolicy POLICY = TagPolicy.of(TagPolicy.Group.values());
+
+	/**
+	 * How the named styles of the texts look on a server without a network's palette: names and numbers are grey, so
+	 * only the result of a notice has a strong colour.
+	 */
+	public static final Palette PALETTE = Palette.defaults().with(Map.of("name", "#AAAAAA", "number", "#AAAAAA"));
 
 	/**
 	 * The language the declared defaults are written in.
@@ -195,6 +202,7 @@ public class DefaultTextService implements TextService, EventListener {
 		Messenger<SocialismusSender, Component> built = messengers.begin()
 				.semantica(semantica)
 				.policy(POLICY)
+				.palette(PALETTE)
 				.languages(languages -> languages.fallback(fallback).clientLanguage(clientLanguage))
 				.placeholders(filled -> filled.add(placeholders))
 				.conditions(conditions)

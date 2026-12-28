@@ -29,7 +29,7 @@ class ReloadCommandTest {
 		bob.sees("[first] Alice: before");
 
 		ServerFiles.replace(anvil, ServerFiles.CHATS, Map.of("chats", List.of(chat("global", 0, "", "[second] {playerName}: {message}"))));
-		Console.of(anvil).run("socialismus reload").printed("Configuration reloaded");
+		Console.of(anvil).run("socialismus reload").printed("The configuration is reloaded");
 
 		alice.chat("after");
 		bob.sees("[second] Alice: after");
@@ -48,7 +48,7 @@ class ReloadCommandTest {
 						.reaches(permission("socialismus.chat.staff"))
 						.build(),
 				chat("global", 0, "", "[G] {playerName}: {message}"))));
-		Console.of(anvil).run("socialismus reload").printed("Configuration reloaded");
+		Console.of(anvil).run("socialismus reload").printed("The configuration is reloaded");
 
 		alice.chat("#for staff");
 		alice.sees("[S] Alice: for staff");

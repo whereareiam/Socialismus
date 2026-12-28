@@ -16,10 +16,10 @@ public interface EssentialsReasons {
 	 * {@code essentials:playtime}.
 	 */
 	interface Playtime {
-		@Default("{@socialismus.messages.prefix}<white>Play for another <gray>{remaining}</gray> before that.</white>")
+		@Default("{@socialismus.messages.prefix}You have to play for another <number>{remaining}</number> before that.")
 		Message missing(String remaining, String required);
 
-		@Default("{@socialismus.messages.prefix}<white>This is only for players with less than <gray>{required}</gray> of playtime.</white>")
+		@Default("{@socialismus.messages.prefix}This is <bad>only for players</bad> with less than <number>{required}</number> of playtime.")
 		Message reached(String required);
 	}
 }

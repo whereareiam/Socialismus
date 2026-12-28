@@ -9,6 +9,8 @@ import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.Value;
 import me.whereareiam.semantica.common.Semantica;
+import me.whereareiam.semantica.format.adventure.Palette;
+import me.whereareiam.semantica.format.adventure.StyleTag;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.model.config.Settings;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
@@ -96,6 +98,13 @@ class DefaultTextServiceTest {
 
 		assertTrue(texts.has("socialismus.messages.prefix"));
 		assertTrue(Files.exists(data.resolve("languages/en/socialismus/messages.yml")), "The prefix was not written");
+	}
+
+	@Test
+	void showsNamesAndNumbersInGrey_SoOnlyTheResultStandsOut() {
+		assertEquals(0xAAAAAA, DefaultTextService.PALETTE.look(StyleTag.NAME).color());
+		assertEquals(0xAAAAAA, DefaultTextService.PALETTE.look(StyleTag.NUMBER).color());
+		assertEquals(Palette.defaults().look(StyleTag.BAD), DefaultTextService.PALETTE.look(StyleTag.BAD));
 	}
 
 	private void add() {

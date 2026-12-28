@@ -84,7 +84,7 @@ class ModuleLoadingTest {
 
 		ServerFiles.replace(anvil, DIALOGUE_FORMATS, Map.of("received", List.of(Map.of(
 				"format", "[changed] a private message"))));
-		Console.of(anvil).run("socialismus reload").printed("Configuration reloaded");
+		Console.of(anvil).run("socialismus reload").printed("The configuration is reloaded");
 
 		alice.command("message Bob after");
 		bob.sees("[changed] a private message");

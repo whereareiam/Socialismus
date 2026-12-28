@@ -146,14 +146,14 @@ A chat looks under `socialismus.chat.denied.` first, Dialogue under `dialogue.de
 # languages/en/socialismus/conditions.yml
 denied:                       # socialismus.conditions.denied.*, whatever no feature words
   world:
-    outside: "{@socialismus.messages.prefix}<white>This only works in <gray>{worlds}</gray>.</white>"
+    outside: "{@socialismus.messages.prefix}This <bad>only works</bad> in <name>{worlds}</name>."
 
 # languages/en/socialismus/chat.yml
 denied:                       # socialismus.chat.denied.*, a chat that refuses its sender, with {chat}
   permission:
-    missing: "{@socialismus.messages.prefix}<white>You may not write in <gray>{chat}</gray> chat.</white>"
+    missing: "{@socialismus.messages.prefix}You <bad>may not write</bad> in <name>{chat}</name> chat."
   world:
-    inside: "{@socialismus.messages.prefix}<white><gray>{chat}</gray> chat does not work in <gray>{world}</gray>.</white>"
+    inside: "{@socialismus.messages.prefix}The <name>{chat}</name> chat does <bad>not work</bad> in <name>{world}</name>."
 staff-only: "<red>Only the staff write in {chat}."     # socialismus.chat.staff-only, a text of your own
 ```
 
@@ -180,11 +180,11 @@ It is worded like any refusal, from the line's `denied` first, then under `socia
 
 ```yaml
 # languages/en/socialismus/chat.yml
-nobody: "{@socialismus.messages.prefix}<white>Nobody received your message.</white>"
+nobody: "{@socialismus.messages.prefix}Your message <bad>reached nobody</bad>."
 denied:
   recipient:
     nearby:
-      outside: "{@socialismus.messages.prefix}<white>No one within <gray>{blocks}</gray> blocks heard you.</white>"
+      outside: "{@socialismus.messages.prefix}Your message <bad>reached nobody</bad> within <number>{blocks}</number> blocks."
 ```
 
 The default `chat/list/chats-default.yml` ends with chats that are turned off, `shout`, `world`, `town`, `staff` and `deutsch`, to show these conditions; turn one on with `enabled: true`. A chat that is off is neither loaded nor checked, so `town` needs Towny and PlaceholderAPI only once it is on.

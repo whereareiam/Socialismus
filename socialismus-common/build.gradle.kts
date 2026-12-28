@@ -1,6 +1,7 @@
 plugins {
     `java-test-fixtures`
     id("module-java")
+    id("module-texts")
     id("me.whereareiam.attache")
 }
 

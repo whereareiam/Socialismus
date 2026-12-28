@@ -1,5 +1,6 @@
 plugins {
     id("module-api")
+    id("module-texts")
 }
 
 group = "me.whereareiam.socialismus.module"
