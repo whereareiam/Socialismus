@@ -18,10 +18,10 @@ public interface SwapperMessages {
 	 * What a catalog says beside the lines of its file.
 	 */
 	interface Catalogs {
-		@Default("{@socialismus.messages.prefix}<white>There is nothing here you can write.</white>")
+		@Default("{@socialismus.messages.prefix}There is <bad>nothing</bad> here you can write.")
 		Message empty();
 
-		@Default("<gray>Click to write <white>{written}</white>")
+		@Default("<soft>Click to write</soft> <name>{written}</name>")
 		Message write(String written);
 	}
 
@@ -39,28 +39,28 @@ public interface SwapperMessages {
 	}
 
 	interface Permission {
-		@Default("{@socialismus.messages.prefix}<white>You may not use <gray>{written}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}You <bad>may not use</bad> the emoji <name>{written}</name>.")
 		Message missing(String written);
 	}
 
 	interface World {
-		@Default("{@socialismus.messages.prefix}<white><gray>{written}</gray> only works in <gray>{worlds}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}The emoji <name>{written}</name> works <bad>only</bad> in <name>{worlds}</name>.")
 		Message outside(String written, String worlds);
 
-		@Default("{@socialismus.messages.prefix}<white><gray>{written}</gray> does not work in <gray>{world}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}The emoji <name>{written}</name> does <bad>not work</bad> in <name>{world}</name>.")
 		Message inside(String written, String world);
 	}
 
 	interface Server {
-		@Default("{@socialismus.messages.prefix}<white><gray>{written}</gray> only works on <gray>{servers}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}The emoji <name>{written}</name> works <bad>only</bad> on <name>{servers}</name>.")
 		Message outside(String written, String servers);
 
-		@Default("{@socialismus.messages.prefix}<white><gray>{written}</gray> does not work on <gray>{server}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}The emoji <name>{written}</name> does <bad>not work</bad> on <name>{server}</name>.")
 		Message inside(String written, String server);
 	}
 
 	interface Cooldown {
-		@Default("{@socialismus.messages.prefix}<white>Wait <gray>{remaining}</gray> before using <gray>{written}</gray> again.</white>")
+		@Default("{@socialismus.messages.prefix}Wait <number>{remaining}</number> before you use <name>{written}</name> again.")
 		Message waiting(String written, String remaining);
 	}
 }

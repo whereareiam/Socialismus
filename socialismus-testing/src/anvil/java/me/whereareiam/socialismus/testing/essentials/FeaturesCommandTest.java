@@ -32,7 +32,7 @@ class FeaturesCommandTest {
 
 		ServerFiles.replace(anvil, LOCK, Map.of("enabled", false));
 		ServerFiles.replace(anvil, RESTRICTIONS, Map.of("enabled", true, "rules", List.of()));
-		Console.of(anvil).run("socialismus reload").printed("Configuration reloaded");
+		Console.of(anvil).run("socialismus reload").printed("The configuration is reloaded");
 
 		alice.command("socialismus features");
 		alice.seesAll("Features:", "lock off", "restrictions on", "slow-mode on");

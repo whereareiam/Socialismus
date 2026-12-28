@@ -48,14 +48,14 @@ class NobodyNoticeTest {
 	void tell_FallsBackToChatNobody_WhenNothingWordsTheReason() {
 		notice.tell(sender, chat, List.of(refused("chats.local.reaches[0].nearby", Optional.empty())));
 
-		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | Nobody received your message."), audience.shown());
+		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | Your message reached nobody."), audience.shown());
 	}
 
 	@Test
 	void tell_WordsTheReasonOfTheLine() {
 		notice.tell(sender, chat, List.of(refused("chats.local.reaches[0].nearby", Optional.of(new Outside("500")))));
 
-		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | No one within 500 blocks heard you."), audience.shown());
+		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | Your message reached nobody within 500 blocks."), audience.shown());
 	}
 
 	private static Verdict.Failed refused(String path, Optional<Reason> reason) {

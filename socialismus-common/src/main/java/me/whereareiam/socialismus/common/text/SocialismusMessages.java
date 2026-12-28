@@ -10,6 +10,6 @@ import me.whereareiam.semantica.declaration.Messages;
  */
 @Messages("socialismus.messages")
 public interface SocialismusMessages {
-	@Default("<gold>ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ <dark_gray>| ")
+	@Default("<topic>ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ</topic> <bar>|</bar> <text>")
 	Message prefix();
 }

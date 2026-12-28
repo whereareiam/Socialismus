@@ -44,7 +44,7 @@ class AdminCommandsTest {
 
 		carol.command("socialismus clear Bob");
 
-		carol.sees("Successfully cleared 2x chat history entries");
+		carol.sees("You cleared 2 messages from the chat");
 		alice.sees("[G] Alice: first");
 		alice.sees("[G] Alice: third");
 		assertFalse(alice.chatLines().contains("spam"), "Bob's messages are still in Alice's chat");
@@ -67,11 +67,11 @@ class AdminCommandsTest {
 		}
 
 		carol.command("socialismus clear Bob");
-		carol.sees("You can't clear chat history from this user");
+		carol.sees("You cannot clear what this player wrote");
 		assertTrue(alice.chatLines().contains("[G] Bob: from below"), "Bob's messages left Alice's chat");
 
 		carol.command("socialismus clear Alice");
-		carol.sees("Successfully cleared 3x chat history entries");
+		carol.sees("You cleared 3 messages from the chat");
 	}
 
 	@Test
@@ -97,7 +97,7 @@ class AdminCommandsTest {
 		for (String command : ADMINISTRATOR_COMMANDS)
 			bob.command("socialismus " + command);
 		bob.neverSees("Plugin version:");
-		assertFalse(Console.of(anvil).log().contains("Configuration reloaded"), "Bob reloaded the configuration");
+		assertFalse(Console.of(anvil).log().contains("The configuration is reloaded"), "Bob reloaded the configuration");
 	}
 
 	/**

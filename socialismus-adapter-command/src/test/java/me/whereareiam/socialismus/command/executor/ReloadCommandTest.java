@@ -48,7 +48,7 @@ class ReloadCommandTest {
 		command(reloadable("settings"), reloadable("messages"), reloadable("chats")).command(sender);
 
 		assertEquals(List.of("settings", "messages", "chats"), reloaded);
-		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | Configuration reloaded successfully!"), audience.shown());
+		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | The configuration is reloaded."), audience.shown());
 	}
 
 	@DisplayName("A document that fails keeps the others reloading and the answer names the failure")
@@ -61,7 +61,7 @@ class ReloadCommandTest {
 		command(reloadable("settings"), broken, reloadable("messages")).command(sender);
 
 		assertEquals(List.of("settings", "messages"), reloaded);
-		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | An error occurred while reloading the configuration: Failed to read chats.yml"), audience.shown());
+		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | The configuration was not reloaded: Failed to read chats.yml"), audience.shown());
 	}
 
 	@DisplayName("Calls the reloaded event once, after every document, also when one failed")

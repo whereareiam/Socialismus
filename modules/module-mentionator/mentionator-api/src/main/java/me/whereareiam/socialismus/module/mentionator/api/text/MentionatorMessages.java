@@ -18,29 +18,29 @@ public interface MentionatorMessages {
 
 	Denied denied();
 
-	@Default("{@socialismus.messages.prefix}<white>Only staff may tag everyone.</white>")
+	@Default("{@socialismus.messages.prefix}You <bad>may not tag</bad> everyone, only staff may.")
 	Message everyoneDenied();
 
-	@Default("{@socialismus.messages.prefix}<white>Everyone was tagged a moment ago; wait <gray>{remaining}</gray>.</white>")
+	@Default("{@socialismus.messages.prefix}Everyone was tagged a moment ago; wait <number>{remaining}</number>.")
 	Message everyoneCooldown(String remaining);
 
 	/**
 	 * {@code /socialismus mentions}.
 	 */
 	interface Mentions {
-		@Default("{@socialismus.messages.prefix}<white>You hear <gray>{mode}</gray>. Tags you may use: {tags}")
+		@Default("{@socialismus.messages.prefix}You hear <name>{mode}</name>. Tags you may use: {tags}")
 		Message overview(Value mode, Value tags);
 
-		@Default("<hover:show_text:'<gray>Written {written}'><aqua>{tag}</aqua></hover>")
+		@Default("{tag} <soft>({written})</soft>")
 		Message tag(String tag, String written);
 
-		@Default("<gray>, ")
+		@Default("<soft>, </soft>")
 		Message separator();
 
-		@Default("<gray>none")
+		@Default("<soft>none</soft>")
 		Message noTags();
 
-		@Default("{@socialismus.messages.prefix}<white>You hear <gray>{mode}</gray> now.")
+		@Default("{@socialismus.messages.prefix}You hear <name>{mode}</name> now.")
 		Message changed(Value mode);
 
 		Modes modes();
@@ -61,7 +61,7 @@ public interface MentionatorMessages {
 	}
 
 	interface Limits {
-		@Default("{@socialismus.messages.prefix}<white>Only the first <gray>{limit}</gray> tags of a message count.")
+		@Default("{@socialismus.messages.prefix}Only the first <number>{limit}</number> tags of a message <warn>count</warn>.")
 		Message perMessage(long limit);
 	}
 
@@ -79,28 +79,28 @@ public interface MentionatorMessages {
 	}
 
 	interface Permission {
-		@Default("{@socialismus.messages.prefix}<white>You may not use <gray>@{tag}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}You <bad>may not use</bad> the tag <name>@{tag}</name>.")
 		Message missing(String tag);
 	}
 
 	interface World {
-		@Default("{@socialismus.messages.prefix}<white><gray>@{tag}</gray> only works in <gray>{worlds}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}The tag <name>@{tag}</name> works <bad>only</bad> in <name>{worlds}</name>.")
 		Message outside(String tag, String worlds);
 
-		@Default("{@socialismus.messages.prefix}<white><gray>@{tag}</gray> does not work in <gray>{world}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}The tag <name>@{tag}</name> does <bad>not work</bad> in <name>{world}</name>.")
 		Message inside(String tag, String world);
 	}
 
 	interface Server {
-		@Default("{@socialismus.messages.prefix}<white><gray>@{tag}</gray> only works on <gray>{servers}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}The tag <name>@{tag}</name> works <bad>only</bad> on <name>{servers}</name>.")
 		Message outside(String tag, String servers);
 
-		@Default("{@socialismus.messages.prefix}<white><gray>@{tag}</gray> does not work on <gray>{server}</gray>.</white>")
+		@Default("{@socialismus.messages.prefix}The tag <name>@{tag}</name> does <bad>not work</bad> on <name>{server}</name>.")
 		Message inside(String tag, String server);
 	}
 
 	interface Cooldown {
-		@Default("{@socialismus.messages.prefix}<white>Wait <gray>{remaining}</gray> before using <gray>@{tag}</gray> again.</white>")
+		@Default("{@socialismus.messages.prefix}Wait <number>{remaining}</number> before you use <name>@{tag}</name> again.")
 		Message waiting(String tag, String remaining);
 	}
 }

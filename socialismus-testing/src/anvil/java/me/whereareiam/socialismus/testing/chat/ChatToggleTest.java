@@ -25,7 +25,7 @@ class ChatToggleTest {
 		Player staff = Player.joins(anvil, "Staff").op();
 
 		bob.command("socialismus toggle global");
-		bob.sees("You no longer see global chat");
+		bob.sees("You no longer see the global chat");
 
 		alice.chat("anyone there");
 		staff.sees("[G] Alice: anyone there");
@@ -35,7 +35,7 @@ class ChatToggleTest {
 		bob.sees("[G] Staff: listen up");
 
 		bob.command("socialismus toggle global");
-		bob.sees("You see global chat again");
+		bob.sees("You see the global chat again");
 		alice.chat("welcome back");
 		bob.sees("[G] Alice: welcome back");
 	}

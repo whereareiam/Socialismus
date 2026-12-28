@@ -119,14 +119,14 @@ class DefaultSpyingTest {
 	@Test
 	void whatCannotBeWatchedIsSaid() {
 		spying.toggle(staff, "walls", null);
-		assertTrue(told(staff).endsWith("walls is nothing to spy on."), told(staff));
+		assertTrue(told(staff).endsWith("There is nothing called walls to spy on."), told(staff));
 
 		spying.toggle(staff, "rooms", "nowhere");
-		assertTrue(told(staff).endsWith("There is no nowhere to spy on in the: rooms."), told(staff));
+		assertTrue(told(staff).endsWith("There is nothing called nowhere to spy on in the: rooms."), told(staff));
 
 		rooms.settings.setEnabled(false);
 		spying.toggle(staff, "rooms", null);
-		assertTrue(told(staff).endsWith("Nobody can spy on the: rooms here."), told(staff));
+		assertTrue(told(staff).endsWith("Spying on the: rooms is not possible here."), told(staff));
 	}
 
 	@Test

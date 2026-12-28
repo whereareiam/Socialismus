@@ -87,7 +87,7 @@ class PrivateRoomTest {
 		alice.command("room create raid");
 		alice.sees("You made the room raid.");
 
-		Console.of(anvil).run("socialismus reload").printed("Configuration reloaded");
+		Console.of(anvil).run("socialismus reload").printed("The configuration is reloaded");
 
 		alice.command("g still here");
 		alice.sees("[raid] Alice: still here");

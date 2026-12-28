@@ -320,7 +320,7 @@ dependencies {
 ```java
 @Messages("greeter")
 public interface GreeterMessages {
-    @Default("{@socialismus.messages.prefix}<gray>Welcome back, {player}.")
+    @Default("{@socialismus.messages.prefix}Welcome back, <player>{player}</player>.")
     Message welcomeBack(String player);                         // greeter.welcome-back
 }
 
@@ -330,7 +330,7 @@ public interface GreeterReasons {
 }
 
 public interface PlaytimeTexts {
-    @Default("{@socialismus.messages.prefix}<white>You need {hours} of playtime.")
+    @Default("{@socialismus.messages.prefix}You have to play for <number>{hours}</number> before that.")
     Message below(String hours);                                // socialismus.conditions.denied.greeter.playtime.below
 }
 ```

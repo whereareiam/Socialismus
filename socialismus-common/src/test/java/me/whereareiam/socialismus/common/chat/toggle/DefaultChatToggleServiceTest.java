@@ -45,7 +45,7 @@ class DefaultChatToggleServiceTest {
 	void turnsAChatOffAndBackOn() {
 		service.toggle(bob, "global");
 		assertTrue(toggles.isOff(bobId, "global"));
-		assertEquals("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | You no longer see global chat.", told());
+		assertEquals("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | You no longer see the global chat.", told());
 
 		service.toggle(bob, "global");
 		assertFalse(toggles.isOff(bobId, "global"));
@@ -56,14 +56,14 @@ class DefaultChatToggleServiceTest {
 		service.toggle(bob, "staff");
 
 		assertFalse(toggles.isOff(bobId, "staff"));
-		assertEquals("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | staff chat cannot be turned off.", told());
+		assertEquals("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | The staff chat cannot be turned off.", told());
 	}
 
 	@Test
 	void refusesAnUnknownChat() {
 		service.toggle(bob, "nope");
 
-		assertEquals("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | There is no chat nope.", told());
+		assertEquals("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | There is no chat called nope.", told());
 	}
 
 	@Test

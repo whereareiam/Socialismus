@@ -134,7 +134,7 @@ class TaggerTest {
 		ChatMessage message = tag(message(steve, "@everyone hello"));
 
 		assertTrue(message.getAttribute(Tagging.ATTRIBUTE).isEmpty());
-		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | You may not use @everyone."), shown(steve));
+		assertEquals(List.of("ꜱᴏᴄɪᴀʟɪꜱᴍᴜꜱ | You may not use the tag @everyone."), shown(steve));
 	}
 
 	@Test
