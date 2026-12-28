@@ -36,6 +36,7 @@ A module's build file holds its role, dependencies and metadata; shared behaviou
 | --- | --- |
 | `module-java` | every Java module: Java 21 toolchain, Lombok, the libraries Socialismus provides at runtime, JUnit |
 | `module-api` | a published API: `module-java` plus Maven publishing |
+| `module-texts` | beside one of these, a module whose default texts name what a word is, `<name>` or `<bad>`, and no colour: the build fails on any other tag and on two coloured words that touch. New texts take it; modules that still write colours follow |
 | `packaging-shaded-jar` | a jar that bundles its dependencies, with the relocations of `LibraryRelocationPlugin` |
 | `packaging-platform-jar` | a plugin jar; `platform { name.set("PAPER") }` names its classifier and `Plugin-Type` and it fills `plugin.yml` and `paper-plugin.yml` |
 | `packaging-bundle-jar` | the bundle jar: every platform whose `platform` block keeps `bundled`, with the descriptors it lists in `descriptors` |
