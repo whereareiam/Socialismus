@@ -12,6 +12,10 @@ public class CommandConfiguration extends AbstractModule {
 	protected void configure() {
 		bind(CommandService.class).to(DefaultCommandService.class);
 		bind(CommandMessages.class).toInstance(new GeneratedCommandMessages());
-		Multibinder.newSetBinder(binder(), RuntimeLifecycle.class).addBinding().to(DefaultCommandService.class);
+
+		// Started after the chats, which the common configuration binds before
+		Multibinder<RuntimeLifecycle> lifecycles = Multibinder.newSetBinder(binder(), RuntimeLifecycle.class);
+		lifecycles.addBinding().to(DefaultCommandService.class);
+		lifecycles.addBinding().to(ChatCommandRegistrar.class);
 	}
 }

@@ -122,7 +122,8 @@ One server unless stated otherwise.
 - [ ] A chat shows each recipient the format whose conditions they meet: Socialismus picks one
   format for the sender and does not read a format's recipient conditions yet
 - [x] A regex trigger sends to its chat
-- [ ] A command trigger sends to its chat: Socialismus reads command triggers but does not act on them yet
+- [x] A command trigger sends to its chat, by each command the chat has, and tells who may not write there why
+- [x] A chat's command without a message switches what the player writes in chat to it, and back
 - [x] A disabled chat is skipped
 - [x] A message that matches no chat gets the no-chat message
 - [x] Chats from several files in `chat/list/` are all loaded

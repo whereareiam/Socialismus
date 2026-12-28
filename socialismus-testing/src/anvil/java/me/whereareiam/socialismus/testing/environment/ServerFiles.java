@@ -11,6 +11,8 @@ import me.whereareiam.keystone.common.configura.KeystoneModule;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.socialismus.model.chat.Chat;
 import me.whereareiam.socialismus.model.chat.ChatFormat;
+import me.whereareiam.socialismus.model.chat.ChatTrigger;
+import me.whereareiam.socialismus.model.chat.trigger.CommandChatTrigger;
 import me.whereareiam.socialismus.model.chat.trigger.RegexChatTrigger;
 import me.whereareiam.socialismus.model.chat.trigger.SymbolChatTrigger;
 import me.whereareiam.socialismus.model.condition.ConditionLists;
@@ -23,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * The files a journey gives Socialismus before it starts, by their path in its data directory, written through
@@ -175,6 +178,22 @@ public final class ServerFiles {
 						.strip(false)
 						.pattern(pattern)
 						.build()))
+				.build();
+	}
+
+	/**
+	 * Describes a chat that only its commands write in.
+	 *
+	 * @param id       the chat's identifier
+	 * @param format   the format, with {@code {playerName}} and {@code {message}}
+	 * @param commands what players type after the slash, one trigger each
+	 */
+	@NotNull
+	public static Chat commandChat(@NotNull String id, @NotNull String format, @NotNull String... commands) {
+		return chat(id, 0, "", format).toBuilder()
+				.triggers(Stream.of(commands)
+						.<ChatTrigger>map(command -> CommandChatTrigger.builder().type(TriggerType.COMMAND).command(command).build())
+						.toList())
 				.build();
 	}
 
