@@ -87,7 +87,7 @@ class DefaultCatalogServiceTest {
 
 		catalogs(catalog, emojis).show(alice, "emojis", 1);
 
-		assertEquals(List.of(" Pagination [1/2] »", ":smile:"), lines(alice));
+		assertEquals(List.of(" Page [1/2] »", ":smile:"), lines(alice));
 	}
 
 	@Test
