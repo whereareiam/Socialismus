@@ -1,0 +1,38 @@
+name: Set up the journeys' servers
+description: Restore, and in the runs that download them save, the servers and player libraries of the journeys
+
+inputs:
+  cache:
+    description: Cache policy, as whereareiam/anvil-actions/setup takes it.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # The servers of servers.json and the Anvil that downloads them decide what the cache holds, and nothing else in the
+    # version catalog does. Named after the whole catalog, every raised library would store the same two gigabytes again.
+    - name: Note Anvil's version
+      shell: bash
+      run: grep '^anvil = ' gradle/libs.versions.toml > .anvil-version
+
+    - id: anvil
+      uses: whereareiam/anvil-actions/setup@v1
+      with:
+        cache: ${{ inputs.cache }}
+        key-files: |
+          .anvil-version
+          socialismus-testing/src/anvil/resources/servers.json
+
+    # What Anvil looked up about the servers, which it needs to find them in the cache without asking again. Every build
+    # of servers.json is pinned, so the answers never change.
+    - if: inputs.cache == 'read-only'
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.anvil/metadata
+        key: anvil-metadata-${{ steps.anvil.outputs.key }}
+
+    - if: inputs.cache != 'read-only'
+      uses: actions/cache@v6
+      with:
+        path: ~/.anvil/metadata
+        key: anvil-metadata-${{ steps.anvil.outputs.key }}
