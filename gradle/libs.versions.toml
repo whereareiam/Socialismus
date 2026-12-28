@@ -32,7 +32,7 @@ postgresql = "42.7.15"
 mariadb = "4.0.0"
 sqlite = "3.55.0.0"
 testcontainers = "2.0.5"
-anvil = "3.0.0-dev.230+4c6cd61"
+anvil = "3.0.0-dev.232+f381f9c"
 dockerJava = "3.7.1"
 
 # testing
