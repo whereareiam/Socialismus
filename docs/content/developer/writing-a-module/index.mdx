@@ -137,7 +137,7 @@ platforms:
 | `platforms` | Where the module runs: `paper`, `folia`, `spigot`, `bukkit`, `velocity` or `neoforge`, each with an optional `version` range of the game or proxy, such as `">=1.16 <1.22 \|\| ~26.1"`. Leave it out to run everywhere. |
 | `dependencies` | Other modules by id, such as `[{id: socialismus-network}]`, each with an optional `version` range and `optional: true`. They start first, and the module sees the packages they export. |
 | `requires` | Integrations of Socialismus the module needs, by name in lower case, such as `{packetevents: "*"}`. |
-| `peers` | Plugins the module uses directly, by the id the platform knows them by, with the `packages` of their API it uses: `[{id: LuckPerms, packages: [net.luckperms.api]}]`. The module waits until the plugin is loaded. |
+| `peers` | Plugins, or mods on NeoForge, the module uses directly, by the id the platform knows them by, with the `packages` of their API it uses: `[{id: LuckPerms, packages: [net.luckperms.api]}]`. The module waits until the plugin or mod is loaded. |
 | `exports` | Packages of the module that its dependents see, such as its API, each with its subpackages. |
 
 A range is written like `^2.0.0`, `>=1.16 <1.22` or `~26.1`, with `||` between alternatives; an entry without a range accepts any version.
