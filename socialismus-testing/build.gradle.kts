@@ -222,7 +222,8 @@ tasks.named<Test>("test") {
 
 tasks.withType<AnvilTest>().configureEach {
     // Where the journeys run: Paper at the newest versions, unless the run names another platform or version.
-    listOf("platform", "minecraft", "velocity").forEach { name ->
+    // With part and parts, only the journeys dealt to that part, so several machines share a suite.
+    listOf("platform", "minecraft", "velocity", "part", "parts").forEach { name ->
         providers.gradleProperty("socialismus.journeys.$name").orNull?.let { systemProperty("socialismus.journeys.$name", it) }
     }
 
@@ -240,6 +241,12 @@ tasks.withType<AnvilTest>().configureEach {
         ?: throw InvalidUserDataException("The journeys know no platform $platform, only ${platforms.keys}")
     if (minecraft !in builds)
         throw InvalidUserDataException("The journeys pin no $platform server of Minecraft $minecraft, only ${builds.keys}")
+
+    // A part that does not exist would skip every journey and look like it passed.
+    val parts = providers.gradleProperty("socialismus.journeys.parts").map(String::toInt).getOrElse(1)
+    val part = providers.gradleProperty("socialismus.journeys.part").map(String::toInt).getOrElse(1)
+    if (part !in 1..parts)
+        throw InvalidUserDataException("The journeys have no part $part of $parts")
 
     val suite = name.removePrefix("anvil").removeSuffix("Test").lowercase()
     val missing = suite in journeySuites && suite !in suitesOf(platform)

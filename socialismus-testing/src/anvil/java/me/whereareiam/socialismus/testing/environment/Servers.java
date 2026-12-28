@@ -56,6 +56,8 @@ final class Servers {
 		private List<String> suites = new ArrayList<>();
 		/** The suites every pull request runs, when those are not all of them. */
 		private List<String> checks = new ArrayList<>();
+		/** The Minecraft version before which the servers are so slow that two jobs share the compatibility journeys. */
+		private String splitBefore = "";
 		/** The pinned build of each Minecraft version. */
 		private Map<String, String> builds = new HashMap<>();
 	}

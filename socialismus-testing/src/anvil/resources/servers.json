@@ -3,6 +3,7 @@
   "platforms": {
     "paper": {
       "suites": ["chat", "commands", "platform", "sync", "upgrade", "modules", "chirper", "dialogue", "essentials", "bubbler", "database", "mentionator", "chatter", "swapper", "colorizer", "warden", "roomster"],
+      "splitBefore": "26.1",
       "builds": {
         "1.16.5": "794",
         "1.19.4": "550",
@@ -17,6 +18,7 @@
     "spigot": {
       "suites": ["chat", "commands", "platform", "sync", "upgrade", "modules", "chirper", "dialogue", "essentials", "bubbler", "database", "mentionator", "chatter", "swapper", "colorizer", "warden", "roomster"],
       "checks": ["platform", "bubbler"],
+      "splitBefore": "1.20",
       "builds": {
         "1.16.5": "e8db52306a7a465a48a4acf6e346664667dec3ed9f6521ba3087efd6892d004c",
         "1.19.4": "beb43043e8d03d1d4557755102aebc0bfe89368a594939fb1db5f9e5ee84ebb3",
