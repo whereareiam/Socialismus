@@ -43,6 +43,10 @@ dependencies {
     testImplementation(libs.testcontainers.junit)
     testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.testcontainers.mariadb)
+    // The stores as they run in production, shared by an in-memory network of nodes with a database each.
+    testImplementation(projects.socialismusCommon)
+    testImplementation(projects.moduleNetworkCommon)
+    testImplementation(testFixtures(projects.moduleNetworkCommon))
 }
 
 extensions.configure<AttacheExtension>("attache") {

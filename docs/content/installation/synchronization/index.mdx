@@ -76,4 +76,12 @@ chat:
 
 A server behind a proxy learns its name from the proxy, so `server` conditions work on the server as well.
 
-Dialogue sends private messages to players on other nodes once SocialismusNetwork is installed; `messaging.confirmation` in Dialogue's settings is how long it waits for the recipient's node to answer before the message waits for the recipient like for a player who is away. Messages that wait, ignores and what players turned off are the same on every node; let the nodes share one database in SocialismusDatabase to keep them. See [Dialogue](../../modules/official/dialogue/index.mdx).
+Dialogue sends private messages to players on other nodes once SocialismusNetwork is installed; `messaging.confirmation` in Dialogue's settings is how long it waits for the recipient's node to answer before the message waits for the recipient like for a player who is away. Messages that wait, ignores and what players turned off are the same on every node; install SocialismusDatabase to keep them, as [What the servers remember](#what-the-servers-remember) describes. See [Dialogue](../../modules/official/dialogue/index.mdx).
+
+## What the servers remember
+
+What players and staff choose or change, such as ignores, messages that wait, the chats a player turned off, locked chats and rooms, is the same on every node. Install SocialismusDatabase to keep it when the whole network stops: every node that has it saves all of it, including what changed on another node, so each may use a database of its own, such as the default SQLite file, or all may share one.
+
+A node that was offline catches up when it comes back. Of two changes to the same thing the later one wins, and what was removed meanwhile stays removed. A removal is remembered for 30 days: before you start a node that was offline longer with a database of its own, delete the rows of its `socialismus_store_entries` table, or it may bring back what was removed since.
+
+The later change is told by the servers' clocks, so keep them synchronised, as most hosts do.

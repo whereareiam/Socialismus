@@ -1,70 +1,36 @@
 package me.whereareiam.socialismus.store;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
-import java.time.Duration;
-import java.util.Map;
-import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
- * Shares the values of replicated stores between the servers, offered by a module through
- * {@link Stores#addReplication}, as SocialismusNetwork does over its transport. Each server keeps its own copy of the
- * entries, so reads never wait for the others.
+ * Carries the changes of replicated stores between the servers, offered by a module through
+ * {@link Stores#addReplication}, as SocialismusNetwork does over its transport. Each server's store keeps the newest
+ * change of every key, so a replication may deliver them in any order and more than once.
  */
 public interface StoreReplication {
 	/**
-	 * Returns the shared entries of one store. Asking twice for one name returns entries backed by the same values.
+	 * Starts sharing one store: hands the receiver the changes the other servers know, removals included, and from
+	 * then on each one they make.
 	 *
-	 * @param name      the store's name, such as {@code mentionator:modes}
-	 * @param valueType the type of the values
-	 * @param <V>       value type
-	 * @return the store's entries as every server shares them
+	 * @param store    the store's name, such as {@code mentionator:modes}
+	 * @param receiver takes the other servers' changes, on any thread
+	 * @return where this server's changes go out
 	 */
-	<V> @NotNull Entries<V> share(@NotNull String name, @NotNull Class<V> valueType);
+	@NotNull Shared share(@NotNull String store, @NotNull Consumer<StoreChange> receiver);
 
 	/**
-	 * The entries of one store, by the text form of their keys.
-	 *
-	 * @param <V> value type
+	 * A store that is shared.
 	 */
-	interface Entries<V> {
+	@FunctionalInterface
+	interface Shared {
 		/**
-		 * Returns this server's copy of a value.
+		 * Sends a change to every server in the background, those that are offline now included once they are back. A
+		 * change older than one the servers know changes nothing.
 		 *
-		 * @param key the key's text
-		 * @return the value, empty when there is none or it expired
+		 * @param change the change
 		 */
-		@NotNull Optional<V> get(@NotNull String key);
-
-		/**
-		 * Returns this server's copy of every value that has not expired.
-		 *
-		 * @return the values by the key's text
-		 */
-		@NotNull Map<String, V> entries();
-
-		/**
-		 * Sets a value for every server.
-		 *
-		 * @param key    the key's text
-		 * @param value  the value
-		 * @param expiry how long it lives, {@code null} until it is changed or removed
-		 */
-		void put(@NotNull String key, @NotNull V value, @Nullable Duration expiry);
-
-		/**
-		 * Removes a value for every server.
-		 *
-		 * @param key the key's text
-		 */
-		void remove(@NotNull String key);
-
-		/**
-		 * Calls a listener whenever a value changes, here or on another server.
-		 *
-		 * @param listener the listener, with the key's text
-		 */
-		void onChange(@NotNull Store.ChangeListener<String, V> listener);
+		void send(@NotNull StoreChange change);
 	}
 }

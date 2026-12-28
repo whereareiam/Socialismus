@@ -39,4 +39,32 @@ class NetworkChatToggleTest {
 		bob.chat("!welcome back");
 		alice.sees("[G] Bob: welcome back");
 	}
+
+	@Test
+	@Socialismus(
+			network = Network.BACKENDS,
+			containers = Container.REDIS,
+			modules = {Module.NETWORK, Module.REDIS, Module.DATABASE},
+			configure = {GlobalAndLocalChat.class, ThroughRedis.class}
+	)
+	void aChatTurnedBackOnWhileABackendWasOfflineStaysOnOnceItIsBack(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice");
+		Player bob = Player.joins(anvil, "Bob");
+		alice.switchesTo(Network.SURVIVAL);
+		alice.command("socialismus toggle global");
+		alice.sees("You no longer see global chat");
+		alice.switchesTo(Network.LOBBY);
+		bob.chat("!while it is off");
+		bob.sees("[G] Bob: while it is off");
+		alice.neverSees("while it is off");
+
+		anvil.processes().kill(Network.SURVIVAL);
+		alice.command("socialismus toggle global");
+		alice.sees("You see global chat again");
+		anvil.processes().restart(Network.SURVIVAL);
+
+		alice.switchesTo(Network.SURVIVAL);
+		bob.chat("!it is back");
+		alice.sees("[G] Bob: it is back");
+	}
 }

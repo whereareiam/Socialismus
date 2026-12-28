@@ -198,6 +198,7 @@ as a container process of the network (`containers = Container.REDIS`), so those
 - [x] A server behind a proxy learns its name, so a `server` condition judges its players
 - [x] `/msg` reaches a player on another backend, and the sender sees it once that backend confirms
 - [x] A chat a player turned off on one backend stays off after they switch to another
+- [x] A chat a player turned back on while a backend with a database of its own was offline stays on once it is back
 - [x] A private message to a player on no backend waits; they are told once on joining, not on switching, and read it on any backend
 
 ## modules

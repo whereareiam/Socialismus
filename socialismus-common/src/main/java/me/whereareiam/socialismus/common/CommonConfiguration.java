@@ -49,6 +49,7 @@ import me.whereareiam.socialismus.common.player.DefaultPlayerRegistry;
 import me.whereareiam.socialismus.common.provider.*;
 import me.whereareiam.socialismus.common.spy.DefaultSpying;
 import me.whereareiam.socialismus.common.store.DefaultStores;
+import me.whereareiam.socialismus.common.store.StoreTidying;
 import me.whereareiam.socialismus.common.style.DefaultStyles;
 import me.whereareiam.socialismus.common.style.StyleLifecycle;
 import me.whereareiam.socialismus.common.text.ChatMessages;
@@ -135,6 +136,7 @@ public class CommonConfiguration extends AbstractModule {
 		lifecycles.addBinding().to(ConditionLifecycle.class);
 		lifecycles.addBinding().to(StyleLifecycle.class);
 		lifecycles.addBinding().to(ChatCompletionLifecycle.class);
+		lifecycles.addBinding().to(StoreTidying.class);
 		lifecycles.addBinding().to(ConnectionLifecycle.class);
 		lifecycles.addBinding().to(UpdateScheduler.class);
 

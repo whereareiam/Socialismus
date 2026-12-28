@@ -1,60 +1,31 @@
 package me.whereareiam.socialismus.store;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
-import java.time.Instant;
-import java.util.Map;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
  * Keeps the values of persistent stores across restarts, offered by a module through {@link Stores#addPersistence},
- * as SocialismusDatabase does in its database. A store loads its values once when persistence is offered and saves
- * every change of this server in the background, so no read waits for it. Keys and values arrive as text, as JSON.
+ * as SocialismusDatabase does in its database. A store loads its changes once when persistence is offered and saves
+ * every later one in the background, whichever server made it, so no read waits for it.
  */
 public interface StorePersistence {
 	/**
-	 * Loads every value of a store that has not expired.
+	 * Loads the last change of every key of a store, removals included, apart from those that may be forgotten.
 	 *
 	 * @param store the store's name, such as {@code mentionator:modes}
-	 * @return the values by the key's text
+	 * @return the changes, one per key
 	 */
-	@NotNull CompletableFuture<Map<String, Saved>> load(@NotNull String store);
+	@NotNull CompletableFuture<List<StoreChange>> load(@NotNull String store);
 
 	/**
-	 * Saves a value, replacing the one its key had.
+	 * Saves a change in place of the one its key had, unless that one is newer. Servers that share a database each
+	 * save the same change, in any order.
 	 *
-	 * @param store the store's name
-	 * @param key   the key's text
-	 * @param saved the value's text and when it expires
+	 * @param store  the store's name
+	 * @param change the change, a value or a removal
 	 * @return completion of the save
 	 */
-	@NotNull CompletableFuture<Void> save(@NotNull String store, @NotNull String key, @NotNull Saved saved);
-
-	/**
-	 * Deletes a value.
-	 *
-	 * @param store the store's name
-	 * @param key   the key's text
-	 * @return completion of the deletion
-	 */
-	@NotNull CompletableFuture<Void> delete(@NotNull String store, @NotNull String key);
-
-	/**
-	 * A value as persistence keeps it.
-	 *
-	 * @param value     the value as JSON
-	 * @param expiresAt when it expires, {@code null} never
-	 */
-	record Saved(@NotNull String value, @Nullable Instant expiresAt) {
-		/**
-		 * Returns whether the value has expired at an instant.
-		 *
-		 * @param now the instant
-		 * @return whether it has expired
-		 */
-		public boolean expiredAt(@NotNull Instant now) {
-			return expiresAt != null && !expiresAt.isAfter(now);
-		}
-	}
+	@NotNull CompletableFuture<Void> save(@NotNull String store, @NotNull StoreChange change);
 }

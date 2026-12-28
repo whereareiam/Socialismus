@@ -23,6 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class DefaultStores implements Stores {
 	private final SerializationService serialization;
 	private final Clock clock;
+	private final VersionClock versions;
 	private final Map<String, DefaultStore<?, ?>> stores = new ConcurrentHashMap<>();
 
 	private @Nullable StoreReplication replication;
@@ -36,6 +37,7 @@ public class DefaultStores implements Stores {
 	DefaultStores(SerializationService serialization, Clock clock) {
 		this.serialization = serialization;
 		this.clock = clock;
+		this.versions = new VersionClock(clock);
 	}
 
 	@Override
@@ -46,7 +48,7 @@ public class DefaultStores implements Stores {
 			throw new IllegalArgumentException("The store " + key.getName() + " was obtained as " + existing.key() + ", not as " + key);
 		if (existing != null) return (Store<K, V>) existing;
 
-		DefaultStore<K, V> store = new DefaultStore<>(key, serialization, clock);
+		DefaultStore<K, V> store = new DefaultStore<>(key, serialization, clock, versions);
 		store.replicateWith(replication);
 		store.persistWith(persistence);
 		stores.put(key.getName(), store);
@@ -80,5 +82,12 @@ public class DefaultStores implements Stores {
 
 		this.persistence = null;
 		stores.values().forEach(store -> store.persistWith(null));
+	}
+
+	/**
+	 * Lets every store go of the values that expired and forget the removals remembered long enough.
+	 */
+	void tidy() {
+		stores.values().forEach(DefaultStore::tidy);
 	}
 }

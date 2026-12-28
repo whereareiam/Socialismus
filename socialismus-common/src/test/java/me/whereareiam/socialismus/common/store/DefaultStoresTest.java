@@ -4,9 +4,11 @@ import me.whereareiam.socialismus.common.config.SerializationServiceAdapter;
 import me.whereareiam.socialismus.logging.Logger;
 import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.store.Store;
+import me.whereareiam.socialismus.store.StoreChange;
 import me.whereareiam.socialismus.store.StoreKey;
 import me.whereareiam.socialismus.store.StorePersistence;
 import me.whereareiam.socialismus.store.StoreReplication;
+import me.whereareiam.socialismus.store.StoreVersion;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,8 +25,10 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 
@@ -62,44 +66,101 @@ class DefaultStoresTest {
 	}
 
 	@Test
-	void aReplicatedStoreMovesItsValuesToTheReplicationAndBack_HearingOnlyTheCopyInUse() {
+	void aReplicatedStoreExchangesItsValuesWithTheOthers_AndKeepsThemOnceTheReplicationIsWithdrawn() {
+		DefaultStores others = new DefaultStores(new SerializationServiceAdapter(), clock);
 		Store<UUID, Mode> modes = stores.of(MODES);
-		List<String> heard = new ArrayList<>();
-		modes.onChange((key, previous, current) -> heard.add(key + "=" + current));
+		Store<UUID, Mode> elsewhere = others.of(MODES);
+		UUID bob = UUID.randomUUID();
 		modes.put(ALICE, Mode.DIRECT);
-		SharedReplication replication = new SharedReplication(clock);
+		elsewhere.put(bob, Mode.DIRECT);
+		List<String> heard = new ArrayList<>();
+		modes.onChange((key, previous, current) -> heard.add(previous + "->" + current));
+		SharedReplication replication = new SharedReplication();
+		others.addReplication(replication);
 
 		stores.addReplication(replication);
 
-		assertEquals(Optional.of(Mode.DIRECT), replication.shared.get(ALICE.toString()));
-		replication.shared.put(ALICE.toString(), Mode.NONE, null);
-		assertEquals(Optional.of(Mode.NONE), modes.get(ALICE));
+		assertEquals(Map.of(ALICE, Mode.DIRECT, bob, Mode.DIRECT), modes.entries());
+		assertEquals(modes.entries(), elsewhere.entries());
+		elsewhere.put(ALICE, Mode.NONE);
+		elsewhere.remove(bob);
+		assertEquals(Map.of(ALICE, Mode.NONE), modes.entries());
 
 		stores.removeReplication(replication);
-		replication.shared.put(ALICE.toString(), Mode.ALL, null);
+		elsewhere.put(ALICE, Mode.ALL);
 
 		assertEquals(Optional.of(Mode.NONE), modes.get(ALICE));
-		assertEquals(List.of(ALICE + "=DIRECT", ALICE + "=NONE"), heard);
+		assertEquals(List.of("null->DIRECT", "DIRECT->NONE", "DIRECT->null"), heard);
 	}
 
 	@Test
-	void aPersistentStoreLoadsWhatItLacks_AndSavesAndDeletesItsChanges() {
+	void aPersistentStoreTakesWhatIsNewerInTheDatabase_AndSavesWhatIsNewerHere() {
 		Store<UUID, Mode> modes = stores.of(MODES);
 		UUID bob = UUID.randomUUID();
+		UUID carol = UUID.randomUUID();
 		modes.put(ALICE, Mode.DIRECT);
+		modes.put(carol, Mode.DIRECT);
 		SavedPersistence persistence = new SavedPersistence();
-		persistence.rows.put(ALICE.toString(), new StorePersistence.Saved("\"NONE\"", null));
-		persistence.rows.put(bob.toString(), new StorePersistence.Saved("\"NONE\"", null));
+		persistence.rows.put(ALICE.toString(), saved(ALICE, "\"NONE\"", 1));
+		persistence.rows.put(bob.toString(), saved(bob, "\"NONE\"", 1));
+		persistence.rows.put(carol.toString(), saved(carol, null, Long.MAX_VALUE / 2));
 
 		stores.addPersistence(persistence);
 
-		assertEquals(Optional.of(Mode.DIRECT), modes.get(ALICE));
-		assertEquals(Optional.of(Mode.NONE), modes.get(bob));
+		assertEquals(Map.of(ALICE, Mode.DIRECT, bob, Mode.NONE), modes.entries());
+		assertEquals("\"DIRECT\"", persistence.rows.get(ALICE.toString()).value());
 
-		modes.put(ALICE, Mode.ALL);
+		modes.put(carol, Mode.ALL);
 		modes.remove(bob);
 
-		assertEquals(Map.of(ALICE.toString(), new StorePersistence.Saved("\"ALL\"", null)), persistence.rows);
+		assertEquals("\"ALL\"", persistence.rows.get(carol.toString()).value());
+		assertNull(persistence.rows.get(bob.toString()).value());
+	}
+
+	@Test
+	void anExpiredValueStillWinsAgainstAnOlderOneThatNeverExpires() {
+		Store<UUID, Mode> modes = stores.of(MODES);
+		modes.put(ALICE, Mode.NONE, Duration.ofMinutes(1));
+		clock.advance(Duration.ofMinutes(1));
+		SavedPersistence persistence = new SavedPersistence();
+		persistence.rows.put(ALICE.toString(), saved(ALICE, "\"DIRECT\"", 1));
+
+		stores.addPersistence(persistence);
+
+		assertEquals(Optional.empty(), modes.get(ALICE));
+	}
+
+	@Test
+	void tidyingTellsListenersOfExpiredValuesOnce_AndForgetsARemovalOnlyAfterItsTime() {
+		Store<UUID, Mode> modes = stores.of(MODES);
+		List<String> heard = new ArrayList<>();
+		modes.put(ALICE, Mode.NONE, Duration.ofMinutes(1));
+		modes.onChange((key, previous, current) -> heard.add(previous + "->" + current));
+
+		clock.advance(Duration.ofMinutes(1));
+		stores.tidy();
+		stores.tidy();
+		assertEquals(List.of("NONE->null"), heard);
+
+		clock.advance(StoreKey.REMOVAL_MEMORY.minus(Duration.ofMinutes(2)));
+		assertEquals(1, savedNow().size());
+		clock.advance(Duration.ofMinutes(1));
+		assertEquals(0, savedNow().size());
+	}
+
+	@Test
+	void aChangeMadeAfterSeeingAnotherWins_EvenWhenTheOtherServersClockIsAhead() {
+		DefaultStores ahead = new DefaultStores(new SerializationServiceAdapter(), Clock.offset(clock, Duration.ofHours(1)));
+		SharedReplication replication = new SharedReplication();
+		stores.addReplication(replication);
+		ahead.addReplication(replication);
+		Store<UUID, Mode> modes = stores.of(MODES);
+		Store<UUID, Mode> elsewhere = ahead.of(MODES);
+
+		elsewhere.put(ALICE, Mode.DIRECT);
+		modes.remove(ALICE);
+
+		assertEquals(Optional.empty(), elsewhere.get(ALICE));
 	}
 
 	@Test
@@ -119,39 +180,47 @@ class DefaultStoresTest {
 		NONE
 	}
 
-	// One copy every "server" shares, as a replication would offer it.
-	private static final class SharedReplication implements StoreReplication {
-		private final MemoryEntries<Mode> shared;
+	private Map<String, StoreChange> savedNow() {
+		SavedPersistence persistence = new SavedPersistence();
+		stores.addPersistence(persistence);
+		stores.removePersistence(persistence);
 
-		private SharedReplication(Clock clock) {
-			this.shared = new MemoryEntries<>(clock);
-		}
+		return persistence.rows;
+	}
+
+	private static StoreChange saved(UUID key, String json, long time) {
+		return new StoreChange(key.toString(), json, new StoreVersion(time, "database"), null, null);
+	}
+
+	// Servers whose changes reach each other at once, and one that starts gets every change made before.
+	private static final class SharedReplication implements StoreReplication {
+		private final List<Consumer<StoreChange>> receivers = new ArrayList<>();
+		private final List<StoreChange> sent = new ArrayList<>();
 
 		@Override
-		@SuppressWarnings("unchecked")
-		public <V> @NotNull Entries<V> share(@NotNull String name, @NotNull Class<V> valueType) {
-			return (Entries<V>) shared;
+		public @NotNull Shared share(@NotNull String store, @NotNull Consumer<StoreChange> receiver) {
+			List.copyOf(sent).forEach(receiver);
+			receivers.add(receiver);
+
+			return change -> {
+				sent.add(change);
+				receivers.stream().filter(other -> other != receiver).forEach(other -> other.accept(change));
+			};
 		}
 	}
 
-	// The rows of one store, saved and deleted at once.
+	// The rows of one store, saved at once.
 	private static final class SavedPersistence implements StorePersistence {
-		private final Map<String, Saved> rows = new ConcurrentHashMap<>();
+		private final Map<String, StoreChange> rows = new ConcurrentHashMap<>();
 
 		@Override
-		public @NotNull CompletableFuture<Map<String, Saved>> load(@NotNull String store) {
-			return CompletableFuture.completedFuture(Map.copyOf(rows));
+		public @NotNull CompletableFuture<List<StoreChange>> load(@NotNull String store) {
+			return CompletableFuture.completedFuture(List.copyOf(rows.values()));
 		}
 
 		@Override
-		public @NotNull CompletableFuture<Void> save(@NotNull String store, @NotNull String key, @NotNull Saved saved) {
-			rows.put(key, saved);
-			return CompletableFuture.completedFuture(null);
-		}
-
-		@Override
-		public @NotNull CompletableFuture<Void> delete(@NotNull String store, @NotNull String key) {
-			rows.remove(key);
+		public @NotNull CompletableFuture<Void> save(@NotNull String store, @NotNull StoreChange change) {
+			rows.merge(change.key(), change, (before, after) -> after.isNewerThan(before) ? after : before);
 			return CompletableFuture.completedFuture(null);
 		}
 	}

@@ -10,8 +10,8 @@ import java.util.Optional;
 /**
  * Values a feature keeps by key, obtained from {@link Stores#of}. Every server holds a working copy in memory, so
  * reads answer at once on any thread, such as a chat thread. Where its {@link StoreKey} asks for it and a module
- * offers it, changes are shared with the other servers and saved in the database in the background; the store
- * moves its values over when such a module comes or goes.
+ * offers it, changes are shared with the other servers and saved in the database in the background, on
+ * every server that has one; the store keeps its values when such a module comes or goes.
  *
  * <pre>{@code
  * Store<UUID, Mode> modes = stores.of(MODES);

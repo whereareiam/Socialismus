@@ -78,12 +78,8 @@ final class DefaultReplicatedCache<T> implements ReplicatedCache<T> {
 	public @NotNull CompletableFuture<Void> put(@NotNull String key, @NotNull T value, @Nullable Duration ttl) {
 		EntryState state = new EntryState(key, nextRevision(), encode(value), ttlMs(ttl));
 		apply(state, value, Origin.local());
-		announce(state);
 
-		ReplicationStore store = context.store();
-		if (store == null) return CompletableFuture.completedFuture(null);
-
-		return CompletableFuture.runAsync(() -> storeNewest(store, state, ttl), context.executor());
+		return share(state, ttl);
 	}
 
 	@Override
@@ -131,6 +127,17 @@ final class DefaultReplicatedCache<T> implements ReplicatedCache<T> {
 	@Override
 	public void onChange(@NotNull ChangeListener<T> listener) {
 		listeners.add(listener);
+	}
+
+	/**
+	 * Sets an entry for every node under a revision its owner chose, unless a newer one is known.
+	 */
+	@NotNull CompletableFuture<Void> put(@NotNull String key, @NotNull T value, @NotNull Revision revision, @Nullable Duration ttl) {
+		context.clock().observe(revision.getCounter());
+		EntryState state = new EntryState(key, revision, encode(value), ttlMs(ttl));
+		if (!apply(state, value, Origin.local())) return CompletableFuture.completedFuture(null);
+
+		return share(state, ttl);
 	}
 
 	/**
@@ -185,6 +192,15 @@ final class DefaultReplicatedCache<T> implements ReplicatedCache<T> {
 
 			undelivered.remove(key);
 		}
+	}
+
+	private CompletableFuture<Void> share(EntryState state, @Nullable Duration ttl) {
+		announce(state);
+
+		ReplicationStore store = context.store();
+		if (store == null) return CompletableFuture.completedFuture(null);
+
+		return CompletableFuture.runAsync(() -> storeNewest(store, state, ttl), context.executor());
 	}
 
 	private void keep(ReplicationStore store, EntryState state) {
@@ -286,19 +302,23 @@ final class DefaultReplicatedCache<T> implements ReplicatedCache<T> {
 
 	/**
 	 * Applies a change to this node's copy when it is newer, and tells the listeners.
+	 *
+	 * @return whether it was newer
 	 */
-	private void apply(EntryState state, @Nullable T value, Origin origin) {
+	private boolean apply(EntryState state, @Nullable T value, Origin origin) {
 		long now = context.time().millis();
 		T previous;
 		synchronized (this) {
 			Entry<T> current = entries.get(state.getKey());
-			if (current != null && !state.getRevision().isNewerThan(current.revision())) return;
+			if (current != null && !state.getRevision().isNewerThan(current.revision())) return false;
 
 			entries.put(state.getKey(), new Entry<>(state.getRevision(), value, state.getValue(), expiresAt(state, now)));
 			previous = isLive(current, now) ? current.value() : null;
 		}
 
 		if (previous != null || value != null) notify(state.getKey(), previous, value, origin);
+
+		return true;
 	}
 
 	/**
