@@ -9,7 +9,8 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Connects the {@link Logger} of Socialismus to the platform's {@link LoggingHelper}, which writes to the server
- * console. It starts once the configuration is loaded, so the settings can name what is logged.
+ * console. It starts first, so what the configuration and the language files report reaches the console. The helper asks
+ * the settings at each line how much is logged, so nothing may log before they are migrated.
  */
 public final class LoggingLifecycle implements RuntimeLifecycle {
 	private final LoggingHelper loggingHelper;

@@ -377,6 +377,7 @@ SocialismusDatabase on one server; its tests against PostgreSQL and MariaDB run 
 Start from the data directory an earlier version left.
 
 - [x] The 2.0.0-RC6 data directory, with edited values, starts; `settings` records the latest version, no other document carries `_version`, and the edits stay **first**
+- [x] Language files with a text that pulls in a missing one start, and the console names it
 - [ ] A directory of the development builds after RC6, which wrote `_version: 1` into every document, starts and loses those versions
 - [ ] The RC6 directories of Bubbler, Chirper, Essentials and SocialismusRedis migrate when their module loads; Dialogue starts fresh
 - [ ] A directory already at the latest version starts without running a migration

@@ -31,7 +31,7 @@
       }
     },
     "neoforge": {
-      "suites": ["chat", "commands", "platform", "sync", "modules", "chirper", "dialogue", "essentials", "database", "mentionator", "chatter", "swapper", "colorizer", "warden", "roomster"],
+      "suites": ["chat", "commands", "platform", "sync", "upgrade", "modules", "chirper", "dialogue", "essentials", "database", "mentionator", "chatter", "swapper", "colorizer", "warden", "roomster"],
       "builds": {
         "1.21.1": "21.1.256",
         "1.21.11": "21.11.48",
