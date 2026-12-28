@@ -33,18 +33,9 @@ jobs:
           java-version: "25"
           toolchain-versions: "21"
 
-      - id: anvil
-        uses: whereareiam/anvil-actions/setup@v1
+      - uses: ./.github/actions/journey-servers
         with:
-          key-files: |
-            gradle/libs.versions.toml
-            socialismus-testing/src/anvil/resources/servers.json
-
-      # What Anvil looked up about the servers, which every build of servers.json pins, so the answers never change.
-      - uses: actions/cache@v6
-        with:
-          path: ~/.anvil/metadata
-          key: anvil-metadata-${{ steps.anvil.outputs.key }}
+          cache: auto
 
       # Every cacheable task the checks run before their tests.
       - name: Compile the project, its tests and journeys
