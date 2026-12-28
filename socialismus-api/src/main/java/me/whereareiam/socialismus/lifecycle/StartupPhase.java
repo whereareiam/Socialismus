@@ -6,10 +6,12 @@ package me.whereareiam.socialismus.lifecycle;
  * phase in reverse.
  */
 public enum StartupPhase {
+	/** The log of Socialismus is connected to the server console, so whatever starts after it can report a problem. */
+	LOGGING,
 	/** The data directory is migrated to the current layout and the configuration documents are loaded. */
 	CONFIGURATION,
-	/** The log of Socialismus is connected to the server console. */
-	LOGGING,
+	/** The language files are read, once the data directory is migrated. */
+	TEXTS,
 	/** The integrations with other plugins on the server start, such as PlaceholderAPI and PacketEvents. */
 	INTEGRATIONS,
 	/** The core starts: the chats, the chat workers and the commands. */

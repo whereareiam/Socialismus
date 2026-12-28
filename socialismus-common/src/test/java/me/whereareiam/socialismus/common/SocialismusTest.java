@@ -29,14 +29,16 @@ class SocialismusTest {
 				lifecycle("logging", StartupPhase.LOGGING),
 				lifecycle("commands", StartupPhase.RUNTIME),
 				lifecycle("integrations", StartupPhase.INTEGRATIONS),
+				lifecycle("texts", StartupPhase.TEXTS),
 				lifecycle("updates", StartupPhase.CONNECTIONS)
 		);
 
 		socialismus.start();
 
 		assertEquals(List.of(
-				"start configuration",
 				"start logging",
+				"start configuration",
+				"start texts",
 				"start integrations",
 				"start chats",
 				"start commands",
@@ -84,12 +86,12 @@ class SocialismusTest {
 		assertSame(failure, assertThrows(IllegalStateException.class, socialismus::start));
 
 		assertEquals(List.of(
-				"start configuration",
 				"start logging",
+				"start configuration",
 				"start chats",
 				"stop chats",
-				"stop logging",
-				"stop configuration"
+				"stop configuration",
+				"stop logging"
 		), journal);
 	}
 

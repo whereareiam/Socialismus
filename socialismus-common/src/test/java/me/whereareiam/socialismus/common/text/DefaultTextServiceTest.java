@@ -12,6 +12,8 @@ import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.semantica.format.adventure.Palette;
 import me.whereareiam.semantica.format.adventure.StyleTag;
 import me.whereareiam.socialismus.event.EventManager;
+import me.whereareiam.socialismus.logging.Logger;
+import me.whereareiam.socialismus.logging.LoggingHelper;
 import me.whereareiam.socialismus.model.config.Settings;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import net.kyori.adventure.text.Component;
@@ -27,8 +29,12 @@ import java.util.Locale;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 class DefaultTextServiceTest {
 	private static final Configura YAML = Config.builder().format(Format.YAML).build();
@@ -107,10 +113,37 @@ class DefaultTextServiceTest {
 		assertEquals(Palette.defaults().look(StyleTag.BAD), DefaultTextService.PALETTE.look(StyleTag.BAD));
 	}
 
+	@Test
+	void readsAndWritesNothingUntilItIsOpened() throws IOException {
+		write(data.resolve("languages/en/socialismus/chat.yml"), "closed: \"{@nowhere.prefix}Closed\"");
+
+		make();
+
+		assertFalse(texts.has("socialismus.messages.prefix"));
+		assertFalse(Files.exists(data.resolve("languages/en/socialismus/messages.yml")));
+	}
+
+	@Test
+	void reportsATextThatPullsInAMissingOne_AndReadsTheOthers() throws IOException {
+		LoggingHelper log = mock(LoggingHelper.class);
+		Logger.init(log);
+		write(data.resolve("languages/en/socialismus/chat.yml"), "mine: \"{@nowhere.prefix}Closed\"\nother: \"Open\"");
+
+		add();
+
+		verify(log, atLeastOnce()).warn(anyString(), any(Object[].class));
+		assertEquals("Open", read("socialismus.chat.other"));
+	}
+
 	private void add() {
+		make();
+		texts.open();
+		texts.add("greeter", GreeterMessages.class, data.resolve("modules/greeter"));
+	}
+
+	private void make() {
 		MessengerBuilder<SocialismusSender, Component, ?> builder = builder();
 		texts = new DefaultTextService(YAML, data, Settings::new, factory(builder), mock(PartConditions.class), mock(ModulePlaceholders.class), mock(EventManager.class));
-		texts.add("greeter", GreeterMessages.class, data.resolve("modules/greeter"));
 	}
 
 	private MessengerFactory factory(MessengerBuilder<SocialismusSender, Component, ?> builder) {

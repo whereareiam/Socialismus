@@ -43,7 +43,8 @@ import java.util.stream.Stream;
  * Holds Socialismus's Semantica, the texts of core, of Commandant and of each module, and the messenger the platform
  * builds over it. The messenger is built again on each reload, so the language settings take effect, and keeps the
  * display files of core and the modules; the one handed out stays the same and follows it. A network's translations, when
- * a plugin holds some, are asked before the language files.
+ * a plugin holds some, are asked before the language files. It has no texts until it is opened, which waits for the
+ * migrations of the data directory.
  */
 @Singleton
 public class DefaultTextService implements TextService, EventListener {
@@ -69,6 +70,7 @@ public class DefaultTextService implements TextService, EventListener {
 	private static final String DISPLAY = "display.yml";
 
 	private final Configura configura;
+	private final Path dataPath;
 	private final Provider<Settings> settings;
 	private final MessengerFactory messengers;
 	private final PartConditions conditions;
@@ -89,28 +91,37 @@ public class DefaultTextService implements TextService, EventListener {
 			@NotNull EventManager eventManager
 	) {
 		this.configura = configura;
+		this.dataPath = dataPath;
 		this.settings = settings;
 		this.messengers = messengers;
 		this.conditions = conditions;
 		this.placeholders = placeholders;
+		this.semantica = Semantica.builder()
+				.syntax(new IcuSyntax())
+				.defaultLocale(DEFAULTS)
+				.authority(messengers.authority())
+				.issues(issue -> Logger.warn("Texts: %s", issue))
+				.build();
+		displays.put(CORE, dataPath.resolve(DISPLAY));
+
+		eventManager.register(this);
+	}
+
+	/**
+	 * Writes the default texts of core and Commandant that the language files lack, and reads the files.
+	 */
+	public void open() {
 		Path languages = dataPath.resolve(LANGUAGES);
 		ClasspathSource core = ClasspathSource.of(SocialismusMessages.class, configura);
 		ClasspathSource commandant = ClasspathSource.of(CommandantMessages.class, configura);
 		writeMissing(languages, () -> core.writeMissing(languages));
 		writeMissing(languages, () -> commandant.writeMissing(languages));
 
-		this.semantica = Semantica.builder()
-				.syntax(new IcuSyntax())
-				.defaultLocale(DEFAULTS)
-				.authority(messengers.authority())
-				.layer(Layer.of(core, Layer.DEFAULTS))
-				.layer(Layer.of(commandant, Layer.DEFAULTS))
-				.layer(Layer.of(FileSource.of(languages, configura), Layer.OVERRIDES))
-				.issues(issue -> Logger.warn("Texts: %s", issue))
-				.build();
-		displays.put(CORE, dataPath.resolve(DISPLAY));
-
-		eventManager.register(this);
+		semantica.replace(CORE,
+				Layer.owned(CORE, core, Layer.DEFAULTS),
+				Layer.owned(CORE, commandant, Layer.DEFAULTS),
+				Layer.owned(CORE, FileSource.of(languages, configura), Layer.OVERRIDES)
+		);
 	}
 
 	@Override
