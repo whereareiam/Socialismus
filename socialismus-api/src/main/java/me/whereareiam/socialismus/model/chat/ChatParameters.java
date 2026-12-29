@@ -17,6 +17,7 @@ import java.util.List;
  * parameters:
  *   toggleable: true
  *   spyable: true
+ *   nobody: true
  *   styles: ["basic", "full"]
  * }</pre>
  */
@@ -39,6 +40,12 @@ public class ChatParameters {
 	 */
 	@Builder.Default
 	private boolean spyable = true;
+
+	/**
+	 * Whether the sender of a message that reaches no other player in the chat is told so and the message kept back,
+	 * in place of {@code notifications.nobody} of {@code chat/settings.yml}. Without it, that setting decides.
+	 */
+	private Boolean nobody;
 
 	/**
 	 * The styles of {@code styles.yml} whose tags a sender may use in the chat, by id, from lowest to highest: the

@@ -29,8 +29,8 @@ import java.util.Set;
 
 /**
  * Keeps the players a message reaches: those its chat's {@code reaches} lets through and who did not turn the chat
- * off. A message that reaches nobody but its sender is kept back when {@code notifications.nobody} is on, and the
- * sender is told why, unless a listener of {@link ChatHeldBackEvent} lets it go out to them.
+ * off. A message that reaches nobody but its sender is kept back when the chat's {@code nobody}, or else
+ * {@code notifications.nobody}, is on, and the sender is told why, unless a listener of {@link ChatHeldBackEvent} lets it go out to them.
  */
 @Singleton
 public class RecipientSelector {
@@ -92,11 +92,17 @@ public class RecipientSelector {
 		}
 
 		boolean reachesOthers = finalRecipients.stream().anyMatch(recipient -> recipient != sender);
-		if (reachesOthers || !settings.getNotifications().isNobody()) return chatMessage;
+		if (reachesOthers || !isNobodyNoticed(chat, settings)) return chatMessage;
 
 		holdBack(chatMessage, List.copyOf(refusals.values()));
 
 		return chatMessage;
+	}
+
+	private boolean isNobodyNoticed(Chat chat, ChatSettings settings) {
+		Boolean own = chat.getParameters().getNobody();
+
+		return own != null ? own : settings.getNotifications().isNobody();
 	}
 
 	// A message of a player hosted elsewhere that reaches nobody here is simply not shown here.

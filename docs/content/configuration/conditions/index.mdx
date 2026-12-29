@@ -187,6 +187,18 @@ denied:
       outside: "{@socialismus.messages.prefix}Your message <bad>reached nobody</bad> within <number>{blocks}</number> blocks."
 ```
 
+A chat answers for itself with `nobody` in its `parameters`, whatever `chat/settings.yml` says. This one tells its senders when nobody is near, while the other chats say nothing:
+
+```yaml
+# chat/list/local.yml
+chats:
+  - id: "local"
+    parameters:
+      nobody: true
+    reaches:
+      - nearby: 200
+```
+
 The default `chat/list/chats-default.yml` ends with chats that are turned off, `shout`, `world`, `town`, `staff` and `deutsch`, to show these conditions; turn one on with `enabled: true`. A chat that is off is neither loaded nor checked, so `town` needs Towny and PlaceholderAPI only once it is on.
 
 ### A line's own text

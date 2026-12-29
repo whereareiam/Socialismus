@@ -154,6 +154,23 @@ class RecipientSelectorTest {
 	}
 
 	@Test
+	void aChatThatTellsItselfTellsItsSender_WhateverTheSettingSays() {
+		reachesOnlyAlice();
+
+		assertTrue(selector.apply(message(chat(ChatParameters.builder().nobody(true).build()))).isCancelled());
+		verify(nobody).tell(eq(alice), any(), any());
+	}
+
+	@Test
+	void aChatThatTellsNothingLetsTheMessageGoToItsSender_WhateverTheSettingSays() {
+		settings.getNotifications().setNobody(true);
+		reachesOnlyAlice();
+
+		assertFalse(selector.apply(message(chat(ChatParameters.builder().nobody(false).build()))).isCancelled());
+		verify(nobody, never()).tell(any(), any(), any());
+	}
+
+	@Test
 	void aMessageOfAPlayerHostedElsewhereThatReachesNobodyHereTellsNobody() {
 		settings.getNotifications().setNobody(true);
 		when(places.reaches(any(), any())).thenReturn(refused("chats.global.reaches[0].nearby"));
@@ -206,13 +223,22 @@ class RecipientSelectorTest {
 				.build();
 	}
 
+	private void reachesOnlyAlice() {
+		when(places.reaches(any(), any())).thenReturn(refused("chats.global.reaches[0].nearby"));
+		when(places.reaches(eq(alice), any())).thenReturn(new Verdict.Passed());
+	}
+
 	private static InternalChat chat(boolean toggleable) {
+		return chat(ChatParameters.builder().toggleable(toggleable).build());
+	}
+
+	private static InternalChat chat(ChatParameters parameters) {
 		return InternalChat.from(Chat.builder()
 				.id("global")
 				.enabled(true)
 				.triggers(List.of())
 				.formats(List.of())
-				.parameters(ChatParameters.builder().toggleable(toggleable).build())
+				.parameters(parameters)
 				.build());
 	}
 
