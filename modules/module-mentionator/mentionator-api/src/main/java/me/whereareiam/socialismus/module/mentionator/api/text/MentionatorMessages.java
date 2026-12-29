@@ -12,6 +12,8 @@ import me.whereareiam.semantica.declaration.Messages;
  */
 @Messages("mentionator")
 public interface MentionatorMessages {
+	Help help();
+
 	Mentions mentions();
 
 	Limits limits();
@@ -102,5 +104,30 @@ public interface MentionatorMessages {
 	interface Cooldown {
 		@Default("{@socialismus.messages.prefix}Wait <number>{remaining}</number> before you use <name>@{tag}</name> again.")
 		Message waiting(String tag, String remaining);
+	}
+
+	/**
+	 * What the help says of the commands and their arguments. The commands' definitions refer to these texts.
+	 */
+	interface Help {
+		Descriptions descriptions();
+
+		Arguments arguments();
+	}
+
+	/**
+	 * What each command does.
+	 */
+	interface Descriptions {
+		@Default("Choose which tags notify you, and see the tags you may use.")
+		Message mentions();
+	}
+
+	/**
+	 * The names the commands' arguments are shown with.
+	 */
+	interface Arguments {
+		@Default("Mode")
+		Message mode();
 	}
 }

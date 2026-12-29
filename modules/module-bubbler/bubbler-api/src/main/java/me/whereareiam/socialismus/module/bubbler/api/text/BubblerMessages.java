@@ -10,6 +10,8 @@ import me.whereareiam.semantica.declaration.Messages;
  */
 @Messages("bubbler")
 public interface BubblerMessages {
+	Help help();
+
 	@Default("{@socialismus.messages.prefix}<white>There are no players online to send a bubble message to.</white>")
 	Message noPlayers();
 
@@ -18,4 +20,19 @@ public interface BubblerMessages {
 
 	@Default("{@socialismus.messages.prefix}<white>There are no bubbles available to send a message with.</white>")
 	Message noBubbleSelected();
+
+	/**
+	 * What the help says of the commands and their arguments. The commands' definitions refer to these texts.
+	 */
+	interface Help {
+		Descriptions descriptions();
+	}
+
+	/**
+	 * What each command does.
+	 */
+	interface Descriptions {
+		@Default("Send a bubble message.")
+		Message bubble();
+	}
 }

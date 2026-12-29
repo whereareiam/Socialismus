@@ -12,6 +12,8 @@ import me.whereareiam.semantica.declaration.Messages;
  */
 @Messages("dialogue")
 public interface DialogueMessages {
+	Help help();
+
 	Messaging messaging();
 
 	Unread unread();
@@ -264,5 +266,42 @@ public interface DialogueMessages {
 
 		@Default("{@socialismus.messages.prefix}<gray>{recipientName}</gray> <white>is on <gray>{server}</gray>, which private messages do not reach.")
 		Message inside(String recipientName, String server);
+	}
+
+	/**
+	 * What the help says of the commands and their arguments. The commands' definitions refer to these texts.
+	 */
+	interface Help {
+		Descriptions descriptions();
+
+		Arguments arguments();
+	}
+
+	/**
+	 * What each command does.
+	 */
+	interface Descriptions {
+		@Default("Send a private message.")
+		Message message();
+
+		@Default("Reply to the last private message.")
+		Message reply();
+
+		@Default("Turn private messages off or back on.")
+		Message toggle();
+
+		@Default("Ignore a player, stop ignoring them, or list whom you ignore.")
+		Message ignore();
+
+		@Default("See who wrote to you while you were away, or read what a player wrote.")
+		Message unread();
+	}
+
+	/**
+	 * The names the commands' arguments are shown with.
+	 */
+	interface Arguments {
+		@Default("Player")
+		Message recipient();
 	}
 }

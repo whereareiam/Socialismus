@@ -16,14 +16,14 @@ public class ChatterCommandsDefaults implements DefaultsProvider<ChatterCommands
 				.enabled(true)
 				.aliases(List.of("ask"))
 				.permission("")
-				.description("Ask a question without writing it in chat.")
+				.description("{@chatter.help.descriptions.ask}")
 				.usage("{alias} <question>")
 				.cooldown(CommandDefinition.Cooldown.builder()
 						.enabled(false)
 						.duration(2)
 						.group("global")
 						.build())
-				.arguments(Map.of("question", "Question"))
+				.arguments(Map.of("question", "{@chatter.help.arguments.question}"))
 				.build();
 
 		commands.getCommands().put("ask", ask);

@@ -345,6 +345,8 @@ GreeterMessages messages = new GeneratedGreeterMessages();
 player.send(messages.welcomeBack(player.getUsername()));
 ```
 
+The `description` and the `arguments` of a `CommandDefinition` may each be a reference to one of these texts alone, such as `{@greeter.help.descriptions.greet}`; the help then shows it in the reader's language.
+
 To tell a refused player why, pass a failed verdict to `ConditionTexts.denied(failed, "greeter", values)`: it takes the line's `denied` text, or the `greeter.denied.*` and then `socialismus.conditions.denied.*` text of the reason, adds the line's `hint`, and returns a Keystone `Display` to send with `player.send(display)`. `ConditionTexts.checked(place)` refuses a place whose texts have a syntax error or pull in a text no language has, naming the text's path.
 
 ## Keeping data

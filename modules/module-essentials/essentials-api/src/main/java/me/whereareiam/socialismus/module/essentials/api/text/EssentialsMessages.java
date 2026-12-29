@@ -11,6 +11,8 @@ import me.whereareiam.semantica.declaration.Messages;
  */
 @Messages("essentials")
 public interface EssentialsMessages {
+	Help help();
+
 	Features features();
 
 	@Default("{@socialismus.messages.prefix}<white>There is no chat <gray>{chat}</gray>.</white>")
@@ -31,5 +33,39 @@ public interface EssentialsMessages {
 
 		@Default("{@socialismus.messages.prefix}<white>The feature <gray>{feature}</gray> of Essentials is turned off.</white>")
 		Message unavailable(String feature);
+	}
+
+	/**
+	 * What the help says of the commands and their arguments. The commands' definitions refer to these texts.
+	 */
+	interface Help {
+		Descriptions descriptions();
+
+		Arguments arguments();
+	}
+
+	/**
+	 * What each command does.
+	 */
+	interface Descriptions {
+		@Default("Shows which features of Essentials are on.")
+		Message features();
+
+		@Default("Stop everyone from writing in a chat.")
+		Message chatLock();
+
+		@Default("Let players write in a locked chat again.")
+		Message chatUnlock();
+
+		@Default("Let players write in a chat only every so often, or stop that.")
+		Message chatSlow();
+	}
+
+	/**
+	 * The names the commands' arguments are shown with.
+	 */
+	interface Arguments {
+		@Default("Duration, such as 30s")
+		Message duration();
 	}
 }

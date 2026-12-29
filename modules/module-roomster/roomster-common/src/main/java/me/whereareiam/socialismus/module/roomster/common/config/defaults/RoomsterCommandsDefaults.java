@@ -15,52 +15,52 @@ import java.util.stream.Collectors;
 @Singleton
 public class RoomsterCommandsDefaults implements DefaultsProvider<RoomsterCommands> {
 	private static final Map<String, String> ARGUMENTS = Map.of(
-			"name", "Name",
-			"player", "Player",
-			"room", "Room",
-			"role", "Role",
-			"message", "Message",
-			"visibility", "Visibility"
+			"name", "{@roomster.help.arguments.name}",
+			"player", "{@socialismus.help.arguments.player}",
+			"room", "{@roomster.help.arguments.room}",
+			"role", "{@roomster.help.arguments.role}",
+			"message", "{@socialismus.help.arguments.message}",
+			"visibility", "{@roomster.help.arguments.visibility}"
 	);
 
 	@Override
 	public RoomsterCommands supply(RoomsterCommands commands) {
-		add(commands, RoomsterCommands.CREATE, "create", " <name> [visibility]", "Make a room, private or public.");
-		add(commands, RoomsterCommands.INVITE, "invite", " <player> [room]", "Invite a player to a room.");
-		add(commands, RoomsterCommands.JOIN, "join", " <room>", "Join a public room or one you are invited to.");
-		add(commands, RoomsterCommands.DECLINE, "decline", " <room>", "Decline an invite.");
-		add(commands, RoomsterCommands.LEAVE, "leave", " [room]", "Leave a room.");
-		add(commands, RoomsterCommands.USE, "use", " <room>", "Choose the room you write to.");
-		add(commands, RoomsterCommands.LIST, "list", "", "See your rooms, the public ones and your invites.");
-		add(commands, RoomsterCommands.MEMBERS, "members", " [room]", "See who is in a room.");
-		add(commands, RoomsterCommands.MUTE, "mute", " [room]", "Hide what is written in a room, or show it again.");
-		add(commands, RoomsterCommands.INVITES, "invites", "", "Turn invites to rooms off, or on again.");
-		add(commands, RoomsterCommands.KICK, "kick", " <player> [room]", "Remove a member from a room.");
-		add(commands, RoomsterCommands.BAN, "ban", " <player> [room]", "Keep a player out of a room.");
-		add(commands, RoomsterCommands.UNBAN, "unban", " <player> [room]", "Let a banned player join a room again.");
-		add(commands, RoomsterCommands.ROLE, "role", " <player> <role> [room]", "Give a member a role.");
-		add(commands, RoomsterCommands.PROMOTE, "promote", " <player> [room]", "Give a member the next higher role.");
-		add(commands, RoomsterCommands.DEMOTE, "demote", " <player> [room]", "Give a member the next lower role.");
-		add(commands, RoomsterCommands.RENAME, "rename", " <name> [room]", "Rename a room.");
-		add(commands, RoomsterCommands.PUBLIC, "public", " [room]", "Let everyone find and join a room.");
-		add(commands, RoomsterCommands.PRIVATE, "private", " [room]", "Let only invited players join a room.");
-		add(commands, RoomsterCommands.TRANSFER, "transfer", " <player> [room]", "Hand your room over to a member.");
-		add(commands, RoomsterCommands.DELETE, "delete", " <room>", "Delete a room.");
-		commands.getCommands().put(RoomsterCommands.WRITE, command("g", " [message]", "Write to your current room, or switch your chat into it and back."));
+		add(commands, RoomsterCommands.CREATE, "create", " <name> [visibility]");
+		add(commands, RoomsterCommands.INVITE, "invite", " <player> [room]");
+		add(commands, RoomsterCommands.JOIN, "join", " <room>");
+		add(commands, RoomsterCommands.DECLINE, "decline", " <room>");
+		add(commands, RoomsterCommands.LEAVE, "leave", " [room]");
+		add(commands, RoomsterCommands.USE, "use", " <room>");
+		add(commands, RoomsterCommands.LIST, "list", "");
+		add(commands, RoomsterCommands.MEMBERS, "members", " [room]");
+		add(commands, RoomsterCommands.MUTE, "mute", " [room]");
+		add(commands, RoomsterCommands.INVITES, "invites", "");
+		add(commands, RoomsterCommands.KICK, "kick", " <player> [room]");
+		add(commands, RoomsterCommands.BAN, "ban", " <player> [room]");
+		add(commands, RoomsterCommands.UNBAN, "unban", " <player> [room]");
+		add(commands, RoomsterCommands.ROLE, "role", " <player> <role> [room]");
+		add(commands, RoomsterCommands.PROMOTE, "promote", " <player> [room]");
+		add(commands, RoomsterCommands.DEMOTE, "demote", " <player> [room]");
+		add(commands, RoomsterCommands.RENAME, "rename", " <name> [room]");
+		add(commands, RoomsterCommands.PUBLIC, "public", " [room]");
+		add(commands, RoomsterCommands.PRIVATE, "private", " [room]");
+		add(commands, RoomsterCommands.TRANSFER, "transfer", " <player> [room]");
+		add(commands, RoomsterCommands.DELETE, "delete", " <room>");
+		put(commands, RoomsterCommands.WRITE, "g", " [message]");
 
 		return commands;
 	}
 
-	private static void add(RoomsterCommands commands, String key, String name, String arguments, String description) {
-		commands.getCommands().put(key, command("room " + name, arguments, description));
+	private static void add(RoomsterCommands commands, String key, String name, String arguments) {
+		put(commands, key, "room " + name, arguments);
 	}
 
-	private static CommandDefinition command(String name, String arguments, String description) {
-		return CommandDefinition.builder()
+	private static void put(RoomsterCommands commands, String key, String name, String arguments) {
+		commands.getCommands().put(key, CommandDefinition.builder()
 				.enabled(true)
 				.aliases(List.of(name))
 				.permission("")
-				.description(description)
+				.description("{@roomster.help.descriptions." + key + "}")
 				.usage("{alias}" + arguments)
 				.cooldown(CommandDefinition.Cooldown.builder()
 						.enabled(false)
@@ -70,6 +70,6 @@ public class RoomsterCommandsDefaults implements DefaultsProvider<RoomsterComman
 				.arguments(ARGUMENTS.entrySet().stream()
 						.filter(argument -> arguments.contains("<" + argument.getKey() + ">") || arguments.contains("[" + argument.getKey() + "]"))
 						.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)))
-				.build();
+				.build());
 	}
 }

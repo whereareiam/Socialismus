@@ -20,6 +20,7 @@ import me.whereareiam.semantica.issue.Issue;
 import me.whereareiam.semantica.source.file.ClasspathSource;
 import me.whereareiam.semantica.syntax.icu.IcuSyntax;
 import me.whereareiam.socialismus.common.condition.DefaultConditionTexts;
+import me.whereareiam.socialismus.model.CommandDefinition;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import me.whereareiam.socialismus.service.condition.ConditionTexts;
 import me.whereareiam.socialismus.service.text.TextService;
@@ -34,8 +35,10 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
@@ -142,6 +145,11 @@ public final class TestTexts implements TextService {
 	}
 
 	@Override
+	public @NotNull String plain(@NotNull Message message) {
+		return PlainWords.of(messenger(), message);
+	}
+
+	@Override
 	public boolean has(@NotNull String key) {
 		return DefaultTextService.written(semantica, key);
 	}
@@ -149,6 +157,21 @@ public final class TestTexts implements TextService {
 	@Override
 	public @NotNull List<String> check(@NotNull Content content) {
 		return semantica.check(content).stream().map(Issue::toString).toList();
+	}
+
+	/**
+	 * Checks what the help says of commands: each description and each argument's name refers to a declared text.
+	 *
+	 * @param definitions the commands, such as those a module's defaults define
+	 * @return what is wrong, each with its command; empty when nothing is
+	 */
+	public @NotNull List<String> checkHelp(@NotNull Map<String, CommandDefinition> definitions) {
+		List<String> problems = new ArrayList<>();
+		definitions.forEach((id, definition) -> Stream.concat(Stream.of(definition.getDescription()), definition.getArguments().values().stream())
+				.filter(text -> !text.startsWith("{@") || !check(Content.of(text)).isEmpty())
+				.forEach(text -> problems.add(id + ": " + text)));
+
+		return problems;
 	}
 
 	/**

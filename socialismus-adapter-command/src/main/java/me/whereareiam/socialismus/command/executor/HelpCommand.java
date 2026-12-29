@@ -8,6 +8,7 @@ import me.whereareiam.commandant.Pagination;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.commandant.builder.HelpBuilder;
 import me.whereareiam.semantica.Message;
+import me.whereareiam.socialismus.command.text.CommandMessages;
 import me.whereareiam.socialismus.event.EventListener;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.event.base.SocialisticEvent;
@@ -31,8 +32,7 @@ import java.util.stream.Collectors;
 
 @Singleton
 public class HelpCommand implements EventListener {
-	private static final String HOST = "Socialismus";
-
+	private final CommandMessages messages;
 	private final Provider<Commands> commandsProvider;
 	private final Provider<CommandManager<SocialismusSender>> commandManagerProvider;
 	private final CommandService commandService;
@@ -42,11 +42,13 @@ public class HelpCommand implements EventListener {
 
 	@Inject
 	public HelpCommand(
+			@NotNull CommandMessages messages,
 			@NotNull Provider<Commands> commandsProvider,
 			@NotNull Provider<CommandManager<SocialismusSender>> commandManagerProvider,
 			@NotNull CommandService commandService,
 			@NotNull EventManager eventManager
 	) {
+		this.messages = messages;
 		this.commandsProvider = commandsProvider;
 		this.commandManagerProvider = commandManagerProvider;
 		this.commandService = commandService;
@@ -71,7 +73,7 @@ public class HelpCommand implements EventListener {
 			String pageCommand = pageCommand();
 
 			helpBuilder = Help.<SocialismusSender>builder()
-					.host(HOST)
+					.host(messages.help().host())
 					.argumentNames(getArgumentDescriptions())
 					.pagination(Pagination.builder()
 							.pageCommand(page -> pageCommand + page)

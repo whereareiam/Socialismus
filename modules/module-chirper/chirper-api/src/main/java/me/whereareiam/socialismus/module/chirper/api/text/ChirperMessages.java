@@ -11,9 +11,39 @@ import me.whereareiam.semantica.declaration.Messages;
  */
 @Messages("chirper")
 public interface ChirperMessages {
+	Help help();
+
 	@Default("{@socialismus.messages.prefix}There is <bad>no announcement</bad> called <name>{id}</name>.")
 	Message noAnnouncementFound(String id);
 
 	@Default("{@socialismus.messages.prefix}The announcement <name>{id}</name> was <good>sent</good>.")
 	Message announcementBroadcasted(String id);
+
+	/**
+	 * What the help says of the commands and their arguments. The commands' definitions refer to these texts.
+	 */
+	interface Help {
+		Descriptions descriptions();
+
+		Arguments arguments();
+	}
+
+	/**
+	 * What each command does.
+	 */
+	interface Descriptions {
+		@Default("Send an announcement to everyone it is for.")
+		Message announce();
+	}
+
+	/**
+	 * The names the commands' arguments are shown with.
+	 */
+	interface Arguments {
+		@Default("ID")
+		Message id();
+
+		@Default("Simplify")
+		Message simplified();
+	}
 }

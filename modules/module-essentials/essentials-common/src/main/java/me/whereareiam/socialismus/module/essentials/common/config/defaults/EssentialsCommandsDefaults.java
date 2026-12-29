@@ -14,13 +14,13 @@ public class EssentialsCommandsDefaults implements DefaultsProvider<EssentialsCo
 	public EssentialsCommands supply(EssentialsCommands config) {
 		// Default values
 		config.getCommands().put("features", command("features", "{command} {alias}", "socialismus.admin",
-				"Shows which features of Essentials are on.", Map.of()));
+				"{@essentials.help.descriptions.features}", Map.of()));
 		config.getCommands().put("chat-lock", command("chat lock", "{alias} <chat>", "socialismus.essentials.lock",
-				"Stop everyone from writing in a chat.", Map.of("chat", "Chat")));
+				"{@essentials.help.descriptions.chat-lock}", Map.of("chat", "{@socialismus.help.arguments.chat}")));
 		config.getCommands().put("chat-unlock", command("chat unlock", "{alias} <chat>", "socialismus.essentials.lock",
-				"Let players write in a locked chat again.", Map.of("chat", "Chat")));
+				"{@essentials.help.descriptions.chat-unlock}", Map.of("chat", "{@socialismus.help.arguments.chat}")));
 		config.getCommands().put("chat-slow", command("chat slow", "{alias} <chat> [duration]", "socialismus.essentials.slow-mode",
-				"Let players write in a chat only every so often, or stop that.", Map.of("chat", "Chat", "duration", "Duration, such as 30s")));
+				"{@essentials.help.descriptions.chat-slow}", Map.of("chat", "{@socialismus.help.arguments.chat}", "duration", "{@essentials.help.arguments.duration}")));
 
 		return config;
 	}

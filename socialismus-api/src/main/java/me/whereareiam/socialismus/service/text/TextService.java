@@ -4,6 +4,7 @@ import me.whereareiam.keystone.Messenger;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Content;
+import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.Value;
 import me.whereareiam.socialismus.model.sender.SocialismusSender;
 import net.kyori.adventure.text.Component;
@@ -74,6 +75,15 @@ public interface TextService {
 		Messenger<SocialismusSender, Component> messenger = messenger();
 		return messenger.word(messenger.recipient(sender), display);
 	}
+
+	/**
+	 * Words a text without its styles and without a reader, in the language of players whose own has no texts, for what
+	 * takes plain words only, such as the server's own list of commands.
+	 *
+	 * @param message the text
+	 * @return its words
+	 */
+	@NotNull String plain(@NotNull Message message);
 
 	/**
 	 * Returns how the messenger sees a sender, such as to send a display about it.

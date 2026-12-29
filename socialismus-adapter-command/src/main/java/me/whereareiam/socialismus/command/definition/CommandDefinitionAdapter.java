@@ -1,14 +1,20 @@
 package me.whereareiam.socialismus.command.definition;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.adapter.DefinitionAdapter;
+import me.whereareiam.semantica.Message;
 import me.whereareiam.socialismus.model.CommandDefinition;
+import me.whereareiam.socialismus.service.text.TextService;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
 
+@RequiredArgsConstructor
 public class CommandDefinitionAdapter implements DefinitionAdapter<CommandDefinition> {
+	private final TextService texts;
+
 	@Override
 	public boolean isEnabled(@NotNull CommandDefinition definition) {
 		return definition.isEnabled();
@@ -45,6 +51,11 @@ public class CommandDefinitionAdapter implements DefinitionAdapter<CommandDefini
 	@Override
 	public @Nullable Map<String, String> getArguments(@NotNull CommandDefinition definition) {
 		return definition.getArguments();
+	}
+
+	@Override
+	public @NotNull String getPlainText(@NotNull Message text) {
+		return texts.plain(text);
 	}
 
 	private static final class CooldownAdapter implements Cooldown {
