@@ -127,6 +127,21 @@ class ChatConditionTest {
 	}
 
 	@Test
+	@Socialismus(configure = LocalBesideGlobalChat.class)
+	void aChatSaysForItselfWhetherItTellsThatAMessageReachedNobody(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice");
+
+		alice.chat("!hello all");
+		alice.sees("[G] Alice: hello all");
+
+		Player bob = Player.joins(anvil, "Bob").teleport(500, 100, 500);
+		alice.chat("anyone?");
+		alice.sees("Nobody within 100 blocks heard you in local");
+		bob.neverSees("anyone?");
+		alice.neverSees("[L] Alice: anyone?");
+	}
+
+	@Test
 	@Socialismus(configure = SlowChat.class)
 	void aCooldownKeepsASenderFromWritingAgain_WhileOthersWriteOn(ScenarioContext anvil) {
 		Player alice = Player.joins(anvil, "Alice");
@@ -245,6 +260,33 @@ class ChatConditionTest {
 					.reaches(nearby(100))
 					.build());
 			files.put(CHAT_SETTINGS, Map.of("notifications", Map.of("nobody", true)));
+			files.texts(CHAT_TEXTS, Map.of("denied", Map.of("recipient", Map.of("nearby", Map.of("outside", UNHEARD)))));
+		}
+	}
+
+	/**
+	 * Local chat tells its sender that a message reached nobody, which the settings and global chat, behind {@code !},
+	 * leave out.
+	 */
+	static final class LocalBesideGlobalChat implements Consumer<ServerFiles> {
+		@Override
+		public void accept(ServerFiles files) {
+			files.text(CHATS, """
+					chats:
+					  - id: local
+					    priority: 0
+					    enabled: true
+					    parameters: { nobody: true }
+					    triggers: [ { type: SYMBOL, strip: true, symbol: "" } ]
+					    formats: [ { format: "[L] {playerName}: {message}" } ]
+					    reaches: [ { nearby: 100 } ]
+					  - id: global
+					    priority: 1
+					    enabled: true
+					    triggers: [ { type: SYMBOL, strip: true, symbol: "!" } ]
+					    formats: [ { format: "[G] {playerName}: {message}" } ]
+					""");
+			files.put(CHAT_SETTINGS, Map.of("notifications", Map.of("nobody", false)));
 			files.texts(CHAT_TEXTS, Map.of("denied", Map.of("recipient", Map.of("nearby", Map.of("outside", UNHEARD)))));
 		}
 	}
