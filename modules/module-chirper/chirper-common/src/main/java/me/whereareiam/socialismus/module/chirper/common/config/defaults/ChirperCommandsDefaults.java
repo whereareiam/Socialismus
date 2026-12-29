@@ -16,7 +16,7 @@ public class ChirperCommandsDefaults implements DefaultsProvider<ChirperCommands
 				.enabled(true)
 				.aliases(List.of("announce", "broadcast", "chirp"))
 				.permission("chirper.admin")
-				.description("Announce command")
+				.description("{@chirper.help.descriptions.announce}")
 				.usage("{command} {alias} <id> [simplified]")
 				.cooldown(CommandDefinition.Cooldown.builder()
 						.enabled(false)
@@ -25,8 +25,8 @@ public class ChirperCommandsDefaults implements DefaultsProvider<ChirperCommands
 						.build()
 				)
 				.arguments(Map.of(
-						"id", "ID",
-						"simplified", "Simplify"
+						"id", "{@chirper.help.arguments.id}",
+						"simplified", "{@chirper.help.arguments.simplified}"
 				))
 				.build();
 

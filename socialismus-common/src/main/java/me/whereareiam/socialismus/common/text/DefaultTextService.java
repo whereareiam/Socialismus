@@ -9,6 +9,7 @@ import me.whereareiam.configura.Configura;
 import me.whereareiam.keystone.Messenger;
 import me.whereareiam.keystone.exception.DisplayFileException;
 import me.whereareiam.semantica.Content;
+import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.catalog.Catalog;
 import me.whereareiam.semantica.catalog.Layer;
 import me.whereareiam.semantica.common.Semantica;
@@ -160,6 +161,11 @@ public class DefaultTextService implements TextService, EventListener {
 			semantica.remove(owner);
 			current().displays().remove(owner);
 		};
+	}
+
+	@Override
+	public @NotNull String plain(@NotNull Message message) {
+		return PlainWords.of(messenger(), message);
 	}
 
 	@Override

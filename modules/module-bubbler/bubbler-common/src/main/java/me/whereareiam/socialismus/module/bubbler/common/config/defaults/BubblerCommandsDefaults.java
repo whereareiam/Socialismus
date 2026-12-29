@@ -17,7 +17,7 @@ public class BubblerCommandsDefaults implements DefaultsProvider<BubblerCommands
                 .enabled(true)
                 .aliases(List.of("bubble"))
                 .permission("socialismus.admin")
-                .description("Bubble message command")
+                .description("{@bubbler.help.descriptions.bubble}")
                 .usage("{command} {alias} <message>")
                 .cooldown(CommandDefinition.Cooldown.builder()
                         .enabled(false)
@@ -26,7 +26,7 @@ public class BubblerCommandsDefaults implements DefaultsProvider<BubblerCommands
                         .build()
                 )
                 .arguments(Map.of(
-                        "message", "Message"
+                        "message", "{@socialismus.help.arguments.message}"
                 )).build();
 
         config.getCommands().put("bubble", bubble);

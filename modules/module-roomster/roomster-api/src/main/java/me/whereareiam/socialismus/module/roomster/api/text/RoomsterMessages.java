@@ -11,6 +11,8 @@ import me.whereareiam.semantica.declaration.Messages;
  */
 @Messages("roomster")
 public interface RoomsterMessages {
+	Help help();
+
 	Rooms rooms();
 
 	Entry entry();
@@ -236,5 +238,102 @@ public interface RoomsterMessages {
 		 */
 		@Default("{@socialismus.messages.prefix}<white>Staff can read what is written in the room <gray>{room}</gray>.")
 		Message notice(String room);
+	}
+
+	/**
+	 * What the help says of the commands and their arguments. The commands' definitions refer to these texts.
+	 */
+	interface Help {
+		Descriptions descriptions();
+
+		Arguments arguments();
+	}
+
+	/**
+	 * What each command does.
+	 */
+	interface Descriptions {
+		@Default("Make a room, private or public.")
+		Message roomCreate();
+
+		@Default("Invite a player to a room.")
+		Message roomInvite();
+
+		@Default("Join a public room or one you are invited to.")
+		Message roomJoin();
+
+		@Default("Decline an invite.")
+		Message roomDecline();
+
+		@Default("Leave a room.")
+		Message roomLeave();
+
+		@Default("Choose the room you write to.")
+		Message roomUse();
+
+		@Default("See your rooms, the public ones and your invites.")
+		Message roomList();
+
+		@Default("See who is in a room.")
+		Message roomMembers();
+
+		@Default("Hide what is written in a room, or show it again.")
+		Message roomMute();
+
+		@Default("Turn invites to rooms off, or on again.")
+		Message roomInvites();
+
+		@Default("Remove a member from a room.")
+		Message roomKick();
+
+		@Default("Keep a player out of a room.")
+		Message roomBan();
+
+		@Default("Let a banned player join a room again.")
+		Message roomUnban();
+
+		@Default("Give a member a role.")
+		Message roomRole();
+
+		@Default("Give a member the next higher role.")
+		Message roomPromote();
+
+		@Default("Give a member the next lower role.")
+		Message roomDemote();
+
+		@Default("Rename a room.")
+		Message roomRename();
+
+		@Default("Let everyone find and join a room.")
+		Message roomPublic();
+
+		@Default("Let only invited players join a room.")
+		Message roomPrivate();
+
+		@Default("Hand your room over to a member.")
+		Message roomTransfer();
+
+		@Default("Delete a room.")
+		Message roomDelete();
+
+		@Default("Write to your current room, or switch your chat into it and back.")
+		Message roomWrite();
+	}
+
+	/**
+	 * The names the commands' arguments are shown with.
+	 */
+	interface Arguments {
+		@Default("Name")
+		Message name();
+
+		@Default("Room")
+		Message room();
+
+		@Default("Role")
+		Message role();
+
+		@Default("Visibility")
+		Message visibility();
 	}
 }

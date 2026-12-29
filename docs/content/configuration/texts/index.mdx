@@ -14,7 +14,8 @@ plugins/Socialismus/
 │   │   │   ├── messages.yml     socialismus.messages.prefix, which the other texts pull in
 │   │   │   ├── chat.yml         socialismus.chat.*: what chats tell players
 │   │   │   ├── conditions.yml   socialismus.conditions.*: why a condition refused a player
-│   │   │   ├── commands.yml     socialismus.commands.*: Socialismus's own commands
+│   │   │   ├── commands.yml     socialismus.commands.*: Socialismus's own commands, and the help's title
+│   │   │   ├── help.yml         socialismus.help.*: what the help calls the commands and their arguments
 │   │   │   └── spy.yml          socialismus.spy.*: what staff who read along are told
 │   │   └── command/
 │   │       ├── help.yml      command.help.*: the help and its page line
@@ -79,6 +80,17 @@ staff-only: "{@socialismus.messages.prefix}You <bad>may not write</bad> in <name
 requires:
   - permission: socialismus.chat.staff
     denied: "{@socialismus.chat.staff-only}"
+```
+
+The `description` and the `arguments` of a command, in `commands.yml` and in a module's files, take such a reference too, as long as it is all they hold. The help then shows it in the reader's language, while plain words are the same for everyone:
+
+```yaml
+# commands.yml
+commands:
+  toggle:
+    description: "{@socialismus.help.descriptions.toggle}"
+    arguments:
+      chat: "{@socialismus.help.arguments.chat}"
 ```
 
 A language file with such a mistake does not keep the server from starting: the console names the text and what is wrong with it. In a `denied` or `hint` of a `requires` list, a text with a syntax error, or one that pulls in a key no language has, stops the start with the path of the text that names it.

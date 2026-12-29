@@ -12,8 +12,8 @@ import java.util.Map;
 public class WardenCommandsDefaults implements DefaultsProvider<WardenCommands> {
 	@Override
 	public WardenCommands supply(WardenCommands commands) {
-		commands.getCommands().put("offences", command("offences", "See which rules a player broke, how often and when."));
-		commands.getCommands().put("forgive", command("forgive", "Forget the offences of a player."));
+		commands.getCommands().put("offences", command("offences", "{@warden.help.descriptions.offences}"));
+		commands.getCommands().put("forgive", command("forgive", "{@warden.help.descriptions.forgive}"));
 
 		return commands;
 	}
@@ -30,7 +30,7 @@ public class WardenCommandsDefaults implements DefaultsProvider<WardenCommands> 
 						.duration(2)
 						.group("global")
 						.build())
-				.arguments(Map.of("player", "Player"))
+				.arguments(Map.of("player", "{@socialismus.help.arguments.player}"))
 				.build();
 	}
 }

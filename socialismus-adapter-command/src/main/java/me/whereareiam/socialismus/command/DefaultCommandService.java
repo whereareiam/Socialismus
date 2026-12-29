@@ -156,7 +156,7 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 			@NotNull Collection<Command<SocialismusSender>> parsedCommands,
 			@NotNull CommandManager<SocialismusSender> commandManager
 	) {
-		CommandDefinitionAdapter adapter = new CommandDefinitionAdapter();
+		CommandDefinitionAdapter adapter = new CommandDefinitionAdapter(texts);
 		List<String> rootAliases = resolveRootAliases(lookupDefinition("main"));
 
 		for (Command<SocialismusSender> command : parsedCommands) {

@@ -11,6 +11,8 @@ import me.whereareiam.semantica.declaration.Messages;
  */
 @Messages("colorizer")
 public interface ColorizerMessages {
+	Help help();
+
 	Palettes palettes();
 
 	Command command();
@@ -138,5 +140,45 @@ public interface ColorizerMessages {
 
 		@Default("<white>This color does not work on <gray>{server}</gray>.</white>")
 		Message inside(String server);
+	}
+
+	/**
+	 * What the help says of the commands and their arguments. The commands' definitions refer to these texts.
+	 */
+	interface Help {
+		Descriptions descriptions();
+
+		Arguments arguments();
+	}
+
+	/**
+	 * What each command does.
+	 */
+	interface Descriptions {
+		@Default("Choose the color your messages are written in.")
+		Message color();
+
+		@Default("See the colors or the gradients.")
+		Message colorList();
+
+		@Default("See how your messages look in a color.")
+		Message colorPreview();
+
+		@Default("Write without a color of your own again.")
+		Message colorOff();
+
+		@Default("Choose the color a player's messages are written in, whatever it requires.")
+		Message colorSet();
+	}
+
+	/**
+	 * The names the commands' arguments are shown with.
+	 */
+	interface Arguments {
+		@Default("Color")
+		Message palette();
+
+		@Default("Colors or gradients")
+		Message kind();
 	}
 }

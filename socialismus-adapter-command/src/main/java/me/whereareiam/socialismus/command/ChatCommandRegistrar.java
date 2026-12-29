@@ -19,6 +19,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -80,8 +81,9 @@ public final class ChatCommandRegistrar implements RuntimeLifecycle {
 	private static CommandDefinition definition(Chat chat, List<String> aliases) {
 		return CommandDefinition.builder()
 				.aliases(aliases)
-				.description("Writes in " + chat.getId() + " chat, or switches your chat there and back")
+				.description("{@socialismus.help.descriptions.chat}")
 				.usage("{alias} [message]")
+				.arguments(Map.of("message", "{@socialismus.help.arguments.message}"))
 				.build();
 	}
 }

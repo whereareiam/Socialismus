@@ -18,37 +18,37 @@ public class ColorizerCommandsDefaults implements DefaultsProvider<ColorizerComm
 		definitions.put("color", definition(
 				List.of("color", "colour"),
 				"",
-				"Choose the color your messages are written in.",
+				"{@colorizer.help.descriptions.color}",
 				"{alias} [palette]",
-				Map.of("palette", "Color")
+				Map.of("palette", "{@colorizer.help.arguments.palette}")
 		));
 		definitions.put("color-list", definition(
 				List.of("color list", "colour list"),
 				"",
-				"See the colors or the gradients.",
+				"{@colorizer.help.descriptions.color-list}",
 				"{alias} <kind> [page]",
-				Map.of("kind", "Colors or gradients", "page", "Page number")
+				Map.of("kind", "{@colorizer.help.arguments.kind}", "page", "{@socialismus.help.arguments.page}")
 		));
 		definitions.put("color-preview", definition(
 				List.of("color preview", "colour preview"),
 				"",
-				"See how your messages look in a color.",
+				"{@colorizer.help.descriptions.color-preview}",
 				"{alias} <palette>",
-				Map.of("palette", "Color")
+				Map.of("palette", "{@colorizer.help.arguments.palette}")
 		));
 		definitions.put("color-off", definition(
 				List.of("color off", "colour off"),
 				"",
-				"Write without a color of your own again.",
+				"{@colorizer.help.descriptions.color-off}",
 				"{alias}",
 				Map.of()
 		));
 		definitions.put("color-set", definition(
 				List.of("color set", "colour set"),
 				"socialismus.admin",
-				"Choose the color a player's messages are written in, whatever it requires.",
+				"{@colorizer.help.descriptions.color-set}",
 				"{alias} <player> <palette>",
-				Map.of("player", "Player", "palette", "Color")
+				Map.of("player", "{@socialismus.help.arguments.player}", "palette", "{@colorizer.help.arguments.palette}")
 		));
 
 		return commands;

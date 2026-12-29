@@ -16,14 +16,14 @@ public class MentionatorCommandsDefaults implements DefaultsProvider<Mentionator
 				.enabled(true)
 				.aliases(List.of("mentions", "tags"))
 				.permission("")
-				.description("Choose which tags notify you, and see the tags you may use.")
+				.description("{@mentionator.help.descriptions.mentions}")
 				.usage("{command} {alias} [mode]")
 				.cooldown(CommandDefinition.Cooldown.builder()
 						.enabled(false)
 						.duration(2)
 						.group("global")
 						.build())
-				.arguments(Map.of("mode", "Mode"))
+				.arguments(Map.of("mode", "{@mentionator.help.arguments.mode}"))
 				.build();
 
 		commands.getCommands().put("mentions", mentions);

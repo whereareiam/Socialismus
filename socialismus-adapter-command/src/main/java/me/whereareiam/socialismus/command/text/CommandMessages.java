@@ -11,11 +11,24 @@ import me.whereareiam.semantica.declaration.Messages;
  */
 @Messages("socialismus.commands")
 public interface CommandMessages {
+	Help help();
+
 	Reload reload();
 
 	Clear clear();
 
 	Debug debug();
+
+	/**
+	 * {@code /socialismus help}. What it says of each command is {@code socialismus.help.*}.
+	 */
+	interface Help {
+		/**
+		 * What the help is of, in its title.
+		 */
+		@Default("Socialismus")
+		Message host();
+	}
 
 	/**
 	 * {@code /socialismus reload}.

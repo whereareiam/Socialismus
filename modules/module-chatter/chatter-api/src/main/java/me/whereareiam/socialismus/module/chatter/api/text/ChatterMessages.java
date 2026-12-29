@@ -10,6 +10,8 @@ import me.whereareiam.semantica.declaration.Messages;
  */
 @Messages("chatter")
 public interface ChatterMessages {
+	Help help();
+
 	/**
 	 * The name the default answers are signed with.
 	 */
@@ -39,5 +41,30 @@ public interface ChatterMessages {
 
 		@Default("Here is your starter kit, <aqua>{player}</aqua>. Have fun!")
 		Message starterKit(String player);
+	}
+
+	/**
+	 * What the help says of the commands and their arguments. The commands' definitions refer to these texts.
+	 */
+	interface Help {
+		Descriptions descriptions();
+
+		Arguments arguments();
+	}
+
+	/**
+	 * What each command does.
+	 */
+	interface Descriptions {
+		@Default("Ask a question without writing it in chat.")
+		Message ask();
+	}
+
+	/**
+	 * The names the commands' arguments are shown with.
+	 */
+	interface Arguments {
+		@Default("Question")
+		Message question();
 	}
 }

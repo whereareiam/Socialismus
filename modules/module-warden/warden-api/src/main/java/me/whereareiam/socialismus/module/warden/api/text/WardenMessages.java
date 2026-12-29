@@ -12,6 +12,8 @@ import java.time.Instant;
  */
 @Messages("warden")
 public interface WardenMessages {
+	Help help();
+
 	/**
 	 * What a player is told whose text a rule refused without words of its own.
 	 */
@@ -65,5 +67,23 @@ public interface WardenMessages {
 
 		@Default("{@socialismus.messages.prefix}<white>Forgot the offences of <gray>{player}</gray>.")
 		Message forgiven(String player);
+	}
+
+	/**
+	 * What the help says of the commands and their arguments. The commands' definitions refer to these texts.
+	 */
+	interface Help {
+		Descriptions descriptions();
+	}
+
+	/**
+	 * What each command does.
+	 */
+	interface Descriptions {
+		@Default("See which rules a player broke, how often and when.")
+		Message offences();
+
+		@Default("Forget the offences of a player.")
+		Message forgive();
 	}
 }
