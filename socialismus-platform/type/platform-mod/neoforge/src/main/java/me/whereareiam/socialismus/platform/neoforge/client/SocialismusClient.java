@@ -2,8 +2,6 @@ package me.whereareiam.socialismus.platform.neoforge.client;
 
 import me.whereareiam.socialismus.platform.neoforge.message.RetractChatPayload;
 import me.whereareiam.socialismus.platform.neoforge.message.TaggedChatPayload;
-import net.minecraft.client.GuiMessageTag;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.neoforged.api.distmarker.Dist;
@@ -48,18 +46,17 @@ public final class SocialismusClient {
 		synchronized (signatures) {
 			signatures.put(messageId, signature);
 		}
-		Minecraft.getInstance().gui.getChat().addMessage(message, signature, GuiMessageTag.system());
+		ClientChat.add(message, signature);
 	}
 
 	private void retractMessages(int[] messageIds) {
-		Minecraft minecraft = Minecraft.getInstance();
 		for (int id : messageIds) {
 			MessageSignature signature;
 			synchronized (signatures) {
 				signature = signatures.remove(id);
 			}
 			if (signature != null) {
-				minecraft.gui.getChat().deleteMessage(signature);
+				ClientChat.delete(signature);
 			}
 		}
 	}
