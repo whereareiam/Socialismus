@@ -8,7 +8,7 @@ version = "${version}"
 displayName = "Socialismus"
 description = "A communication plugin: chats, announcements, private messages and more"
 authors = "whereareiam"
-# Socialismus runs on the server alone: a client neither needs it nor is compared with it.
+# Optional on clients: a client without it still joins, and a client with it supports native chat retraction.
 displayTest = "IGNORE_ALL_VERSION"
 
 # Hides the game's messages about players who join and leave where the settings say so; NeoForge has no event for them.
@@ -20,4 +20,4 @@ modId = "minecraft"
 type = "required"
 versionRange = "${range}"
 ordering = "NONE"
-side = "SERVER"
+side = "BOTH"

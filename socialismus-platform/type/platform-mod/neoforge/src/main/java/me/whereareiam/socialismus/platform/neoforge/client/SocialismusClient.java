@@ -1,30 +1,26 @@
-package me.whereareiam.socialismus.client;
+package me.whereareiam.socialismus.platform.neoforge.client;
 
+import me.whereareiam.socialismus.platform.neoforge.message.RetractChatPayload;
+import me.whereareiam.socialismus.platform.neoforge.message.TaggedChatPayload;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.MessageSignature;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import org.jetbrains.annotations.NotNull;
 
 import java.nio.ByteBuffer;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Optional NeoForge client companion for Socialismus. Receives tagged chat messages and removes retracted lines
- * directly via {@link net.minecraft.client.gui.components.ChatComponent#deleteMessage(MessageSignature)}.
+ * The client side of Socialismus on NeoForge: receives tagged chat messages and removes retracted lines directly via
+ * {@link net.minecraft.client.gui.components.ChatComponent#deleteMessage(MessageSignature)}. Uses no server libraries.
  */
-@Mod(value = "socialismus_client", dist = Dist.CLIENT)
+@Mod(value = "socialismus", dist = Dist.CLIENT)
 public final class SocialismusClient {
 	private static final int MAX_TRACKED = 512;
 
@@ -35,7 +31,7 @@ public final class SocialismusClient {
 		}
 	};
 
-	public SocialismusClient(IEventBus modBus) {
+	public SocialismusClient(@NotNull IEventBus modBus) {
 		modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerPayloads);
 	}
 
@@ -72,36 +68,5 @@ public final class SocialismusClient {
 		byte[] bytes = new byte[256];
 		ByteBuffer.wrap(bytes).putInt(messageId);
 		return new MessageSignature(bytes);
-	}
-
-	public record TaggedChatPayload(int messageId, Component message) implements CustomPacketPayload {
-		public static final Type<TaggedChatPayload> TYPE =
-				new Type<>(ResourceLocation.fromNamespaceAndPath("socialismus", "chat_message"));
-
-		public static final StreamCodec<RegistryFriendlyByteBuf, TaggedChatPayload> CODEC = StreamCodec.composite(
-				ByteBufCodecs.VAR_INT, TaggedChatPayload::messageId,
-				ComponentSerialization.TRUSTED_STREAM_CODEC, TaggedChatPayload::message,
-				TaggedChatPayload::new
-		);
-
-		@Override
-		public Type<? extends CustomPacketPayload> type() {
-			return TYPE;
-		}
-	}
-
-	public record RetractChatPayload(int[] messageIds) implements CustomPacketPayload {
-		public static final Type<RetractChatPayload> TYPE =
-				new Type<>(ResourceLocation.fromNamespaceAndPath("socialismus", "retract_chat"));
-
-		public static final StreamCodec<FriendlyByteBuf, RetractChatPayload> CODEC = StreamCodec.of(
-				(buf, payload) -> buf.writeVarIntArray(payload.messageIds),
-				buf -> new RetractChatPayload(buf.readVarIntArray())
-		);
-
-		@Override
-		public Type<? extends CustomPacketPayload> type() {
-			return TYPE;
-		}
 	}
 }
