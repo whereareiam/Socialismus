@@ -10,6 +10,7 @@ import me.whereareiam.socialismus.model.chat.history.HistorySelection;
 import me.whereareiam.socialismus.model.chat.message.FormattedChatMessage;
 import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.service.PlatformInteractor;
+import me.whereareiam.socialismus.service.chat.MessageRetractor;
 import me.whereareiam.socialismus.service.container.ChatHistoryContainerService;
 import me.whereareiam.socialismus.type.BroadcastTarget;
 import me.whereareiam.socialismus.util.EventUtil;
@@ -91,5 +92,33 @@ class ChatHistoryControllerTest {
 		ArgumentCaptor<ChatHistoryRemoveEvent> event = ArgumentCaptor.forClass(ChatHistoryRemoveEvent.class);
 		verify(eventManager).call(event.capture());
 		assertEquals("Alice", ((ChatHistoryRemoveByPlayerEvent) event.getValue()).getUsername());
+	}
+
+	@Test
+	void aRegisteredRetractorThatHandlesRemovalSkipsResendingHistory() {
+		MessageRetractor retractor = mock(MessageRetractor.class);
+		when(retractor.retract(List.of(7))).thenReturn(true);
+		when(container.removeMessage(7)).thenReturn(true);
+		controller.setRetractor(retractor);
+
+		int removed = controller.remove(HistorySelection.message(7));
+
+		assertEquals(1, removed);
+		verify(retractor).retract(List.of(7));
+		verifyNoInteractions(interactor);
+	}
+
+	@Test
+	void aRetractorThatDeclinesFallsBackToResendingHistory() {
+		MessageRetractor retractor = mock(MessageRetractor.class);
+		when(retractor.retract(List.of(7))).thenReturn(false);
+		when(container.removeMessage(7)).thenReturn(true);
+		controller.setRetractor(retractor);
+
+		int removed = controller.remove(HistorySelection.message(7));
+
+		assertEquals(1, removed);
+		verify(retractor).retract(List.of(7));
+		verify(interactor).broadcast(any(Component.class), eq(BroadcastTarget.PLAYERS));
 	}
 }

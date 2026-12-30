@@ -1,0 +1,18 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GPL-3.0"
+
+[[mods]]
+modId = "socialismus_client"
+version = "0.1.0"
+displayName = "Socialismus Client"
+description = "Optional client companion for Socialismus enabling surgical chat message deletion"
+authors = "whereareiam"
+displayTest = "IGNORE_ALL_VERSION"
+
+[[dependencies.socialismus_client]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "CLIENT"

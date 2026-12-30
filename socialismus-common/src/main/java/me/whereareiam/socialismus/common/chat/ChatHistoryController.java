@@ -14,11 +14,13 @@ import me.whereareiam.socialismus.model.chat.ChatSettings;
 import me.whereareiam.socialismus.model.chat.history.HistorySelection;
 import me.whereareiam.socialismus.model.chat.message.FormattedChatMessage;
 import me.whereareiam.socialismus.service.chat.ChatHistoryService;
+import me.whereareiam.socialismus.service.chat.MessageRetractor;
 import me.whereareiam.socialismus.service.container.ChatHistoryContainerService;
 import me.whereareiam.socialismus.type.BroadcastTarget;
 import me.whereareiam.socialismus.util.EventUtil;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -30,26 +32,45 @@ public class ChatHistoryController implements ChatHistoryService {
 	private final ChatBroadcaster chatBroadcaster;
 	private final PlatformInteractor interactor;
 
+	private volatile @Nullable MessageRetractor retractor;
+
+	@Override
+	public void setRetractor(@Nullable MessageRetractor retractor) {
+		this.retractor = retractor;
+	}
+
 	@Override
 	public int remove(@NotNull HistorySelection selection) {
-		int removed = switch (selection) {
-			case HistorySelection.Message message -> chatHistoryContainer.removeMessage(message.id()) ? 1 : 0;
-			case HistorySelection.Oldest oldest -> chatHistoryContainer.removeMessages(oldest.amount());
+		List<Integer> removedIds = switch (selection) {
+			case HistorySelection.Message message -> chatHistoryContainer.removeMessage(message.id()) ? List.of(message.id()) : List.of();
+			case HistorySelection.Oldest oldest -> List.of();
 			case HistorySelection.OfPlayer player -> removeAll(chatHistoryContainer.getMessages(player.player().getUniqueId()));
 			case HistorySelection.ByName name -> removeAll(chatHistoryContainer.getMessages(name.username()));
 		};
+		int removed = selection instanceof HistorySelection.Oldest oldest
+				? chatHistoryContainer.removeMessages(oldest.amount())
+				: removedIds.size();
 		if (removed == 0)
 			return 0;
 
-		EventUtil.callEvent(event(selection), this::sendChatHistory);
+		EventUtil.callEvent(event(selection), () -> showRemoved(removedIds));
 
 		return removed;
 	}
 
-	private int removeAll(List<FormattedChatMessage> messages) {
-		return (int) messages.stream()
-				.filter(message -> chatHistoryContainer.removeMessage(message.getId()))
-				.count();
+	private List<Integer> removeAll(List<FormattedChatMessage> messages) {
+		return messages.stream()
+				.map(FormattedChatMessage::getId)
+				.filter(chatHistoryContainer::removeMessage)
+				.toList();
+	}
+
+	private void showRemoved(List<Integer> removedIds) {
+		MessageRetractor active = retractor;
+		if (active != null && !removedIds.isEmpty() && active.retract(removedIds))
+			return;
+
+		sendChatHistory();
 	}
 
 	private static ChatHistoryRemoveEvent event(HistorySelection selection) {

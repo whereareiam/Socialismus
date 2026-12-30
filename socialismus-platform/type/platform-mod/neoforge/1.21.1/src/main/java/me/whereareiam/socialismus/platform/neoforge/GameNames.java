@@ -2,6 +2,8 @@ package me.whereareiam.socialismus.platform.neoforge;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
@@ -31,5 +33,15 @@ public final class GameNames {
 	 */
 	public static boolean isOperator(@NotNull ServerPlayer player) {
 		return player.hasPermissions(OPERATOR);
+	}
+
+	/**
+	 * Creates a custom packet payload type id.
+	 */
+	public static <T extends CustomPacketPayload> @NotNull CustomPacketPayload.Type<T> payloadType(
+			@NotNull String namespace,
+			@NotNull String path
+	) {
+		return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(namespace, path));
 	}
 }
