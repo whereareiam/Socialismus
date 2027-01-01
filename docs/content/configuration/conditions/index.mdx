@@ -36,6 +36,7 @@ How far a chat or a bubble reaches is a condition of its `reaches` like any othe
 | `chat/settings.yml`, `modules/dialogue/settings.yml`, `modules/roomster/settings.yml` | `spy.requires` and `spy.exempt` | the member of staff who reads, as `viewer`; the player whose texts are never read. See [Spying](../spying/index.mdx) |
 | `styles.yml` | a style's `requires` | the player who writes with the style; see [Styles](../styles/index.mdx) |
 | `modules/bubbler/bubbles/*.yml` | a bubble's `requires` and `reaches` | the sender, and each player the message reached |
+| `modules/chirper/announcers/*.yml` | an announcer's `requires` | each player who would receive its announcements |
 | `modules/chirper/announcements/*.yml` | an announcement's `requires` | each player who would receive it |
 | `modules/colorizer/palettes/*.yml` | a palette's `requires` | the player who chooses it and writes in it |
 | `modules/dialogue/settings.yml` | `messaging.requires` and `messaging.reaches` | the sender, and the recipient |
@@ -90,6 +91,7 @@ reaches:
 | `same` | the player shares the sender's `world` (not on a proxy) or `server`, or the value of a placeholder; an empty value is shared with nobody | `same: { placeholder: "%townyadvanced_town%" }` |
 | `sees` | the player may see the sender, whom a vanish plugin may hide | `sees: [recipient, sender]` |
 | `bubbler:activator`, `bubbler:chat` | what raised a bubble: `CHAT` or `COMMAND`, and the chat of the message | `bubbler:chat: [fallback, local]` |
+| `chirper:messages` | the player read that many chat messages since Chirper's last announcement to them, or since they joined; see [Announcements in a quiet chat](#announcements-in-a-quiet-chat) | `chirper:messages: 15` |
 | `dialogue:ignores` | the player ignores the other with Dialogue's `/ignore` | `not: { dialogue:ignores: [target, sender] }` |
 | `mentionator:targeted` | a tag of the message tags the player; in a tag's format, that tag | `any: [nearby: 200, mentionator:targeted: [recipient, message]]` |
 | `mentionator:reached` | the message's chat reaches the player | `mentionator:reached: [target, message]` |
@@ -129,6 +131,24 @@ A `cooldown` counts a use only once the action happened: a chat message that wen
 A [`when`](#lines-that-count-only-for-some) gives groups of players different times. Each line keeps a cooldown of its own, so a player who changes groups starts anew; give the lines the same `key` to carry it over.
 
 A chat that refuses a message only because of a `cooldown` keeps it: the sender is told to wait, and the message goes neither to another chat with the same symbol nor to the fallback chat. A message refused for any other reason, such as a missing permission, still moves on to them.
+
+### Announcements in a quiet chat
+
+With `chirper:messages` an announcer keeps quiet until the chat moved on:
+
+```yaml
+# modules/chirper/announcers/default.yml
+announcers:
+  - enabled: true
+    announcements: ["rules", "discord"]
+    settings: { order: "ASCENDING", minPlayers: 1, interval: 1200, delay: 600 }
+    requires:
+      - chirper:messages: 15     # the player read 15 messages since their last announcement
+```
+
+Each player has a count of their own, of the messages they could read in any chat, their own included; a message that reached nobody else does not count. Every announcement of Chirper starts it anew, also one of another announcer or of `/socialismus announce`.
+
+The announcer looks once per `interval`. While nobody meets its `requires`, the next announcement waits for its turn. One that reached only some players is not repeated for the others until its next turn.
 
 ### Conditions of modules
 

@@ -14,6 +14,8 @@ import me.whereareiam.socialismus.module.chirper.command.CommandRegistrar;
 import me.whereareiam.socialismus.module.chirper.common.AnnouncerController;
 import me.whereareiam.socialismus.module.chirper.common.CommonConfiguration;
 import me.whereareiam.socialismus.module.chirper.common.condition.AnnouncementConditions;
+import me.whereareiam.socialismus.module.chirper.common.condition.MessagesCondition;
+import me.whereareiam.socialismus.module.chirper.common.condition.ReadMessages;
 import me.whereareiam.socialismus.module.chirper.common.config.migration.ChirperConfigMigrations;
 import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.registry.base.Registry;
@@ -55,10 +57,11 @@ public class Chirper implements SocialisticModule {
 				new CommonConfiguration(dataFolder)
 		);
 
-		// An announcement whose conditions cannot be bound stops the module, naming the list.
-		AnnouncementConditions conditions = injector.getInstance(AnnouncementConditions.class);
-		conditions.bind();
-		injector.getInstance(EventManager.class).register(conditions);
+		// chirper:messages, for the lists of announcers and announcements.
+		context.conditions().register(injector.getInstance(MessagesCondition.class));
+		injector.getInstance(EventManager.class).register(injector.getInstance(ReadMessages.class));
+		// An announcer or announcement whose conditions cannot be bound stops the module, naming the list.
+		injector.getInstance(AnnouncementConditions.class).bind();
 
 		injector.getInstance(CommandRegistrar.class).registerCommands();
 		injector.getInstance(AnnouncerController.class).init();
@@ -68,7 +71,7 @@ public class Chirper implements SocialisticModule {
 	public void disable() {
 		injector.getInstance(EventManager.class).unregister(injector.getInstance(AnnouncerController.class));
 		injector.getInstance(Scheduler.class).cancelByModule("chirper");
-		injector.getInstance(EventManager.class).unregister(injector.getInstance(AnnouncementConditions.class));
+		injector.getInstance(EventManager.class).unregister(injector.getInstance(ReadMessages.class));
 		injector.getInstance(AnnouncementConditions.class).close();
 	}
 }

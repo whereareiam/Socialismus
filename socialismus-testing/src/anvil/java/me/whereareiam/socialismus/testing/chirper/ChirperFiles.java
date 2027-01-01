@@ -59,6 +59,20 @@ final class ChirperFiles {
 	}
 
 	/**
+	 * Describes an announcer that looks every second for players who read enough chat since their last announcement.
+	 *
+	 * @param messages      how many messages they must have read
+	 * @param announcements the identifiers of its announcements
+	 */
+	@NotNull
+	static Map<String, Object> patientAnnouncer(int messages, @NotNull String... announcements) {
+		Map<String, Object> announcer = new LinkedHashMap<>(announcer(1, announcements));
+		announcer.put("requires", List.of(Map.of("chirper:messages", messages)));
+
+		return announcer;
+	}
+
+	/**
 	 * Describes an announcer that never runs, for journeys that only send announcements by command; Chirper falls
 	 * back to its examples when it has no announcer at all.
 	 */
