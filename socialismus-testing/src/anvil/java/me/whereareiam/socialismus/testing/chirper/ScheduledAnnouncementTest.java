@@ -39,6 +39,38 @@ class ScheduledAnnouncementTest {
 		bob.sees("public news");
 	}
 
+	@Test
+	@Socialismus(modules = Module.CHIRPER, configure = PatientNews.class)
+	void anAnnouncementWaitsUntilAPlayerReadEnoughSinceTheLast(ScenarioContext anvil) {
+		Player alice = Player.joins(anvil, "Alice");
+		Player bob = Player.joins(anvil, "Bob");
+
+		alice.chat("!hello everyone");
+		bob.neverSees("first news");
+		bob.chat("!hello Alice");
+		alice.sees("first news");
+		bob.sees("first news");
+
+		alice.chat("!how are you?");
+		Player carol = Player.joins(anvil, "Carol");
+		bob.chat("!fine");
+		alice.sees("second news");
+		carol.neverSees("second news");
+	}
+
+	/**
+	 * An announcer broadcasts two chat announcements in turn, each to the players who read two messages since the last.
+	 */
+	static final class PatientNews implements Consumer<ServerFiles> {
+		@Override
+		public void accept(ServerFiles files) {
+			announcers(files, patientAnnouncer(2, "a-first", "b-second"));
+			announcements(files,
+					announcement("a-first", everyone(), chat("<gold>first news")),
+					announcement("b-second", everyone(), chat("<gold>second news")));
+		}
+	}
+
 	/**
 	 * An announcer broadcasts two chat announcements in turn, one every two seconds.
 	 */

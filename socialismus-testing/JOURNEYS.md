@@ -226,6 +226,7 @@ SocialismusRedis and SocialismusChannelizer, which carry chat between servers, a
 ## chirper
 
 - [x] Chirper broadcasts the chat announcements of an announcer on its schedule
+- [x] `chirper:messages` holds an announcer back from a player until they read that many messages since the last
 - [x] `/socialismus announce` sends an announcement right away
 - [x] An announcer's conditions limit who receives its announcements
 - [x] Chirper's title, action-bar, boss-bar and sound announcements arrive

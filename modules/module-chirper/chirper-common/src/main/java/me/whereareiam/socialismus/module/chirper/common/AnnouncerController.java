@@ -3,16 +3,19 @@ package me.whereareiam.socialismus.module.chirper.common;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
+import me.whereareiam.conditia.exception.ConditionException;
 import me.whereareiam.socialismus.event.EventListener;
 import me.whereareiam.socialismus.event.EventManager;
 import me.whereareiam.socialismus.event.base.SocialisticEvent;
 import me.whereareiam.socialismus.event.plugin.PluginReloadedEvent;
 import me.whereareiam.socialismus.logging.Logger;
+import me.whereareiam.socialismus.model.player.SocialismusPlayer;
 import me.whereareiam.socialismus.model.scheduler.PeriodicalRunnableTask;
 import me.whereareiam.socialismus.module.chirper.api.AnnouncementBroadcaster;
 import me.whereareiam.socialismus.module.chirper.api.model.announcement.Announcement;
-import me.whereareiam.socialismus.module.chirper.api.model.announcer.Announcer;
 import me.whereareiam.socialismus.module.chirper.api.model.announcer.InternalAnnouncer;
+import me.whereareiam.socialismus.module.chirper.common.condition.AnnouncementConditions;
+import me.whereareiam.socialismus.registry.PlayerRegistry;
 import me.whereareiam.socialismus.service.PlatformInteractor;
 import me.whereareiam.socialismus.service.Scheduler;
 
@@ -20,46 +23,52 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Schedules the announcers of Chirper and broadcasts their announcements. After a reload it schedules them again from
- * the reloaded documents.
+ * Schedules the announcers of Chirper and broadcasts their announcements in turn. An announcer's turn waits while too few
+ * players are online or nobody meets its conditions, and an announcement that would reach nobody lets the next one go
+ * first. After a reload the announcers start anew from the reloaded documents, unless their conditions cannot be bound.
  */
 @Singleton
 public class AnnouncerController implements EventListener {
 	private final Scheduler scheduler;
-	private final Provider<List<Announcer>> announcerProvider;
 	private final Provider<List<Announcement>> announcementProvider;
 	private final AnnouncementBroadcaster broadcaster;
+	private final AnnouncementConditions conditions;
+	private final PlayerRegistry playerRegistry;
 	private final PlatformInteractor interactor;
 
-	private final Map<InternalAnnouncer, List<Announcement>> announcers = new HashMap<>();
+	private final Random random = new Random();
 
 	@Inject
 	public AnnouncerController(
 			EventManager eventManager,
 			Scheduler scheduler,
-			Provider<List<Announcer>> announcerProvider,
 			Provider<List<Announcement>> announcementProvider,
 			AnnouncementBroadcaster broadcaster,
+			AnnouncementConditions conditions,
+			PlayerRegistry playerRegistry,
 			PlatformInteractor interactor
 	) {
 		this.scheduler = scheduler;
-		this.announcerProvider = announcerProvider;
 		this.announcementProvider = announcementProvider;
 		this.broadcaster = broadcaster;
+		this.conditions = conditions;
+		this.playerRegistry = playerRegistry;
 		this.interactor = interactor;
 
 		eventManager.register(this);
 	}
 
+	/**
+	 * Starts the announcers whose conditions are bound.
+	 */
 	public void init() {
-		List<Announcer> announcersList = announcerProvider.get();
 		List<Announcement> announcementsList = announcementProvider.get();
 
-		Logger.debug("Loaded " + announcersList.size() + " announcers and " + announcementsList.size() + " announcements");
+		Logger.debug("Loaded " + conditions.announcers().size() + " announcers and " + announcementsList.size() + " announcements");
 
-		for (Announcer announcer : announcersList) {
+		conditions.announcers().forEach((announcer, reach) -> {
 			if (announcer.getAnnouncements().isEmpty())
-				continue;
+				return;
 
 			List<Announcement> filteredAnnouncements = announcementsList.stream()
 					.filter(announcement -> announcer.getAnnouncements().contains(announcement.getId()))
@@ -77,67 +86,66 @@ public class AnnouncerController implements EventListener {
 					break;
 			}
 
-			this.announcers.put(InternalAnnouncer.builder()
-							.index(0)
-							.enabled(announcer.isEnabled())
-							.announcements(announcer.getAnnouncements())
-							.settings(announcer.getSettings())
-							.build(),
-					filteredAnnouncements
-			);
-		}
-
-		runAnnouncers();
-	}
-
-	private void runAnnouncers() {
-		Random random = new Random();
-
-		announcers.forEach((announcer, announcements) -> {
-			long delay = announcer.getSettings().getDelay() * 1000L;
-			long interval = announcer.getSettings().getInterval() * 1000L;
-			int taskId = random.nextInt();
-
-			Logger.debug("Scheduling task #" + taskId + " for announcer with delay=" + delay + "ms, interval=" + interval + "ms");
-
-			scheduler.schedule(PeriodicalRunnableTask.builder()
-							.id(taskId)
-							.module("chirper")
-							.runnable(() -> broadcastNextAnnouncement(announcer))
-							.delay(delay)
-							.period(interval)
-							.build(),
-					true
-			);
+			schedule(InternalAnnouncer.builder()
+					.index(0)
+					.enabled(announcer.isEnabled())
+					.announcements(announcer.getAnnouncements())
+					.settings(announcer.getSettings())
+					.requires(announcer.getRequires())
+					.build(), reach, filteredAnnouncements);
 		});
 	}
 
-	private void broadcastNextAnnouncement(InternalAnnouncer announcer) {
-		Announcement nextAnnouncement = getNextAnnouncement(announcer);
+	private void schedule(InternalAnnouncer announcer, AnnouncementConditions.Reach reach, List<Announcement> announcements) {
+		long delay = announcer.getSettings().getDelay() * 1000L;
+		long interval = announcer.getSettings().getInterval() * 1000L;
+		int taskId = random.nextInt();
 
-		if (nextAnnouncement != null && announcer.getSettings().getMinPlayers() <= interactor.getOnlinePlayersCount()) {
-			if (!nextAnnouncement.getSettings().isRepeat()) announcers.get(announcer).remove(nextAnnouncement);
+		Logger.debug("Scheduling task #" + taskId + " for announcer with delay=" + delay + "ms, interval=" + interval + "ms");
 
-			broadcaster.broadcast(nextAnnouncement);
-		}
+		scheduler.schedule(PeriodicalRunnableTask.builder()
+						.id(taskId)
+						.module("chirper")
+						.runnable(() -> broadcastNextAnnouncement(announcer, reach, announcements))
+						.delay(delay)
+						.period(interval)
+						.build(),
+				true
+		);
 	}
 
-	private Announcement getNextAnnouncement(InternalAnnouncer announcer) {
-		List<Announcement> announcements = announcers.get(announcer);
-		if (announcements == null || announcements.isEmpty())
-			return null;
+	private void broadcastNextAnnouncement(
+			InternalAnnouncer announcer,
+			AnnouncementConditions.Reach reach,
+			List<Announcement> announcements
+	) {
+		if (announcer.getSettings().getMinPlayers() > interactor.getOnlinePlayersCount()) return;
 
-		int currentIndex = announcer.getIndex();
-		Announcement nextAnnouncement = announcements.get(currentIndex);
+		List<SocialismusPlayer> players = playerRegistry.getPlayers().stream().filter(reach::reaches).toList();
+		if (players.isEmpty()) return;
 
-		announcer.setIndex((currentIndex + 1) % announcements.size());
+		for (int passed = 0; passed < announcements.size(); passed++) {
+			int index = (announcer.getIndex() + passed) % announcements.size();
+			Announcement announcement = announcements.get(index);
+			if (!broadcaster.broadcast(announcement, players)) continue;
 
-		return nextAnnouncement;
+			// One that is not repeated leaves its place to the one after it.
+			if (announcement.getSettings().isRepeat()) index++;
+			else announcements.remove(index);
+			announcer.setIndex(index < announcements.size() ? index : 0);
+			return;
+		}
 	}
 
 	@SocialisticEvent
 	public void onReloaded(PluginReloadedEvent event) {
-		announcers.clear();
+		try {
+			conditions.bind();
+		} catch (ConditionException exception) {
+			Logger.severe("Keeping the announcers and the conditions of the announcements as they were: %s", exception.getMessage());
+			return;
+		}
+
 		scheduler.cancelByModule("chirper");
 		init();
 	}
