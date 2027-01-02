@@ -6,7 +6,7 @@ buildconfig = "6.1.2"
 toolkit = "0.5.0-dev.31+9f9b1de"
 freefair = "9.8.3"
 # ModDevGradle, which builds the NeoForge jars; settings.gradle.kts applies its settings plugin at the same version
-moddev = "2.0.151"
+moddev = "2.0.152"
 
 # compile time processing
 lombok = "1.18.48"
@@ -52,7 +52,7 @@ jedis = "8.1.0"
 packetevents = "2.15.1"
 
 # platform api versions
-velocity = "4.4.1"
+velocity = "4.4.2"
 spigot = "26.4.1-R0.1-SNAPSHOT"
 paper = "26.3.build.+"
 
