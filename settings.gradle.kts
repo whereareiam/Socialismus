@@ -19,7 +19,7 @@ pluginManagement {
 // The repositories of Minecraft and NeoForge, which the NeoForge jars compile against. Its version is ModDevGradle's
 // (moddev in gradle/libs.versions.toml), which build-logic configures.
 plugins {
-    id("net.neoforged.moddev.repositories") version "2.0.151"
+    id("net.neoforged.moddev.repositories") version "2.0.152"
 }
 
 dependencyResolutionManagement {
